@@ -21,7 +21,19 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.35}
 button.main{background:linear-gradient(#e2503a,#98261c);border-color:#ff8a70;font-size:19px;padding:15px;letter-spacing:.15em}
 button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.row{display:flex;gap:8px}
+.shoptabs{display:flex;gap:6px;padding:4px 14px 8px}
+.shoptabs button{flex:1;padding:10px 2px;font-size:14px}
+.shoptabs.small button{padding:6px 2px;font-size:13px;border-radius:20px}
+.fxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fxcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 8px;min-width:0;background:linear-gradient(#0d0a12,#1c1626)}
+.fxcard.own{background:linear-gradient(#171020,#33261a)}
+.fxcard b{font-size:12.5px;white-space:nowrap}
+.price{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;opacity:.9}
+.price i,.shopcard i{width:11px;height:11px;display:inline-block}
+.shopcard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.shopcard>div{flex:1;min-width:0}
+.shopcard button{flex:none;min-width:76px;display:flex;align-items:center;justify-content:center;gap:5px}.row>*{flex:1;min-width:0}
 .col{display:flex;flex-direction:column;gap:10px}
 canvas{display:block;touch-action:none}
 /* 一覧の中の絵の上からもスクロールできるように。拡大は全画面で止める(拡大すると戻せなくなるため) */
@@ -589,7 +601,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
    出し入れは必ずここを通す。将来サーバーに替える時はこのファイルだけを差し替える。 */
 'use strict';
 const BANK = (() => {
-const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, WIN_COIN: 4, WIN_CAP: 10, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
+const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, WIN_COIN: 4, WIN_CAP: 10, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 15, 大業物: 10, 業物: 6, 良品: 3, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -640,6 +652,8 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     buyHilt: i => change(s => { if (s.hilts.includes(i)) return true; if (s.coin < RULE.HILT_COIN) return false; s.coin -= RULE.HILT_COIN; s.hilts.push(i); return true; }),
     buyGlitter: () => change(s => { if (s.glitter) return true; if (s.coin < RULE.GLITTER_COIN) return false; s.coin -= RULE.GLITTER_COIN; s.glitter = true; return true; }),
     /* かざりの効果。1は光の粉(以前に買った分を引き継ぐ) */
+    sellPrice: rank => RULE.SELL[rank] || 1,
+    sell(rank) { const n = this.sellPrice(rank); change(s => { s.coin += n; return true; }); return n; },
     exchangeDia: () => change(s => { if (s.dia < 1) return false; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
     fxPrice: i => i >= 13 && i <= 23 ? RULE.LEGEND_FX_COIN : i >= 8 ? RULE.RARE_FX_COIN : RULE.GLITTER_COIN,
     hasFx: i => { const s = load(); return i === 1 ? s.glitter || s.fx.includes(1) : s.fx.includes(i); },
@@ -2528,7 +2542,7 @@ SCREENS.vault = el => {
       h('div', { class: 'row' }, h('button', { onclick: () => show('reveal', sw, { back: 'vault' }) }, '鑑定書'), h('button', { onclick: () => sendChallenge(sw) }, '挑戦状'), h('button', { onclick: () => shareCode(sw) }, '刀コード'), h('button', { onclick: () => decorate(sw) }, '飾り')),
       h('button', { onclick: () => reforge(sw) }, `鍛え直す ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => reroll(sw) }, `精霊を引き直す ◇${BANK.RULE.REDO_DIA}`),
-      h('button', { onclick: () => confirmBox('この刀を捨てますか？ 元に戻せません。', '捨てる', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); } show('vault'); }) }, '捨てる'),
+      h('button', { onclick: () => { const rank = K.power(sw).rank, n = bank.sellPrice(rank); confirmBox(`この刀(${rank})を手放して、コイン${n}枚を受け取りますか？ 刀は元に戻せません。`, '手放す', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); bank.sell(rank); SFX.fanfare(false); toast(`コイン +${n}`); } show('vault'); }); } }, `手放す(コイン+${bank.sellPrice(K.power(sw).rank)})`),
       h('button', { onclick: closeModal }, '閉じる'))))) : h('div', { class: 'sub', style: 'text-align:center;padding:40px 0' }, 'まだ刀がない。「刀を打つ」で最初の一本を。'),
       h('button', { onclick: () => expandVault(() => show('vault')) }, `刀掛けを5本増やす(コイン${bank.slotPrice()}枚)`), h('button', { onclick: backupBox }, 'バックアップ・復元')));
 };
@@ -2966,7 +2980,7 @@ function fxShop(i) {
   const own = bank.hasFx(i), coin = bank.state.coin, demo = { mask: SH.G.katana(), mat: (i + 3) % 5, cracks: 0, gl: i };
   modal(h('b', {}, FX_NAMES[i]), h('div', { style: 'display:flex;justify-content:center' }, liveSword(demo, 130, 240)),
     h('div', { class: 'sub' }, own ? '持っています。刀蔵の「飾り」で付けられます。' : `コイン${bank.fxPrice(i)}枚(持っているのは${coin}枚)。一度買えば、どの刀にも付けられます。`),
-    own ? '' : h('button', { class: 'on', disabled: coin < bank.fxPrice(i), onclick: () => { if (bank.buyFx(i)) { closeModal(); SFX.fanfare(false); show('shop'); toast(FX_NAMES[i] + 'を手に入れた'); } } }, '買う'),
+    own ? '' : h('button', { class: 'on', disabled: coin < bank.fxPrice(i), onclick: () => { if (bank.buyFx(i)) { closeModal(); SFX.fanfare(false); shopTop = document.querySelector('.scroll')?.scrollTop || 0; show('shop'); toast(FX_NAMES[i] + 'を手に入れた'); } } }, '買う'),
     h('button', { onclick: closeModal }, '閉じる'));
 }
 function buyScroll(i) {
@@ -2974,16 +2988,30 @@ function buyScroll(i) {
   modal(h('b', {}, SCROLLS[i].name), h('div', { class: 'sub' }, `刀の形${SCROLLS[i].keys.length}種の見本が載っています。コイン${price}枚(持っているのは${coin}枚)`),
     h('button', { class: 'on', disabled: coin < price, onclick: () => { if (bank.buyScroll(i)) { closeModal(); show('shop'); openScroll(i); } } }, '買う'), h('button', { onclick: closeModal }, '閉じる'));
 }
+let shopTab = 'fx', shopTier = 2, shopTop = 0;
 SCREENS.shop = el => {
-  const s = bank.state, grid = kids => h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px' }, kids);
-  el.append(head('ショップ', 'title'), purse(), h('div', { class: 'scroll col' },
-    h('b', {}, '刀蔵の増設'), h('button', { onclick: () => expandVault(() => show('shop')) }, `刀掛けを5本増やす`, h('small', {}, `今${s.slots}本・コイン${bank.slotPrice()}枚`)),
-    h('b', {}, '両替'), h('button', { disabled: s.dia < 1, onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); show('shop'); } }) }, `ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, h('small', {}, `持っているダイヤ ${s.dia}個`)),
-    h('b', {}, 'かざり(効果)'), h('div', { class: 'sub' }, 'タップで見た目を確認できます。見た目だけで、強さは変わりません。'),
-    ...[[2, '伝説(部品が動く)', '#ffcc4a'], [1, '珍しい(きらめく)', '#c57bff'], [0, '並', '#9fb4c8']].flatMap(([tier, label, col]) => { const ids = FX.map((x, i) => i).filter(i => i && fxTier(i) === tier); return [h('div', { style: `color:${col};font-weight:800;font-size:14px` }, `${label}　コイン${bank.fxPrice(ids[0])}枚`),
-      grid(ids.map(i => { const own = bank.hasFx(i); return h('button', { class: own ? 'on' : '', style: own ? '' : `border-color:${col}88`, onclick: () => fxShop(i) }, FX_NAMES[i], own ? h('small', {}, '持っている') : ''); }))]; }),
-    h('b', {}, '巻物(刀の形の見本)'),
-    grid(SCROLLS.map((sc, i) => { const own = s.scrolls.includes(i); return h('button', { class: own ? 'on' : '', onclick: () => own ? openScroll(i) : buyScroll(i) }, sc.name, h('small', {}, own ? '読む' : `${sc.keys.length}種・${BANK.RULE.SCROLL_COIN}枚`)); }))));
+  const s = bank.state, again = () => { shopTop = el.querySelector('.scroll')?.scrollTop || 0; show('shop'); };
+  const tabs = (list, now, set, cls) => h('div', { class: cls }, list.map(([k, n, col]) => h('button', { class: k === now ? 'on' : '', style: col && k !== now ? `color:${col}` : '', onclick: () => { set(k); shopTop = 0; show('shop'); } }, n)));
+  const card = (title, sub, button) => h('div', { class: 'shopcard' }, h('div', {}, h('b', {}, title), h('div', { class: 'sub' }, sub)), button);
+  const price = n => [h('i', { class: 'coin' }), String(n)];
+  let body;
+  if (shopTab === 'fx') {
+    const col = ['#9fb4c8', '#c57bff', '#ffcc4a'][shopTier], ids = FX.map((x, i) => i).filter(i => i && fxTier(i) === shopTier);
+    body = [h('div', { class: 'sub', style: 'text-align:center' }, ['動かない飾り。', 'きらきら光る飾り。', '部品が動く飾り。'][shopTier] + 'タップで大きく見られます。強さは変わりません。'),
+      h('div', { class: 'fxgrid' }, ids.map((i, n) => { const own = bank.hasFx(i); return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': FX_NAMES[i], onclick: () => fxShop(i) },
+        thumb({ mask: SH.G.katana(), mat: n % 5, cracks: 0, gl: i }, 92, 138), h('b', {}, FX_NAMES[i]), h('span', { class: 'price' }, own ? '✓ 持っている' : price(bank.fxPrice(i)))); }))];
+  } else if (shopTab === 'scroll') {
+    body = [h('div', { class: 'sub', style: 'text-align:center' }, '刀の形の見本が載っています。買うと何度でも読めます。'),
+      ...SCROLLS.map((sc, i) => { const own = s.scrolls.includes(i); return card(sc.name, sc.keys.slice(0, 4).map(k => K.TYPES[k][0]).join('・') + ` など${sc.keys.length}種`, h('button', { class: own ? 'on' : '', onclick: () => own ? openScroll(i) : buyScroll(i) }, own ? '読む' : price(BANK.RULE.SCROLL_COIN))); })];
+  } else {
+    body = [card('刀掛けを5本増やす', `今は${s.slots}本まで置けます`, h('button', { onclick: () => expandVault(again) }, price(bank.slotPrice()))),
+      card(`ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, `持っているダイヤ ${s.dia}個`, h('button', { disabled: s.dia < 1, onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); again(); } }) }, '両替'))];
+  }
+  el.append(head('ショップ', 'title'), purse(),
+    tabs([['fx', 'かざり'], ['scroll', '巻物'], ['etc', '刀掛け・両替']], shopTab, k => shopTab = k, 'shoptabs'),
+    shopTab === 'fx' ? tabs([[2, '伝説', '#ffcc4a'], [1, '珍しい', '#c57bff'], [0, '並', '#9fb4c8']], shopTier, k => shopTier = k, 'shoptabs small') : '',
+    h('div', { class: 'scroll col' }, body));
+  el.querySelector('.scroll').scrollTop = shopTop;
 };
 
 </script>
