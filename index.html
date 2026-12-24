@@ -91,6 +91,16 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 .purse i{width:11px;height:11px;display:block}.coin{background:#f2c14a;border-radius:50%;box-shadow:inset 0 0 0 2px #a8741c}.gem{background:#7fe3ff;transform:rotate(45deg) scale(.85)}
 .gauge{flex:1;background:linear-gradient(90deg,#8a5a20 var(--v,0%),#1b1724 var(--v,0%))}
 .gauge.ready{background:linear-gradient(#e85a3a,#a02a20);border-color:#ffd45a;animation:ready .5s infinite alternate}
+.heir{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:8px;border:1px solid var(--c);border-radius:12px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.heir img{width:104px;height:104px;object-fit:cover;border-radius:10px;background:#000;flex:none}
+.heir em,.heirshow em{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--c)}
+.heir b{display:block;font-size:19px;color:var(--c)}.heir small{display:block;font-size:11px;opacity:.6}
+.heirshow{text-align:center}.heirshow b{display:block;font-size:30px;color:var(--c);text-shadow:0 0 14px var(--c)}
+.heirshow .art{position:relative;margin:0 auto 8px;width:min(100%,44vh);aspect-ratio:1}
+.heirshow .art>img{width:100%;height:100%;object-fit:cover;border-radius:14px;background:#000;border:2px solid var(--c);animation:heirglow 1.6s ease-in-out infinite alternate}
+.heirshow .old{position:absolute;left:6px;bottom:6px;width:64px;font-size:10px;color:#fff;text-shadow:0 0 4px #000}
+.heirshow .old img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #888;filter:grayscale(1) brightness(.7);display:block}
+@keyframes heirglow{from{box-shadow:0 0 8px var(--c)}to{box-shadow:0 0 30px var(--c)}}
 @keyframes ready{to{box-shadow:0 0 16px #ffb040}}
 </style>
 </head>
@@ -2841,6 +2851,35 @@ function reroll(sw) {
     show('reveal', next, { back: 'vault', anim: true, news: register(next) });
   });
 }
+/* 精霊の継承。同じ素材の刀(譲る側)の精霊を、この刀に移す。譲った刀はなくなる */
+function inherit(sw) {
+  const cost = BANK.RULE.REDO_DIA;
+  if (loadPending()) { toast('先に打ちかけの刀を仕上げます'); startForge(); return; }
+  const me = K.encode(sw), mine = K.power(sw).spirit;
+  const donors = sortedVault().filter(x => x.mat === sw.mat && K.encode(x) !== me && K.power(x).spirit.idx !== mine.idx);
+  if (!donors.length) { toast('同じ素材で、違う精霊が宿る刀がありません'); return; }
+  if (bank.state.dia < cost) { toast(`ダイヤが足りません(◇${cost})`); return; }
+  modal(h('b', {}, 'どの精霊を継承する？'), h('div', { class: 'sub' }, `今の精霊は「${mine.name}」(${K.rankLabel(mine.rarity)})。選んだ精霊の刀はなくなります。`),
+    h('div', { class: 'col', style: 'max-height:54vh;overflow-y:auto;padding:4px' }, donors.map(x => { const p = K.power(x), s = p.spirit; return h('button', { class: 'heir', style: `--c:${RAR_COL[s.rarity]}`, onclick: () => confirmInherit(sw, x) },
+      spiritImg(s.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, K.rankLabel(s.rarity)), h('b', {}, s.name), h('div', { class: 'sub' }, s.desc), h('small', {}, `譲る刀：${p.name}`))); })),
+    h('button', { onclick: closeModal }, 'やめる'));
+}
+const spiritImg = name => h('img', { src: 'img/' + String(SPIRIT_NAMES.indexOf(name)).padStart(2, '0') + '.webp', alt: name });
+function confirmInherit(sw, donor) {
+  const cost = BANK.RULE.REDO_DIA, a = K.power(sw), b = K.power(donor), s = b.spirit;
+  modal(h('div', { class: 'heirshow', style: `--c:${RAR_COL[s.rarity]}` },
+      h('div', { class: 'art' }, spiritImg(s.name), h('div', { class: 'old' }, spiritImg(a.spirit.name), h('small', {}, '今の精霊'))),
+      h('em', {}, K.rankLabel(s.rarity)), h('b', {}, s.name), h('div', { class: 'sub' }, s.desc)),
+    h('div', { class: 'sub' }, `「${a.name}」に宿します。「${b.name}」と「${a.spirit.name}」はなくなり、元に戻せません。`),
+    h('div', { class: 'row' }, h('button', { onclick: closeModal }, 'やめる'), h('button', { class: 'on', onclick: () => doInherit(sw, donor) }, `継承する ◇${cost}`)));
+}
+function doInherit(sw, donor) {
+  const l = vault(), from = K.encode(donor), i = l.findIndex(x => K.encode(x) === K.encode(sw)), j = l.findIndex(x => K.encode(x) === from);
+  if (i < 0 || j < 0 || !bank.spendDia(BANK.RULE.REDO_DIA)) return;
+  closeModal();
+  const next = { ...l[i], sp: K.power(donor).spirit.idx }; l[i] = next; l.splice(j, 1); saveVault(l);
+  show('reveal', next, { back: 'vault', anim: true, news: register(next) });
+}
 function decorate(sw) {
   const draw = () => {
     const s = bank.state;
@@ -2868,6 +2907,7 @@ SCREENS.vault = el => {
       h('div', { class: 'row' }, h('button', { onclick: () => show('reveal', sw, { back: 'vault' }) }, '鑑定書'), h('button', { onclick: () => sendChallenge(sw) }, '挑戦状'), h('button', { onclick: () => shareCode(sw) }, '刀コード'), h('button', { onclick: () => decorate(sw) }, '飾り')),
       h('button', { onclick: () => reforge(sw) }, `鍛え直す ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => reroll(sw) }, `精霊を引き直す ◇${BANK.RULE.REDO_DIA}`),
+      h('button', { onclick: () => inherit(sw) }, `精霊を継承する ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => { const rank = K.power(sw).rank, n = bank.sellPrice(rank); confirmBox(`この刀(${rank})を手放して、コイン${n}枚を受け取りますか？ 刀は元に戻せません。`, '手放す', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); bank.sell(rank); SFX.fanfare(false); toast(`コイン +${n}`); } show('vault'); }); } }, `手放す(コイン+${bank.sellPrice(K.power(sw).rank)})`),
       h('button', { onclick: closeModal }, '閉じる'))))) : h('div', { class: 'sub', style: 'text-align:center;padding:40px 0' }, 'まだ刀がない。「刀を打つ」で最初の一本を。'),
       h('button', { onclick: () => expandVault(() => show('vault')) }, `刀掛けを5本増やす(コイン${bank.slotPrice()}枚)`), h('button', { onclick: backupBox }, 'バックアップ・復元')));
