@@ -1987,7 +1987,9 @@ SCREENS.title = el => {
   const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
   const sparks = [];
-  /* 裏コマンド: 題字の斬り線をなぞる。5回目からは1回ごとにダイヤ1個 */
+  /* 裏コマンド: 題字の斬り線をなぞる。5回目からは1回ごとにダイヤ1個。
+     今は停止中。復活させる時は SECRET_ON を true にする */
+  const SECRET_ON = false;
   let logoBox = null, swipes = 0, from = null, dir = 0, glow = 0;
   const along = e => { // 斬り線(題字の絵の上で 100,345 → 880,160)のどこをなぞっているか
     if (!logoBox) return null;
@@ -1996,6 +1998,7 @@ SCREENS.title = el => {
     return Math.abs((x - 100) * dy - (y - 345) * dx) / Math.hypot(dx, dy) < 60 && p > -.1 && p < 1.1 ? p : null;
   };
   const trace = e => {
+    if (!SECRET_ON) return;
     const p = along(e);
     if (p === null) { from = null; dir = 0; return; }
     if (from === null) { from = p; return; }
