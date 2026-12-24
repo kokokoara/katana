@@ -31,6 +31,8 @@ button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
 .fxcard b{font-size:12.5px;white-space:nowrap}
 .price{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;opacity:.9}
 .price i,.shopcard i{width:11px;height:11px;display:inline-block}
+.dgcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(120deg,#1c1626,#0d0a12)}
+.dgcard:disabled{opacity:.5}
 .shopcard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .shopcard>div{flex:1;min-width:0}
 .shopcard button{flex:none;min-width:76px;display:flex;align-items:center;justify-content:center;gap:5px}.row>*{flex:1;min-width:0}
@@ -65,7 +67,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='bfcce082';
+const BUILD='e6237504';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -587,7 +589,7 @@ function decode(text) {
     if (pos !== PLATE) return null;
     dropLoose(mask);
     const sw = { mask, mat, forge, cracks, quench, name };
-    if (b[i] === 0xA1 && i + 3 < b.length) { if (b[i + 1] < 8) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 5) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 34) sw.gl = b[i + 3]; }
+    if (b[i] === 0xA1 && i + 3 < b.length) { if (b[i + 1] < 8) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 5) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 39) sw.gl = b[i + 3]; }
     return sw;
   } catch (e) { return null; }
 }
@@ -601,7 +603,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
    出し入れは必ずここを通す。将来サーバーに替える時はこのファイルだけを差し替える。 */
 'use strict';
 const BANK = (() => {
-const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, WIN_COIN: 4, WIN_CAP: 10, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 15, 大業物: 10, 業物: 6, 良品: 3, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
+const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 15, 大業物: 10, 業物: 6, 良品: 3, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -628,10 +630,9 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       return { coin: RULE.LOGIN_COIN, dia, streak: s.streak };
     }),
     win: () => change(s => {
-      s.wins++; let coin = 0, dia = 0;
-      if (s.winsToday < RULE.WIN_CAP) { s.winsToday++; coin = RULE.WIN_COIN; s.coin += coin; }
+      s.wins++; let dia = 0;
       for (const n of [50, 100]) if (s.wins >= n) dia += once(s, 'win' + n);
-      return { coin, dia };
+      return { coin: 0, dia };
     }),
     challengeClear: () => change(s => {
       const today = dayKey(clock()); if (s.chDay === today) return null;
@@ -652,6 +653,8 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     buyHilt: i => change(s => { if (s.hilts.includes(i)) return true; if (s.coin < RULE.HILT_COIN) return false; s.coin -= RULE.HILT_COIN; s.hilts.push(i); return true; }),
     buyGlitter: () => change(s => { if (s.glitter) return true; if (s.coin < RULE.GLITTER_COIN) return false; s.coin -= RULE.GLITTER_COIN; s.glitter = true; return true; }),
     /* かざりの効果。1は光の粉(以前に買った分を引き継ぐ) */
+    /* 一度だけのごほうび(剣豪番付)。受け取り済みなら false */
+    reward: (key, coin, dia, fx) => change(s => { if (s.ach[key]) return false; s.ach[key] = 1; s.coin += coin; s.dia += dia; if (fx && !s.fx.includes(fx)) s.fx.push(fx); return true; }),
     sellPrice: rank => RULE.SELL[rank] || 1,
     sell(rank) { const n = this.sellPrice(rank); change(s => { s.coin += n; return true; }); return n; },
     exchangeDia: () => change(s => { if (s.dia < 1) return false; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
@@ -1291,7 +1294,9 @@ function step(st, inputs) {
 /* CPU。level 0:のんびり 1:ふつう 2:達人。乱数はCPU専用(対戦の乱数とは別) */
 function cpu(level, seed = 9) {
   const r = { seed }; let cool = 40, plan = null, guardT = 0, seen = -1;
-  const react = [.25, .55, .8][level], parryRate = [.08, .3, .6][level], delay = [62, 40, 24][level];
+  /* 番付は 0〜2.6 の途中の強さも使う。整数の時は今までと同じ */
+  const mix = a => { const i = Math.min(1, Math.floor(level)); return a[i] + (a[i + 1] - a[i]) * (level - i); };
+  const react = Math.min(.92, mix([.25, .55, .8])), parryRate = Math.min(.75, mix([.08, .3, .6])), delay = Math.max(18, mix([62, 40, 24]));
   return (st, side) => {
     const f = st.f[side], o = st.f[1 - side], out = { a: null, g: false };
     if (guardT > 0) { guardT--; out.g = true; }
@@ -1300,7 +1305,7 @@ function cpu(level, seed = 9) {
     if (o.state !== 'wind') seen = -1;
     if (plan === 'parry' && o.state === 'wind' && o.t <= 5) { plan = null; out.a = 'parry'; return out; }
     if (plan === 'guard' && o.state === 'wind' && o.t <= 10) { plan = null; guardT = 22; out.g = true; return out; }
-    if (f.sp >= 100 && f.state !== 'stun' && rand(r) < [.008, .02, .06][level]) { out.a = 'sp0'; return out; }
+    if (f.sp >= 100 && f.state !== 'stun' && rand(r) < mix([.008, .02, .06])) { out.a = 'sp0'; return out; }
     if (cool === 0 && f.state === 'idle' && !out.g && gap(st) <= reach(f) * 1.08) {
       const x = rand(r);
       out.a = o.state === 'guard' && level > 0 ? 'high' : gap(st) > reach(f) * .95 ? 'thrust' : x < .4 ? 'mid' : x < .7 ? 'thrust' : 'high';
@@ -1586,7 +1591,7 @@ const LEGEND = (() => {
   }
   /* 翼: 左の1枚を付け根で回し、右は鏡写し。後ろの1枚を遅らせて重ねて厚みを出す */
   function wings(g, kind, t, back) {
-    const im = img('wing_' + kind), col = { phoenix: '#ffb347', blue: '#7fe0ff', ice: '#e6f6ff' }[kind];
+    const im = img('wing_' + kind), col = { phoenix: '#ffb347', blue: '#7fe0ff', ice: '#e6f6ff', shinra: '#9dffb0', amaterasu: '#ffe08a' }[kind];
     if (back && ok(im)) {
       const W = 58, H = W * im.naturalHeight / im.naturalWidth;
       for (const d of [-1, 1]) for (const [lag, sc, al] of [[.55, 1.12, .45], [0, 1, 1]]) {
@@ -1596,8 +1601,8 @@ const LEGEND = (() => {
     }
     embers(g, t, col, 34, !back);
   }
-  function halo(g, t, back) {
-    const ring = img('halo_ring'), light = img('halo_light'), cy = 62;
+  function halo(g, t, back, v) {
+    const ring = img('halo_ring' + (v ? '_' + v : '')), light = img('halo_light' + (v ? '_' + v : '')), cy = 62;
     if (back && ok(ring) && ok(light)) {
       g.globalCompositeOperation = 'lighter';
       for (const [rot, size, al] of [[t * .25, 138, .9], [-t * .4 + .4, 96, .55 + .35 * Math.sin(t * 2.4)]]) { g.save(); g.translate(48, cy); g.rotate(rot); g.globalAlpha = al; g.drawImage(light, -size / 2, -size / 2, size, size); g.restore(); }
@@ -1607,19 +1612,19 @@ const LEGEND = (() => {
     }
     embers(g, t, '#ffe9a0', 30, !back);
   }
-  function galaxy(g, t, back) {
-    const im = img('galaxy'); if (!ok(im)) return;
+  function galaxy(g, t, back, v) {
+    const im = img('galaxy' + (v ? '_' + v : '')); if (!ok(im)) return;
     g.save(); g.translate(48, 84); g.rotate(-.55); g.scale(1, .46);
     if (!back) { g.beginPath(); g.rect(-70, 8, 140, 70); g.clip(); g.globalAlpha = .45; }
     g.rotate(t * .5); g.globalCompositeOperation = 'lighter'; g.drawImage(im, -58, -58, 116, 116); g.restore();
-    embers(g, t, '#cdd6ff', 36, !back);
+    embers(g, t, { suijin: '#9ff6ff', meiou: '#ff9aa8' }[v] || '#cdd6ff', 36, !back);
   }
   return {
-    images(kind) { const [a, b] = kind.split(':'); return (a === 'dragon' ? ['head', 'body', 'tail', 'leg'].map(p => `d_${b}_${p}`) : a === 'wing' ? ['wing_' + b] : a === 'halo' ? ['halo_ring', 'halo_light'] : ['galaxy']).map(img); },
+    images(kind) { const [a, b] = kind.split(':'); return (a === 'dragon' ? ['head', 'body', 'tail', 'leg'].map(p => `d_${b}_${p}`) : a === 'wing' ? ['wing_' + b] : a === 'halo' ? ['halo_ring', 'halo_light'].map(n => b ? n + '_' + b : n) : [b ? 'galaxy_' + b : 'galaxy']).map(img); },
     draw(g, kind, t, back) {
       g.save();
       const [a, b] = kind.split(':');
-      if (a === 'dragon') dragon(g, b, t, back); else if (a === 'wing') wings(g, b, t, back); else if (a === 'halo') halo(g, t, back); else if (a === 'galaxy') galaxy(g, t, back);
+      if (a === 'dragon') dragon(g, b, t, back); else if (a === 'wing') wings(g, b, t, back); else if (a === 'halo') halo(g, t, back, b); else if (a === 'galaxy') galaxy(g, t, back, b);
       g.restore();
     },
   };
@@ -1631,9 +1636,10 @@ const FX = [null,
   /* 8-12 珍しい */ ['雪の結晶', 'art', '150,215,255'], ['蛍火', 'code', '170,240,90'], ['紅葉', 'art', '255,110,40'], ['花火', 'code', '255,120,200'], ['白い羽根', 'art', '220,230,255'],
   /* 13-23 伝説(部品が動く) */ ['昇り龍', 'dragon:jade', '80,230,160'], ['鳳凰の翼', 'wing:phoenix', '255,140,40'], ['銀河', 'galaxy', '120,110,255'], ['後光', 'halo', '255,215,100'], ['金龍', 'dragon:gold', '255,205,80'], ['赤龍', 'dragon:red', '255,90,60'], ['青龍', 'dragon:blue', '80,170,255'], ['白龍', 'dragon:white', '225,235,255'], ['黒龍', 'dragon:black', '175,100,255'], ['蒼炎の翼', 'wing:blue', '60,180,255'], ['氷の翼', 'wing:ice', '185,230,255'],
   /* 24-34 珍しい */ ['氷柱', 'art', '100,180,255'], ['水流', 'art', '60,170,255'], ['翠風', 'art', '90,220,110'], ['蝶の舞', 'art', '110,100,255'], ['双鯉', 'art', '255,160,60'], ['満月', 'art', '255,200,90'], ['流星', 'art', '255,220,160'], ['紫雷', 'art', '160,90,255'], ['蒼炎', 'art', '50,150,255'], ['紅の花びら', 'art', '255,40,60'], ['菊花', 'art', '255,195,70'],
+  /* 35-39 剣豪番付の章ごほうび(非売品) */ ['炎帝の輪', 'halo:enten', '255,80,40'], ['水神の渦', 'galaxy:suijin', '60,220,230'], ['森羅の翼', 'wing:shinra', '90,230,120'], ['天照の翼', 'wing:amaterasu', '255,210,90'], ['冥王の渦', 'galaxy:meiou', '255,70,90'],
 ];
 const FX_NAMES = FX.map(x => x ? x[0] : 'なし');
-const fxTier = i => i >= 13 && i <= 23 ? 2 : i >= 8 ? 1 : 0; // 0並 1珍しい 2伝説
+const fxTier = i => (i >= 13 && i <= 23) || i >= 35 ? 2 : i >= 8 ? 1 : 0; // 0並 1珍しい 2伝説
 const FXART = (() => {
   const A = {};
   const art = i => A[i] || (A[i] = Object.assign(new Image(), { src: `img/fx/a${String(i).padStart(2, '0')}.webp` }));
@@ -1703,7 +1709,7 @@ function replaceInVault(old, sw) { const l = vault(), i = l.findIndex(s => K.enc
 const savePending = () => store.set('pending', work && work.paid ? { code: K.encode(work), struck: !!work.struck, redoOf: work.redoOf || null } : null);
 function loadPending() { const q = store.get('pending', null); if (!q) return null; const sw = K.decode(q.code); return sw ? { ...sw, paid: true, struck: q.struck, redoOf: q.redoOf || undefined } : null; }
 /* 全データの控え */
-const BACKUP_KEYS = ['vault', 'bank', 'zukan', 'record', 'level', 'mute', 'tut', 'parries', 'guided', 'pending', 'sort', 'stats'];
+const BACKUP_KEYS = ['vault', 'bank', 'zukan', 'record', 'level', 'mute', 'tut', 'parries', 'guided', 'pending', 'sort', 'stats', 'dungeon'];
 /* 遊んだ日と刀を打った回数(管理者の一覧用)。日付は直近60日分 */
 function mark(forged = 0) {
   const s = store.get('stats', null) || { first: bank.today(), days: [], total: 0, forged: 0 }, d = bank.today();
@@ -1746,7 +1752,7 @@ function expandVault(after) {
 function startForge() {
   const q = loadPending(); if (q) { work = q; show('forge'); return; }
   if (vaultFull()) { modal(h('b', {}, '刀掛けがいっぱい'), h('div', { class: 'sub' }, '刀蔵で刀を手放すか、刀掛けを増やしてください。'), h('button', { class: 'on', onclick: () => expandVault(() => show('material')) }, '刀掛けを増やす'), h('button', { onclick: () => show('vault') }, '刀蔵へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
-  if (!bank.canForge()) { modal(h('b', {}, '今日の無料分は打ち終えた'), h('div', { class: 'sub' }, `6本目からはコイン${BANK.RULE.FORGE_COIN}枚。コインは対戦の勝利、本日の修行、ログインでもらえます。`), h('button', { class: 'on', onclick: () => show('challenge') }, '本日の修行へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
+  if (!bank.canForge()) { modal(h('b', {}, '今日の無料分は打ち終えた'), h('div', { class: 'sub' }, `6本目からはコイン${BANK.RULE.FORGE_COIN}枚。コインは本日の修行、剣豪番付、ログイン、刀の手放しでもらえます。`), h('button', { class: 'on', onclick: () => show('challenge') }, '本日の修行へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
   show('material');
 }
 function discover(p) {
@@ -1894,7 +1900,7 @@ SCREENS.title = el => {
   el.append(purse(), cv, h('div', { class: 'col', style: 'padding:0 22px 18px;gap:8px' },
     h('button', { class: 'daily', style: `border-color:${EL_COLOR[elm]}`, onclick: () => show('challenge') }, h('b', { style: `color:${EL_COLOR[elm]}` }, `本日の修行：${elm}の3連戦`), h('small', {}, done ? '達成済み(何度でも遊べる)' : `達成でコイン${BANK.RULE.CHALLENGE_COIN}枚`)),
     h('button', { class: 'main', style: 'padding:11px', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
-    h('button', { onclick: () => show('setup') }, 'チャンバラ'),
+    h('div', { class: 'row' }, h('button', { onclick: () => show('setup') }, 'チャンバラ'), h('button', { style: 'border-color:var(--gold)', onclick: () => show('dungeon') }, '剣豪番付')),
     h('div', { class: 'row' }, h('button', { onclick: () => show('vault') }, '刀蔵'), h('button', { style: 'padding:8px 0;font-size:14px;white-space:nowrap', onclick: () => show('shop') }, 'ショップ'), h('button', { onclick: () => show('zukan') }, '図鑑', h('small', {}, left ? `精霊あと${left}体` : '精霊コンプ')), h('button', { onclick: e => { e.target.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'))));
   if (CLOUD.enabled) el.lastElementChild.append(h('button', { style: 'padding:8px;font-size:13px', onclick: () => show('account') }, CLOUD.account() ? `記録：${CLOUD.account().name}` : '登録・ログイン'));
   if (!CLOUD.checking) mark();
@@ -2461,6 +2467,75 @@ SCREENS.account = el => {
     h('div', { class: 'sub' }, 'パスワードはありません。遊んだ日・勝敗・打った本数は管理者が見られます。名前を知っている人は、その記録に入れます。本名は使わず、身内だけで遊んでください。'));
 };
 
+/* dungeon.js — 剣豪番付。5章×3ダンジョン×5戦 */
+const CHAPTERS = [
+  { el: '炎', name: '炎の章', coin: 8, fx: 35, list: [['炭焼き小屋', 'ピザ屋の親方', 'pizza', '焼きたてを食らいな！'], ['祭りの通り', '祭り囃子の虎蔵', 'uchiwa', 'あおいで吹っ飛ばすぜ。'], ['火の山の社', '紅蓮の大将', 'taiken', 'この炎、受けきれるか。']] },
+  { el: '水', name: '水の章', coin: 10, fx: 36, list: [['雨の橋', '傘の浪人', 'kasa', '濡れるのは、お主だけだ。'], ['漁師の浜', '網元の鉄', 'ikari', '沈めてやるよ。'], ['滝壺の宮', '水龍の巫女', 'mitsumata', '流れに逆らえますか。']] },
+  { el: '自然', name: '自然の章', coin: 11, fx: 37, list: [['竹の小道', '人参の庄屋', 'ninjin', '好き嫌いは許さんぞ。'], ['茸の森', 'きのこ仙人', 'kinoko', 'ほっほ、胞子を吸うでないぞ。'], ['大樹の庭', '森の主', 'ki', '根ごと叩き伏せる。']] },
+  { el: '光', name: '光の章', coin: 13, fx: 38, list: [['星見の丘', '星読みの少年', 'star', '君の負けは、星に出てる。'], ['鐘の寺', '鈴の尼', 'suzu', '鳴り終わる前に、終わります。'], ['天の階', '天剣の姫', 'tsubasa', '地を這う刃では届きません。']] },
+  { el: '闇', name: '闇の章', coin: 15, fx: 39, list: [['墓場の道', '鎌の墓守', 'kama', '穴はもう掘ってある。'], ['蜂の巣穴', '蜂の巣の笛吹き', 'cheese', '踊れ、踊れ。'], ['常闇の城', '番付筆頭・黒夜', 'uchigatana', 'よくぞ来た。最後の勝負だ。']] },
+];
+const DG = (() => {
+  const FLOORS = 5, MOB = ['katana', 'straight', 'nodachi', 'tanto', 'greatsword', 'fan', 'hammer', 'axe', 'scythe', 'fork2', 'trident', 'saw', 'thorn', 'wave', 'club'];
+  const chapterOf = d => CHAPTERS[Math.floor(d / 3)], info = d => chapterOf(d).list[d % 3];
+  const load = () => Object.assign({ star: {}, floor: {} }, store.get('dungeon', {}));
+  const cleared = d => !!load().star[d];
+  const open = d => d === 0 || cleared(d - 1);
+  const stars = d => { const v = load().star[d] || 0; return (v & 1 ? 1 : 0) + (v & 2 ? 1 : 0) + (v & 4 ? 1 : 0); };
+  const total = () => Array.from({ length: 15 }, (_, d) => stars(d)).reduce((a, b) => a + b, 0);
+  const title = n => n >= 45 ? '天下無双' : n >= 36 ? '剣聖' : n >= 27 ? '剣豪' : n >= 18 ? '達人' : n >= 9 ? '剣士' : '見習い';
+  /* 敵の強さ。進むほど腕前と刀が上がる。同じ階には毎回同じ敵が立つ */
+  function stage(d, f) {
+    const t = (d * FLOORS + f) / (15 * FLOORS - 1), boss = f === FLOORS - 1, c = chapterOf(d);
+    let s = (d * 97 + f * 31 + 11) % 2147483647; const r = () => (s = (s * 48271) % 2147483647) / 2147483647; r(); r();
+    const key = boss ? info(d)[2] : MOB[Math.floor(r() * MOB.length)];
+    const sw = { mask: sampleMask(key), mat: BANK.ELS.indexOf(c.el), forge: Math.round(15 + t * 75 + (boss ? 8 : 0)), cracks: 0, quench: 50, name: boss ? info(d)[1] : '' };
+    if (boss && d % 3 === 2) sw.gl = c.fx;
+    return { sw, boss, level: Math.min(2.6, t * 2.3 + (boss ? .3 : 0)), power: .7 + t * .42 + (boss ? .08 : 0) };
+  }
+  /* 勝った時の記録とごほうび。出す文の一覧を返す */
+  function win(ch, hp, mine) {
+    const data = load(), lines = [], { d, f } = ch;
+    if (f < FLOORS - 1) { data.floor[d] = f + 1; store.set('dungeon', data); return lines; }
+    const c = chapterOf(d), first = !data.star[d], before = data.star[d] || 0;
+    data.star[d] = before | 1 | (hp >= 50 ? 2 : 0) | (K.BEATS[mine] === c.el ? 4 : 0); data.floor[d] = 0; store.set('dungeon', data);
+    lines.push(`${info(d)[0]} 制覇！　${'★'.repeat(stars(d))}${'☆'.repeat(3 - stars(d))}`);
+    const got = bank.reward('dg' + d, c.coin, 0, 0); if (got) lines.push(`初制覇！ コイン +${c.coin}`);
+    const k = Math.floor(d / 3);
+    if ([0, 1, 2].every(i => data.star[k * 3 + i]) && bank.reward('ch' + k, 0, 3, c.fx)) lines.push(`${c.name} 完全制覇！ ◇+3`, `非売品のかざり「${FX_NAMES[c.fx]}」を手に入れた`);
+    else if (!first && !got) lines.push('ごほうびは初回だけ。星を集めよう。');
+    return lines;
+  }
+  return { FLOORS, chapterOf, info, load, open, stars, total, title, stage, win };
+})();
+function startFloor(d, f, mine) {
+  const st = DG.stage(d, f);
+  const go = () => { closeModal(); show('battle', mine, st.sw, { dg: true, d, f }); };
+  if (!st.boss) { go(); return; }
+  modal(h('div', { class: 'sub', style: 'text-align:center' }, 'ボス'), h('b', { style: 'text-align:center;font-size:22px' }, DG.info(d)[1]), h('div', { style: 'display:flex;justify-content:center' }, thumb(st.sw, 110, 180)), h('div', { style: 'text-align:center' }, `「${DG.info(d)[3]}」`), h('button', { class: 'main', onclick: go }, '勝負！'), h('button', { onclick: () => { closeModal(); show('dungeon'); } }, '引き返す'));
+}
+let dgChapter = null;
+SCREENS.dungeon = el => {
+  const list = vault(), n = DG.total();
+  if (dgChapter == null) { const d = Array.from({ length: 15 }, (_, i) => i).find(i => DG.open(i) && !DG.stars(i)); dgChapter = d == null ? 0 : Math.floor(d / 3); }
+  const c = CHAPTERS[dgChapter], col = EL_COLOR[c.el], weak = Object.keys(K.BEATS).find(k => K.BEATS[k] === c.el);
+  if (!pickMine || !list.some(x => K.encode(x) === K.encode(pickMine))) pickMine = list[0] || null;
+  const choose = () => modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); pickMine = sw; show('dungeon'); })), h('button', { onclick: closeModal }, '閉じる'));
+  const data = DG.load();
+  el.append(head('剣豪番付'), purse(),
+    h('div', { class: 'shoptabs small' }, CHAPTERS.map((x, i) => h('button', { class: i === dgChapter ? 'on' : '', style: `color:${EL_COLOR[x.el]}`, onclick: () => { dgChapter = i; show('dungeon'); } }, x.el))),
+    h('div', { class: 'scroll col' },
+      h('div', { class: 'sub', style: 'text-align:center' }, `称号「${DG.title(n)}」　★${n}/45`),
+      h('div', { class: 'sub', style: 'text-align:center' }, `${weak}の刀が有利。3つ制覇で ◇3と非売品「${FX_NAMES[c.fx]}」`),
+      pickMine ? cardFor(pickMine, choose, h('span', { class: 'sub' }, '変更')) : h('button', { class: 'main', onclick: startForge }, 'まずは刀を打つ'),
+      ...[0, 1, 2].map(i => { const d = dgChapter * 3 + i, ok = DG.open(d), at = data.floor[d] || 0, s = DG.stars(d);
+        return h('button', { class: 'dgcard', disabled: !ok || !pickMine, style: `border-color:${ok ? col : '#3a3246'}`, onclick: () => startFloor(d, at, pickMine) },
+          h('b', {}, ok ? DG.info(d)[0] : '？？？'),
+          h('small', {}, ok ? `ボス：${DG.info(d)[1]}` : '前のダンジョンを制覇すると開く'),
+          h('small', { style: 'color:#ffd45a' }, ok ? `${'★'.repeat(s)}${'☆'.repeat(3 - s)}　${at ? `${at + 1}戦目から` : s ? 'もう一度' : `初制覇でコイン${c.coin}`}` : '')); }),
+      h('div', { class: 'sub' }, '★ 制覇　★ ボス戦を体力半分以上で勝つ　★ 有利な属性でボスに勝つ。負けても同じ階から挑めます。')));
+};
+
 /* arena.js — 刀蔵・図鑑・対戦 */
 'use strict';
 const cardFor = (sw, onclick, extra) => { const p = K.power(sw); return h('button', { class: 'card', onclick }, thumb(sw), h('div', { style: 'min-width:0;flex:1' }, h('b', {}, p.name), h('div', { class: 'sub' }, `${p.typeName}・${p.el}・${p.rank}`), h('div', { class: 'sub' }, `威${p.atk} 耐${p.dur} 速${p.spd}${p.spirit ? '・' + p.spirit.name : ''}`)), extra); };
@@ -2627,7 +2702,9 @@ const HOWTO = '↑スワイプ：上段斬り(重い。構えを崩しやすい)
 SCREENS.battle = (el, mine, theirs, ch, game) => {
   const P = [K.power(mine), K.power(theirs)], sws = [mine, theirs];
   const wind = !!ch && P[0].el === ch.el; if (wind) P[0] = { ...P[0], atk: Math.min(99, Math.round(P[0].atk * 1.1)) };
-  const level = ch ? ch.round - 1 : store.get('level', 1);
+  const foeStage = ch && ch.dg ? DG.stage(ch.d, ch.f) : null;
+  if (foeStage) P[1] = { ...P[1], atk: Math.min(99, Math.round(P[1].atk * foeStage.power)), dur: Math.min(99, Math.round(P[1].dur * foeStage.power)) };
+  const level = foeStage ? foeStage.level : ch ? ch.round - 1 : store.get('level', 1);
   let reward = null, parried = 0, teach = false;
   const guide = !game && !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
   const seed = (Math.random() * 4294967296) >>> 0, ai = B.cpu(level, (Math.random() * 1e9) | 0);
@@ -2913,7 +2990,8 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     }
     if (teach) { g.fillStyle = '#000a'; g.fillRect(0, H * .62, w, H * .38); g.textAlign = 'center'; g.fillStyle = '#ffe27a'; g.font = font(26); g.fillText('ここでタップ！', w / 2, H * .74); g.fillStyle = '#fff'; g.font = font(13); g.fillText('当たる直前のタップで、相手の刀を弾ける', w / 2, H * .74 + 30, w - 20); g.fillText('赤い輪が出たら合図', w / 2, H * .74 + 52, w - 20); }
     g.textAlign = 'center';
-    if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`修行 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
+    if (foeStage) { g.fillStyle = EL_COLOR[DG.chapterOf(ch.d).el]; g.font = font(12); g.fillText(`${DG.info(ch.d)[0]} ${ch.f + 1}/${DG.FLOORS}`, w / 2, 118); }
+    else if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`修行 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
     if (intro > 0) { g.fillStyle = '#fff'; g.font = font(46); g.fillText(intro > .6 ? '尋常に…' : '勝負！', w / 2, H * .4); }
     else if (!st.over && st.tick < 300) { g.fillStyle = '#ffffffaa'; g.font = font(12); g.fillText('↑上段　↓袈裟　→突き　←退く　タップ=弾き　長押し=構え', w / 2, H - 14, w - 16); }
     if (st.over) { g.fillStyle = '#fff'; g.font = font(52); g.fillText(st.over.winner < 0 ? '引き分け' : st.over.winner === 0 ? '勝利' : '敗北', w / 2, H * .4); }
@@ -2925,18 +3003,20 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     if (!reward) { // 1回だけ精算する
       const rec = store.get('record', { w: 0, l: 0 }); if (win === 0) rec.w++; else if (win === 1) rec.l++; store.set('record', rec);
       const lines = [];
-      if (win === 0) { const r = bank.win(); lines.push(r.coin ? `コイン +${r.coin}` : '今日の勝利コインは上限(10勝)'); if (r.dia) lines.push(`通算勝利の節目！ ◇+${r.dia}`);
+      if (win === 0) { const r = bank.win(); if (r.dia) lines.push(`通算勝利の節目！ ◇+${r.dia}`);
+        if (foeStage) { lines.push(...DG.win(ch, st.f[0].hp, P[0].el)); if (foeStage.boss) SFX.fanfare(true); }
         if (ch && ch.round === 3) { const c = bank.challengeClear(); lines.push(c ? `修行達成！ コイン +${c.coin}` + (c.dia ? `　◇+${c.dia}` : '') : '修行達成！(今日のごほうびは受取済み)'); SFX.fanfare(true); } }
       reward = { rec, lines }; store.set('guided', 1);
     }
-    const title = win < 0 ? '引き分け' : win === 0 ? (ch && ch.round === 3 ? '3人抜き！' : '勝利！') : '敗北…';
-    const next = !ch ? [h('button', { class: 'on', onclick: () => show('battle', mine, theirs) }, 'もう一度'), h('button', { onclick: () => show('setup') }, '相手を変える')]
+    const title = win < 0 ? '引き分け' : win === 0 ? (foeStage && foeStage.boss ? '制覇！' : ch && ch.round === 3 ? '3人抜き！' : '勝利！') : '敗北…';
+    const next = foeStage ? [win === 0 && ch.f < DG.FLOORS - 1 ? h('button', { class: 'main', onclick: () => startFloor(ch.d, ch.f + 1, mine) }, `次へ(${ch.f + 2}/${DG.FLOORS})`) : win === 0 ? null : h('button', { class: 'main', onclick: () => startFloor(ch.d, ch.f, mine) }, 'もう一度挑む'), h('button', { class: win === 0 && foeStage.boss ? 'on' : '', onclick: () => show('dungeon') }, '番付へ')]
+      : !ch ? [h('button', { class: 'on', onclick: () => show('battle', mine, theirs) }, 'もう一度'), h('button', { onclick: () => show('setup') }, '相手を変える')]
       : [win === 0 && ch.round < 3 ? h('button', { class: 'main', onclick: () => show('battle', mine, cpuSword(ch.round, ch.el), { ...ch, round: ch.round + 1 }) }, `次の相手へ(${ch.round + 1}/3)`) : h('button', { class: 'on', onclick: () => show('battle', mine, cpuSword(0, ch.el), { ...ch, round: 1 }) }, '1人目から挑む'), h('button', { onclick: () => show('challenge') }, 'お題の画面へ')];
     modal(h('div', { style: 'text-align:center;font-size:30px' }, title),
       ...reward.lines.map(t => h('div', { style: 'text-align:center;color:#ffd45a;font-size:17px' }, t)),
       win === 1 ? h('div', { class: 'sub', style: 'text-align:center;color:#fff' }, parried ? '次の一手：必殺ボタンが光ったらすぐ押そう' : '次の一手：斬られる直前のタップで弾こう') : null,
       h('div', { class: 'sub', style: 'text-align:center' }, `${st.over.timeup ? '時間切れ判定。' : ''}通算 ${reward.rec.w}勝 ${reward.rec.l}敗`),
-      cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)),
+      foeStage ? null : cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)),
       ...next,
       h('button', { onclick: () => show('title') }, 'ホーム'));
   }
@@ -2996,7 +3076,7 @@ SCREENS.shop = el => {
   const price = n => [h('i', { class: 'coin' }), String(n)];
   let body;
   if (shopTab === 'fx') {
-    const col = ['#9fb4c8', '#c57bff', '#ffcc4a'][shopTier], ids = FX.map((x, i) => i).filter(i => i && fxTier(i) === shopTier);
+    const col = ['#9fb4c8', '#c57bff', '#ffcc4a'][shopTier], ids = FX.map((x, i) => i).filter(i => i && i < 35 && fxTier(i) === shopTier);
     body = [h('div', { class: 'sub', style: 'text-align:center' }, ['動かない飾り。', 'きらきら光る飾り。', '部品が動く飾り。'][shopTier] + 'タップで大きく見られます。強さは変わりません。'),
       h('div', { class: 'fxgrid' }, ids.map((i, n) => { const own = bank.hasFx(i); return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': FX_NAMES[i], onclick: () => fxShop(i) },
         thumb({ mask: SH.G.katana(), mat: n % 5, cracks: 0, gl: i }, 92, 138), h('b', {}, FX_NAMES[i]), h('span', { class: 'price' }, own ? '✓ 持っている' : price(bank.fxPrice(i)))); }))];
