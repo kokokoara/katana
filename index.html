@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>けずって斬れ！</title>
+<title>俺の一振り</title>
 <meta name="claude:search" content="スマホ縦持ちで遊ぶ刀づくりチャンバラゲーム。板を指で削って好きな形の刀を作り、鍛えて鑑定すると能力と精霊が決まる。CPUや、刀コードで読み込んだ友達の刀と斬り合える。和風ダークの見た目の鍛冶・対戦アクション。">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -31,8 +31,31 @@ button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
 .fxcard b{font-size:12.5px;white-space:nowrap}
 .price{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;opacity:.9}
 .price i,.shopcard i{width:11px;height:11px;display:inline-block}
-.dgcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(120deg,#1c1626,#0d0a12)}
-.dgcard:disabled{opacity:.5}
+.dgcard{position:relative;flex:none;width:88%;display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(120deg,#2a2036ee,#0d0a12ee);border:2px solid var(--c);border-radius:40px 14px 40px 14px;padding:8px 14px}
+.dgcard>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dgcard.left{align-self:flex-start}.dgcard.right{align-self:flex-end}
+.dgcard:disabled{opacity:.55}
+.dgcard+.dgcard{margin-top:12px}
+.dgcard+.dgcard::before{content:'';position:absolute;left:50%;top:-24px;height:22px;border-left:3px dotted #c9a24a}
+.lock{width:56px;height:92px;display:grid;place-items:center;font-size:26px;color:#6d6285;flex:none}
+.screen{background-size:cover;background-position:center}
+header .help{flex:none;width:38px;height:38px;padding:0;border-radius:50%}
+.topbar{display:flex;align-items:center;gap:6px;padding:8px 10px 2px}
+.topbar>button{padding:4px 10px;font-size:12px;border-radius:20px;white-space:nowrap;max-width:90px;overflow:hidden}
+.topbar .purse{margin-left:auto;padding:0;gap:6px}
+button.hero{flex:none;font-size:27px;padding:13px;border:2px solid var(--gold);box-shadow:0 0 22px #e0522f66}
+.menucard{position:relative;flex:none;height:84px;overflow:hidden;text-align:left;padding:0 16px;border:1.5px solid var(--c);background:linear-gradient(100deg,var(--d),#100c16 75%);display:flex;flex-direction:column;justify-content:center;text-shadow:0 0 6px #000}
+.menucard.gold{--c:#c9a24a;--d:#4a3410}.menucard.red{--c:#d0473a;--d:#4a1210}.menucard.blue{--c:#3b9be0;--d:#0e2b4a}
+.menucard.solo{width:100%}
+.menucard img{position:absolute;right:0;top:0;width:68%;height:100%;object-fit:cover;object-position:75% 45%;-webkit-mask:linear-gradient(90deg,#0000,#000 55%);mask:linear-gradient(90deg,#0000,#000 55%)}
+.menucard img.spare{width:42%;object-fit:contain;mix-blend-mode:screen}
+.menucard b,.menucard small{position:relative}.menucard b{font-size:20px}
+.menucard b i{font-style:normal;font-size:10.5px;background:#c0261c;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#15101df2;border-top:1px solid #6b5a33}
+nav button{background:none;border:0;border-radius:0;padding:5px 0 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav button.on{background:#3a2b17;color:#ffe3a0}
+nav img{width:38px;height:38px;mix-blend-mode:screen}
+nav i{font-style:normal;font-size:19px;line-height:30px;width:30px;color:#f0c25a}
 .shopcard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .shopcard>div{flex:1;min-width:0}
 .shopcard button{flex:none;min-width:76px;display:flex;align-items:center;justify-content:center;gap:5px}.row>*{flex:1;min-width:0}
@@ -67,7 +90,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='e6237504';
+const BUILD='9af4c060';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -643,6 +666,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     challengeDone: () => load().chDay === dayKey(clock()),
     challengeStreak: () => { const s = load(); return s.chDay && dayNo(dayKey(clock())) - dayNo(s.chDay) <= 1 ? s.chStreak : 0; },
     spendDia: n => change(s => { if (s.dia < n) return false; s.dia -= n; return true; }),
+    gain: n => change(s => { s.coin += n; return n; }),
     spendCoin: n => change(s => { if (s.coin < n) return false; s.coin -= n; return true; }),
     achieve: key => change(s => once(s, key)),
     found: n => change(s => { s.dia += n; return n; }),
@@ -1804,8 +1828,17 @@ function show(name, ...args) {
   if (cleanup) { cleanup(); cleanup = null; }
   closeModal(); current = name;
   const el = h('div', { class: 'screen' }); app.replaceChildren(el);
+  if (SCREEN_BG[name]) el.style.backgroundImage = `linear-gradient(#0d0b1266,#0d0b12b8),url(img/ui/${SCREEN_BG[name]}.webp),radial-gradient(120% 70% at 50% 20%,#2a1d2e 0,#0d0b12 70%)`;
   cleanup = SCREENS[name](el, ...args) || null;
+  if (TABS.some(t => t[0] === name)) el.append(h('nav', {}, TABS.map(([k, n, mark, art]) => {
+    const im = h('img', { alt: '', src: `img/ui/${art}.webp` });
+    im.addEventListener('error', () => im.replaceWith(h('i', {}, mark)), { once: true });
+    return h('button', { class: k === name ? 'on' : '', onclick: () => show(k) }, im, n);
+  })));
 }
+const SCREEN_BG = { material: 'bg_forge', dungeon: 'bg_road', vault: 'bg_vault', shop: 'bg_shop' };
+const TABS = [['title', 'ホーム', '城', 'icon_home'], ['vault', '刀蔵', '刀', 'icon_vault'], ['shop', 'ショップ', '商', 'icon_shop'], ['zukan', '図鑑', '書', 'icon_book']];
+const help = text => h('button', { class: 'help', 'aria-label': '遊び方', onclick: () => modal(h('b', {}, '遊び方'), h('div', { class: 'sub', style: 'white-space:pre-line' }, text), h('button', { class: 'on', onclick: closeModal }, '閉じる')) }, '？');
 const head = (title, back = 'title', right) => h('header', {}, h('button', { onclick: () => show(back), 'aria-label': '戻る' }, '←'), h('h2', {}, title), right);
 function loop(fn) { let id, last = performance.now(), dead = false; const f = now => { if (dead) return; const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; fn(dt, now / 1000); if (!dead) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { dead = true; cancelAnimationFrame(id); }; }
 function fitCanvas(cv) { const r = cv.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1); const w = Math.max(1, Math.round(r.width * d)), hh = Math.max(1, Math.round(r.height * d)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, w: r.width, h: r.height }; }
@@ -1893,33 +1926,42 @@ function thumb(sw, w = 46, hh = 88) {
 }
 /* ---------- タイトル ---------- */
 const SCREENS = {};
+const LOGO = new Image(); LOGO.src = 'img/ui/logo.webp';
 SCREENS.title = el => {
-  const cv = h('canvas', { style: 'width:100%;flex:1;min-height:0' });
+  const cv = h('canvas', { style: 'width:100%;flex:1;min-height:0;-webkit-mask-image:linear-gradient(#000 82%,#0000);mask-image:linear-gradient(#000 82%,#0000)' });
   const s = bank.state, free = bank.freeLeft(), z = store.get('zukan', { t: {}, s: {} }), left = 40 - K.SPIRITS.flat().filter(x => z.s[x[0]]).length;
   const elm = bank.element(), done = bank.challengeDone();
-  el.append(purse(), cv, h('div', { class: 'col', style: 'padding:0 22px 18px;gap:8px' },
-    h('button', { class: 'daily', style: `border-color:${EL_COLOR[elm]}`, onclick: () => show('challenge') }, h('b', { style: `color:${EL_COLOR[elm]}` }, `本日の修行：${elm}の3連戦`), h('small', {}, done ? '達成済み(何度でも遊べる)' : `達成でコイン${BANK.RULE.CHALLENGE_COIN}枚`)),
-    h('button', { class: 'main', style: 'padding:11px', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
-    h('div', { class: 'row' }, h('button', { onclick: () => show('setup') }, 'チャンバラ'), h('button', { style: 'border-color:var(--gold)', onclick: () => show('dungeon') }, '剣豪番付')),
-    h('div', { class: 'row' }, h('button', { onclick: () => show('vault') }, '刀蔵'), h('button', { style: 'padding:8px 0;font-size:14px;white-space:nowrap', onclick: () => show('shop') }, 'ショップ'), h('button', { onclick: () => show('zukan') }, '図鑑', h('small', {}, left ? `精霊あと${left}体` : '精霊コンプ')), h('button', { onclick: e => { e.target.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'))));
-  if (CLOUD.enabled) el.lastElementChild.append(h('button', { style: 'padding:8px;font-size:13px', onclick: () => show('account') }, CLOUD.account() ? `記録：${CLOUD.account().name}` : '登録・ログイン'));
+  /* メニューの絵は img/ui/ にあればそれを使い、なければ精霊の絵を借りる */
+  const card = (cls, art, spare, title, sub, to, tag) => {
+    const im = h('img', { alt: '', src: `img/ui/${art}.webp` });
+    im.addEventListener('error', () => { im.className = 'spare'; im.src = `img/${spare}.webp`; }, { once: true });
+    return h('button', { class: 'menucard ' + cls, onclick: () => show(to) }, im, h('b', {}, title, tag ? h('i', {}, tag) : null), h('small', {}, sub));
+  };
+  const n = DG.total();
+  const top = h('div', { class: 'topbar' }, h('button', { 'aria-label': '音の入り切り', onclick: e => { e.currentTarget.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'),
+    CLOUD.enabled ? h('button', { onclick: () => show('account') }, CLOUD.account() ? CLOUD.account().name : 'ログイン') : null, purse());
+  el.append(top, cv, h('div', { class: 'col', style: 'padding:14px 16px 10px;gap:8px' },
+    h('button', { class: 'main hero', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
+    card('gold', 'card_dungeon', '36', '剣豪番付', `★${n}/45　称号「${DG.title(n)}」`, 'dungeon'),
+    card('red', 'card_battle', '05', '対戦', '友達と修練・博打／CPU', 'setup', '博打あり'),
+    card('blue', 'card_daily', '14', '本日の修行', `${elm}の3連戦　${done ? '達成済み' : `コイン${BANK.RULE.CHALLENGE_COIN}枚`}`, 'challenge')));
   if (!CLOUD.checking) mark();
   const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
-  const demo = ['katana', 'greatsword', 'd3', 'fan', 'crescent'].map((n, i) => sprite({ mask: SH.G[n](), mat: i, cracks: 0 }, 10));
   const sparks = [];
   return loop((dt, t) => {
     const { g, w, h: H } = fitCanvas(cv); g.clearRect(0, 0, w, H);
     drawBackdrop(g, w, H, H * .86, 0, .18);
-    const i = Math.floor(t / 2.6) % demo.length, k = (t / 2.6) % 1;
-    const s = Math.min(w / 150, H / 260);
-    g.save(); g.translate(w / 2, H * .66); g.rotate(.32 + Math.sin(t) * .03); g.globalAlpha = Math.min(1, k * 6, (1 - k) * 6); g.drawImage(demo[i], -48 * s, -150 * s, 96 * s, SPRH * s); g.restore();
     if (Math.random() < .5) sparks.push({ x: Math.random() * w, y: H + 4, v: 30 + Math.random() * 80, l: 3 + Math.random() * 3 });
     for (const p of sparks) { p.y -= p.v * dt; p.l -= dt; g.fillStyle = `rgba(255,150,70,${Math.max(0, p.l / 4)})`; g.fillRect(p.x + Math.sin(p.y / 30) * 8, p.y, 2, 2); }
     while (sparks.length && sparks[0].l <= 0) sparks.shift();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f4ecdc'; g.shadowColor = '#d8402f'; g.shadowBlur = 24;
-    g.font = font(Math.min(46, w / 8)); g.fillText('けずって斬れ！', w / 2, H * .16); g.shadowBlur = 0;
-    g.fillStyle = '#ffd97a'; g.font = font(14); g.shadowColor = '#000'; g.shadowBlur = 6; g.fillText('自分で削った刀で、斬り合う。', w / 2, H * .16 + 42); g.shadowBlur = 0;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    // 題字は絵。読み込めるまでは文字で出す
+    if (LOGO.complete && LOGO.naturalWidth) {
+      const lw = Math.min(w * .94, H * .78 * LOGO.naturalWidth / LOGO.naturalHeight), lh = lw * LOGO.naturalHeight / LOGO.naturalWidth;
+      g.drawImage(LOGO, (w - lw) / 2, H * .03, lw, lh);
+    } else { g.fillStyle = '#f4ecdc'; g.font = font(Math.min(46, w / 8)); g.fillText('俺の一振り', w / 2, H * .3); }
+    g.fillStyle = '#ffd97a'; g.font = font(14); g.shadowColor = '#000'; g.shadowBlur = 6; g.fillText('自分で削った刀で、斬り合う。', w / 2, H * .87); g.shadowBlur = 0;
   });
 };
 
@@ -2247,6 +2289,8 @@ async function firebaseRoom(side, code, me) {
   };
 }
 let makeRoom = firebaseRoom;
+/* 入る前に部屋の中身(賭けコイン)を見る。部屋がなければ null */
+let peek = async code => { const db = await soon(database()); return (await soon(db.ref('rooms/' + code + '/host').get())).val(); };
 
 /* 入った人の画面は、左右と番号を入れ替えて「自分が左」にする。計算の中身は触らない */
 const other = s => s === 0 ? 1 : s === 1 ? 0 : s;
@@ -2273,12 +2317,12 @@ function driver(game, P) {
 }
 
 /* 部屋を作る/入る → 相手がそろう → 往復の時間を測って同時に始める */
-function connect(side, code, sw, say, start) {
+function connect(side, code, sw, say, start, bet = 0) {
   let room = null, dead = false, started = false;
-  const game = { queue: [], feed: null, heard: Date.now(), lost: false, lag: 6, room: null, seed: 0 };
+  const game = { queue: [], feed: null, heard: Date.now(), lost: false, lag: 6, bet: 0, left: false, room: null, seed: 0 };
   const stop = () => { dead = true; room?.close(); };
   const fail = e => { if (dead) return; stop(); say({ none: 'その合言葉の部屋がない', full: 'その部屋は満員', busy: '部屋が作れなかった。もう一度', version: 'ゲームの版が違う。両方とも開き直してください', sword: '相手の刀が読めない', gone: '相手が抜けた' }[e.message] || '通信できなかった。電波を確かめてもう一度', true); };
-  const me = { v: BUILD, sw: K.encode(sw), seed: (Math.random() * 4294967296) >>> 0 };
+  const me = { bet, v: BUILD, sw: K.encode(sw), seed: (Math.random() * 4294967296) >>> 0 };
   (async () => {
     say(side ? '部屋を探している…' : '部屋を作っている…');
     room = await makeRoom(side, code, me);
@@ -2289,10 +2333,10 @@ function connect(side, code, sw, say, start) {
     // 相手が受け取れる状態になってから往復の時間を測る(早すぎると、遅れを大きく見積もる)
     const ping = () => { if (side || pinged || !peerSword || !peerReady) return; pinged = true; say('相手が来た！'); t0 = Date.now(); room.send({ k: 'ping' }); };
     const go = lag => { if (dead || started) return; started = true; game.lag = K.clamp(lag, 2, 24); game.heard = Date.now(); start(game, peerSword); };
-    const ready = (p, seed) => { if (p.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; };
+    const ready = (p, seed) => { if (p.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; game.bet = Math.max(0, Math.min(bet, p.bet | 0)); };
     room.listen(m => {
       game.heard = Date.now();
-      if (m.k === 'bye') { game.lost = true; if (!started) fail(new Error('gone')); return; }
+      if (m.k === 'bye') { game.lost = game.left = true; if (!started) fail(new Error('gone')); return; }
       if (m.k === 'ready') { peerReady = true; return ping(); }
       if (m.k === 'ping') return room.send({ k: 'pong' });
       if (m.k === 'pong') { const rtt = Date.now() - t0, lag = Math.ceil(rtt / 2 / (1000 / 60)); room.send({ k: 'go', lag }); setTimeout(() => go(lag), rtt / 2); return; }
@@ -2301,7 +2345,7 @@ function connect(side, code, sw, say, start) {
     });
     room.peer(p => {
       if (dead) return;
-      if (!p) { if (side || peerSword) { game.lost = true; if (!started) fail(new Error('gone')); } return; }
+      if (!p) { if (side || peerSword) { game.lost = game.left = true; if (!started) fail(new Error('gone')); } return; }
       if (peerSword) return;
       try { ready(p, side ? p.seed : me.seed); } catch (e) { return fail(e); }
       ping();
@@ -2311,10 +2355,10 @@ function connect(side, code, sw, say, start) {
   return { stop: () => { if (dead) return; try { room?.send({ k: 'bye' }); } catch (e) {} stop(); } };
 }
 
-return { connect, database, soon, driver, mirror, use: f => { makeRoom = f; } };
+return { connect, database, soon, driver, mirror, use: (f, p) => { makeRoom = f; if (p) peek = p; }, peek: code => peek(code) };
 })();
 
-let onlineLink = null;
+let onlineLink = null, betMode = false, betAmount = 5;
 const leaveOnline = () => { onlineLink?.stop(); onlineLink = null; };
 
 SCREENS.online = (el, chosen) => {
@@ -2327,19 +2371,50 @@ SCREENS.online = (el, chosen) => {
   const input = h('input', { inputmode: 'numeric', maxlength: 4, placeholder: '4けたの合言葉', 'aria-label': '合言葉', style: 'text-align:center;font-size:22px' });
   const menu = h('div', { class: 'col' });
   let link = null, going = false;
-  const begin = (side, code) => {
+  const coin = bank.state.coin;
+  betAmount = K.clamp(betAmount, 1, Math.max(1, coin));
+  const stakes = h('div', { class: 'col' });
+  const drawStakes = () => {
+    const c = bank.state.coin, picks = [...new Set([5, 10, 20, 50, c].filter(n => n > 0 && n <= c))];
+    stakes.replaceChildren(h('div', { class: 'row' }, [['修練', false], ['博打', true]].map(([n, v]) => h('button', { style: 'flex:1', class: betMode === v ? 'on' : '', onclick: () => { betMode = v; drawStakes(); } }, n))),
+      !betMode ? h('div', { class: 'sub', style: 'text-align:center' }, '修練：コインも戦績も変わりません。')
+        : !c ? h('div', { class: 'sub', style: 'text-align:center' }, 'コインがないので博打はできません。')
+          : h('div', { class: 'col' }, h('div', { class: 'sub', style: 'text-align:center' }, `賭けコイン(持ち ${c}枚)。勝てば相手の分がもらえる。`),
+            h('div', { class: 'row', style: 'flex-wrap:wrap' }, picks.map(n => h('button', { style: 'flex:1', class: betAmount === n ? 'on' : '', onclick: () => { betAmount = n; drawStakes(); } }, n === c ? `全額 ${n}` : String(n))))));
+  };
+  const begin = (side, code, bet = 0) => {
     menu.style.display = 'none';
     link = ONLINE.connect(side, code, pickMine, (msg, failed, shown) => {
-      status.replaceChildren(h('div', {}, msg), shown ? h('div', { style: 'font-size:56px;letter-spacing:.2em;color:#ffd45a' }, shown) : '', h('button', { onclick: () => show('online') }, failed ? 'もどる' : 'やめる'));
-    }, (game, theirs) => { going = true; onlineLink = link; show('battle', pickMine, theirs, null, game); });
+      status.replaceChildren(h('div', {}, msg), bet ? h('div', { style: 'color:#ff8a7a;font-size:18px' }, `博打：賭けコイン ${bet}枚`) : '', shown ? h('div', { style: 'font-size:56px;letter-spacing:.2em;color:#ffd45a' }, shown) : '', h('button', { onclick: () => show('online') }, failed ? 'もどる' : 'やめる'));
+    }, (game, theirs) => {
+      if (game.bet && !bank.spendCoin(game.bet)) game.bet = 0;
+      going = true; onlineLink = link; show('battle', pickMine, theirs, null, game);
+    }, bet);
     onlineLink = link;
   };
-  menu.append(h('button', { class: 'main', onclick: () => begin(0) }, '部屋を作る'), h('div', { class: 'sub', style: 'text-align:center' }, 'または、友達の合言葉を入れる'), input,
-    h('button', { onclick: () => { const c = input.value.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248)).trim(); if (!/^\d{4}$/.test(c)) { toast('4けたの数字を入れてください'); return; } input.blur(); begin(1, c); } }, '部屋に入る'));
+  const join = async code => {
+    let host;
+    try { host = await ONLINE.peek(code); } catch (e) { toast('通信できなかった。電波を確かめてもう一度'); return; }
+    if (!host) { toast('その合言葉の部屋がない'); return; }
+    const want = host.bet | 0, c = bank.state.coin;
+    if (!want) { begin(1, code); return; }
+    if (!c) { modal(h('b', {}, '博打の部屋'), h('div', { class: 'sub' }, 'コインがないので入れません。'), h('button', { onclick: closeModal }, '閉じる')); return; }
+    const amount = Math.min(want, c);
+    modal(h('b', { style: 'text-align:center;font-size:22px' }, '博打の部屋'),
+      h('div', { style: 'text-align:center' }, '賭けコイン'), h('div', { style: 'text-align:center;font-size:46px;color:#ffd45a' }, `${amount}枚`),
+      want > c ? h('div', { style: 'text-align:center;color:#ff6a5a;font-size:22px;font-weight:bold' }, 'MAX BET') : null,
+      want > c ? h('div', { class: 'sub', style: 'text-align:center' }, `部屋の賭け額は${want}枚。持っている全額に下げます。`) : null,
+      h('div', { class: 'sub', style: 'text-align:center' }, `勝てば+${amount}枚、負けると-${amount}枚。途中でやめると負けです。`),
+      h('button', { class: 'main', onclick: () => { closeModal(); begin(1, code, amount); } }, '同意して入室'),
+      h('button', { onclick: closeModal }, 'やめる'));
+  };
+  drawStakes();
+  menu.append(stakes, h('button', { class: 'main', onclick: () => begin(0, undefined, betMode ? Math.min(betAmount, bank.state.coin) : 0) }, '部屋を作る'), h('div', { class: 'sub', style: 'text-align:center' }, 'または、友達の合言葉を入れる'), input,
+    h('button', { onclick: () => { const c = input.value.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248)).trim(); if (!/^\d{4}$/.test(c)) { toast('4けたの数字を入れてください'); return; } input.blur(); join(c); } }, '部屋に入る'));
   el.append(head('友達と対戦', 'setup'), h('div', { class: 'scroll col' },
     h('b', {}, '自分の刀'), cardFor(pickMine, () => { if (menu.style.display === 'none') return; modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); show('online', sw); })), h('button', { onclick: closeModal }, '閉じる')); }, h('span', { class: 'sub' }, '変更')),
     menu, status,
-    h('div', { class: 'sub' }, '練習戦です。コインや戦績は変わりません。2人とも、この画面を開いたままにしてください。')));
+    h('div', { class: 'sub' }, '2人とも、この画面を開いたままにしてください。戦績はどちらの部屋でも変わりません。')));
   return () => { if (!going) leaveOnline(); };
 };
 
@@ -2467,7 +2542,7 @@ SCREENS.account = el => {
     h('div', { class: 'sub' }, 'パスワードはありません。遊んだ日・勝敗・打った本数は管理者が見られます。名前を知っている人は、その記録に入れます。本名は使わず、身内だけで遊んでください。'));
 };
 
-/* dungeon.js — 剣豪番付。5章×3ダンジョン×5戦 */
+/* dungeon.js — 剣豪番付。5章×3ダンジョン×3戦 */
 const CHAPTERS = [
   { el: '炎', name: '炎の章', coin: 8, fx: 35, list: [['炭焼き小屋', 'ピザ屋の親方', 'pizza', '焼きたてを食らいな！'], ['祭りの通り', '祭り囃子の虎蔵', 'uchiwa', 'あおいで吹っ飛ばすぜ。'], ['火の山の社', '紅蓮の大将', 'taiken', 'この炎、受けきれるか。']] },
   { el: '水', name: '水の章', coin: 10, fx: 36, list: [['雨の橋', '傘の浪人', 'kasa', '濡れるのは、お主だけだ。'], ['漁師の浜', '網元の鉄', 'ikari', '沈めてやるよ。'], ['滝壺の宮', '水龍の巫女', 'mitsumata', '流れに逆らえますか。']] },
@@ -2476,7 +2551,7 @@ const CHAPTERS = [
   { el: '闇', name: '闇の章', coin: 15, fx: 39, list: [['墓場の道', '鎌の墓守', 'kama', '穴はもう掘ってある。'], ['蜂の巣穴', '蜂の巣の笛吹き', 'cheese', '踊れ、踊れ。'], ['常闇の城', '番付筆頭・黒夜', 'uchigatana', 'よくぞ来た。最後の勝負だ。']] },
 ];
 const DG = (() => {
-  const FLOORS = 5, MOB = ['katana', 'straight', 'nodachi', 'tanto', 'greatsword', 'fan', 'hammer', 'axe', 'scythe', 'fork2', 'trident', 'saw', 'thorn', 'wave', 'club'];
+  const FLOORS = 3, MOB = ['katana', 'straight', 'nodachi', 'tanto', 'greatsword', 'fan', 'hammer', 'axe', 'scythe', 'fork2', 'trident', 'saw', 'thorn', 'wave', 'club'];
   const chapterOf = d => CHAPTERS[Math.floor(d / 3)], info = d => chapterOf(d).list[d % 3];
   const load = () => Object.assign({ star: {}, floor: {} }, store.get('dungeon', {}));
   const cleared = d => !!load().star[d];
@@ -2522,18 +2597,19 @@ SCREENS.dungeon = el => {
   if (!pickMine || !list.some(x => K.encode(x) === K.encode(pickMine))) pickMine = list[0] || null;
   const choose = () => modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); pickMine = sw; show('dungeon'); })), h('button', { onclick: closeModal }, '閉じる'));
   const data = DG.load();
-  el.append(head('剣豪番付'), purse(),
+  el.append(head('剣豪番付', 'title', help('1つのダンジョンは3戦。3戦目がボス。\n★ 制覇\n★ ボス戦を体力半分以上で勝つ\n★ 有利な属性でボスに勝つ\n負けても同じ階から挑めます。')), purse(),
     h('div', { class: 'shoptabs small' }, CHAPTERS.map((x, i) => h('button', { class: i === dgChapter ? 'on' : '', style: `color:${EL_COLOR[x.el]}`, onclick: () => { dgChapter = i; show('dungeon'); } }, x.el))),
     h('div', { class: 'scroll col' },
       h('div', { class: 'sub', style: 'text-align:center' }, `称号「${DG.title(n)}」　★${n}/45`),
       h('div', { class: 'sub', style: 'text-align:center' }, `${weak}の刀が有利。3つ制覇で ◇3と非売品「${FX_NAMES[c.fx]}」`),
       pickMine ? cardFor(pickMine, choose, h('span', { class: 'sub' }, '変更')) : h('button', { class: 'main', onclick: startForge }, 'まずは刀を打つ'),
-      ...[0, 1, 2].map(i => { const d = dgChapter * 3 + i, ok = DG.open(d), at = data.floor[d] || 0, s = DG.stars(d);
-        return h('button', { class: 'dgcard', disabled: !ok || !pickMine, style: `border-color:${ok ? col : '#3a3246'}`, onclick: () => startFloor(d, at, pickMine) },
+      ...[0, 1, 2].map(i => { const d = dgChapter * 3 + i, ok = DG.open(d), at = Math.min(data.floor[d] || 0, DG.FLOORS - 1), s = DG.stars(d);
+        const face = ok ? thumb(DG.stage(d, DG.FLOORS - 1).sw, 56, 92) : h('span', { class: 'lock' }, '錠');
+        return h('button', { class: 'dgcard ' + (i % 2 ? 'right' : 'left'), disabled: !ok || !pickMine, style: `--c:${ok ? col : '#3a3246'}`, onclick: () => startFloor(d, at, pickMine) }, face, h('div', {},
           h('b', {}, ok ? DG.info(d)[0] : '？？？'),
           h('small', {}, ok ? `ボス：${DG.info(d)[1]}` : '前のダンジョンを制覇すると開く'),
-          h('small', { style: 'color:#ffd45a' }, ok ? `${'★'.repeat(s)}${'☆'.repeat(3 - s)}　${at ? `${at + 1}戦目から` : s ? 'もう一度' : `初制覇でコイン${c.coin}`}` : '')); }),
-      h('div', { class: 'sub' }, '★ 制覇　★ ボス戦を体力半分以上で勝つ　★ 有利な属性でボスに勝つ。負けても同じ階から挑めます。')));
+          h('small', { style: 'color:#ffd45a' }, ok ? `${'★'.repeat(s)}${'☆'.repeat(3 - s)}　${at ? `${at + 1}戦目から` : s ? 'もう一度' : `初制覇でコイン${c.coin}`}` : ''))); }),
+      h('div', { class: 'sub' }, '負けても同じ階から挑めます。')));
 };
 
 /* arena.js — 刀蔵・図鑑・対戦 */
@@ -2642,13 +2718,20 @@ function spiritChip(on, name, el, rarity) {
 
 const RAR_COL = ['#f4ecdc', '#54c3ff', '#c57bff', '#ffd45a'];
 let zukanBy = 'rank';
+/* まだ作っていない形は影絵で見せる */
+function silThumb(k) {
+  const cv = h('canvas', { width: 96, height: 160, style: 'width:100%;height:74px;object-fit:contain' }), g = cv.getContext('2d');
+  g.fillStyle = '#3b3150'; g.strokeStyle = '#8a76b0'; g.lineWidth = 1.5;
+  const p = bladePath(sampleMask(k)); g.fill(p, 'evenodd'); g.stroke(p);
+  return h('div', { style: 'border:1px solid #2a2433;border-radius:8px;padding:6px 2px;text-align:center;background:#0b0910' }, cv, h('div', { style: 'font-size:11px;color:#6d6285' }, '？？？'));
+}
 SCREENS.zukan = el => {
   const z = store.get('zukan', { t: {}, s: {} });
   const keys = Object.keys(K.TYPES), got = keys.filter(k => z.t[k]).length, sg = K.SPIRITS.flat().filter(s => z.s[s[0]]).length;
   const chip = (on, label, special) => h('div', { style: `border:1px solid ${on ? (special ? '#e8b84a' : '#6b5d80') : '#2a2433'};border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px;color:${on ? '#f4ecdc' : '#5d536b'}` }, on ? label : '？？？');
   const grid = kids => h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px' }, kids);
   el.append(head('図鑑'), h('div', { class: 'scroll col' },
-    h('b', {}, `刀の形 ${got}/${keys.length}`), grid(keys.map(k => !z.t[k] && scrollKnown(k) ? h('div', { style: 'border:1px dashed #6b5d80;border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px;color:#a99cbc' }, K.TYPES[k][0]) : chip(z.t[k], K.TYPES[k][0], K.SPECIAL_KEYS.includes(k)))),
+    h('b', {}, `刀の形 ${got}/${keys.length}`), grid(keys.map(k => !z.t[k] && scrollKnown(k) ? h('div', { style: 'border:1px dashed #6b5d80;border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px;color:#a99cbc' }, K.TYPES[k][0]) : !z.t[k] ? silThumb(k) : chip(z.t[k], K.TYPES[k][0], K.SPECIAL_KEYS.includes(k)))),
     h('div', { class: 'sub' }, '数字や記号の形に削ると、特殊な刀になるらしい。'),
     h('b', {}, `精霊 ${sg}/40` + (sg < 40 ? `　完成まであと${40 - sg}体` : '　完成！')), h('div', { class: 'sub' }, `新しい形や精霊が載るとダイヤ1個。属性の8体がそろうとさらに${BANK.RULE.COMP_DIA}個。`),
     h('div', { class: 'row' }, [['rank', 'ランク順'], ['el', '属性順']].map(([k, n]) => h('button', { class: zukanBy === k ? 'on' : '', onclick: () => { zukanBy = k; const top = el.querySelector('.scroll').scrollTop; show('zukan'); $('.scroll').scrollTop = top; } }, n))),
@@ -2665,14 +2748,14 @@ SCREENS.challenge = el => {
   if (!pickMine || !list.some(x => K.encode(x) === K.encode(pickMine))) pickMine = list.find(x => K.power(x).el === elm) || list[0] || null;
   const weak = Object.keys(K.BEATS).find(k => K.BEATS[k] === elm);
   const choose = () => modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); pickMine = sw; show('challenge'); })), h('button', { onclick: closeModal }, '閉じる'));
-  el.append(head('本日の修行'), purse(), h('div', { class: 'scroll col' },
+  el.append(head('本日の修行', 'title', help(HOWTO)), purse(), h('div', { class: 'scroll col' },
     h('div', { class: 'card', style: `display:block;border-color:${EL_COLOR[elm]}` }, h('b', { style: `color:${EL_COLOR[elm]};font-size:22px` }, `${elm}の3連戦`),
       h('div', { class: 'sub' }, `追い風：${elm}の刀は威力が1割アップ。相手も${elm}で、${weak}の刀なら属性で有利。`),
       h('div', { class: 'sub' }, `3人抜きでコイン${BANK.RULE.CHALLENGE_COIN}枚(1日1回)。負けたら1人目から。何度でも挑めます。`),
       h('div', { class: 'sub', style: 'color:#ffd45a' }, (done ? '今日は達成！ ' : '') + `連続達成 ${bank.challengeStreak()}日(7日ごとにダイヤ1個)`)),
     pickMine ? cardFor(pickMine, choose, h('span', { class: 'sub' }, '変更')) : h('div', { class: 'sub' }, 'まずは刀を1本打とう。'),
     pickMine ? h('button', { class: 'main', onclick: () => show('battle', pickMine, cpuSword(0, elm), { round: 1, el: elm }) }, '挑戦する') : h('button', { class: 'main', onclick: startForge }, '刀を打つ'),
-    h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO)));
+    null));
 };
 
 /* ---------- 対戦の準備 ---------- */
@@ -2683,18 +2766,18 @@ SCREENS.setup = (el, chosen) => {
   const list = vault();
   if (chosen) pickMine = chosen;
   if (!pickMine) pickMine = list[0] || null;
-  if (!pickMine) { el.append(head('チャンバラ'), h('div', { class: 'scroll col', style: 'justify-content:center' }, h('div', { style: 'text-align:center' }, 'まずは自分の刀が必要だ。'), h('button', { class: 'main', onclick: startForge }, '刀を打つ'), h('button', { onclick: () => { pickMine = cpuSword(1); show('setup'); } }, '借り物の刀で試す'))); return; }
+  if (!pickMine) { el.append(head('対戦'), h('div', { class: 'scroll col', style: 'justify-content:center' }, h('div', { style: 'text-align:center' }, 'まずは自分の刀が必要だ。'), h('button', { class: 'main', onclick: startForge }, '刀を打つ'), h('button', { onclick: () => { pickMine = cpuSword(1); show('setup'); } }, '借り物の刀で試す'))); return; }
   const choose = (title, fn) => modal(h('b', {}, title), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); fn(sw); })), h('button', { onclick: closeModal }, '閉じる'));
   const lv = ['のんびり', 'ふつう', '達人'].map((n, i) => h('button', { class: i === level ? 'on' : '', onclick: () => { level = i; store.set('level', i); show('setup'); } }, n));
-  el.append(head('チャンバラ'), h('div', { class: 'scroll col' },
+  el.append(head('対戦', 'title', help(HOWTO)), h('div', { class: 'scroll col' },
+    /claude/.test(location.hostname) ? null : h('button', { class: 'menucard red solo', onclick: () => show('online', pickMine) }, h('b', {}, '友達と対戦', h('i', {}, '博打あり')), h('small', {}, '合言葉の部屋でリアルタイム勝負')), // claude.ai の中では外へ通信できない
     h('b', {}, '自分の刀'), cardFor(pickMine, () => vault().length ? choose('使う刀', sw => { pickMine = sw; show('setup'); }) : toast('刀蔵が空です'), h('span', { class: 'sub' }, '変更')),
     h('b', {}, '相手'),
     foe.type === 'cpu' ? h('div', { class: 'card' }, h('div', {}, h('b', {}, 'CPUの野良侍'), h('div', { class: 'sub' }, '毎回ちがう刀を持ってくる'))) : cardFor(foe.sw, () => {}),
     h('div', { class: 'row' }, h('button', { class: foe.type === 'cpu' ? 'on' : '', onclick: () => { foe = { type: 'cpu' }; show('setup'); } }, 'CPU'), h('button', { onclick: () => importCode(sw => { foe = { type: 'sword', sw }; show('setup'); }) }, 'コード'), h('button', { onclick: () => choose('相手にする刀', sw => { foe = { type: 'sword', sw }; show('setup'); }) }, '刀蔵から')),
     h('b', {}, '相手の腕前'), h('div', { class: 'row' }, lv),
-    /claude/.test(location.hostname) ? null : h('button', { onclick: () => show('online', pickMine) }, '友達とリアルタイム対戦(練習)'), // claude.ai の中では外へ通信できない
     h('button', { class: 'main', onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw) }, '勝負！'),
-    h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO)));
+    null));
 };
 const HOWTO = '↑スワイプ：上段斬り(重い。構えを崩しやすい)\n↓スワイプ：袈裟斬り(基本)\n→スワイプ：突き(速くて遠くまで届く)\n←スワイプ：飛び退く\n当たる直前にタップ：弾き返し(相手がよろける)\n長押し：構えて防ぐ\n下のゲージが満タンで必殺技。精霊は勝手に助けに来る';
 
@@ -2730,8 +2813,15 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   const keys = e => { if (e.repeat) return; const m = { ArrowUp: 'high', ArrowDown: 'mid', ArrowRight: 'thrust', ArrowLeft: 'back', ' ': 'parry', z: 'sp0' }[e.key]; if (m) { queued = m; e.preventDefault(); } if (e.key === 'g') holding = e.type === 'keydown'; };
   const keyup = e => { if (e.key === 'g') holding = false; };
   addEventListener('keydown', keys); addEventListener('keyup', keyup);
-  const pause = () => { if (game) { if (!st.over) confirmBox('この対戦をやめますか？', 'やめる', () => show('online')); return; } if (paused || st.over) return; paused = true; release(); modal(h('b', {}, '一時停止'), h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO), h('button', { class: 'on', onclick: () => { closeModal(); paused = false; } }, '続ける'), h('button', { onclick: () => show(ch ? 'challenge' : 'setup') }, 'やめる')); };
-  const vis = () => { if (document.hidden && !game) pause(); };
+  const pause = () => { if (game) { if (!st.over) confirmBox(game.bet ? `やめると賭けコイン${game.bet}枚は相手に渡ります。やめますか？` : 'この対戦をやめますか？', 'やめる', () => show('online')); return; } if (paused || st.over) return; paused = true; release(); modal(h('b', {}, '一時停止'), h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO), h('button', { class: 'on', onclick: () => { closeModal(); paused = false; } }, '続ける'), h('button', { onclick: () => show(ch ? 'challenge' : 'setup') }, 'やめる')); };
+  let hidAt = 0;
+  const vis = () => {
+    if (!game) { if (document.hidden) pause(); return; }
+    // 博打の途中で長くアプリを離れた人は、切断の時に賭け金を受け取れない
+    if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 10000) game.away = true;
+  };
+  /* 賭け金の精算は1回だけ。back: 手元に戻る枚数 */
+  const settle = back => { if (game.settled) return; game.settled = true; if (back) bank.gain(back); };
   document.addEventListener('visibilitychange', vis);
   bar.append(h('button', { style: 'flex:0 0 52px', onclick: pause, 'aria-label': '一時停止' }, '‖'));
 
@@ -2919,7 +3009,10 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
 
   const stop = loop((dt, now) => {
     if (game) st = drv.state;
-    if (game && drv.lost() && !(st.over && drv.confirmed())) { paused = true; if (!finished) { finished = true; modal(h('b', {}, '接続が切れた'), h('div', { class: 'sub' }, '相手がやめたか、電波が途切れました。'), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度つなぐ'), h('button', { onclick: () => show('title') }, 'ホーム')); } }
+    if (game && drv.lost() && !(st.over && drv.confirmed())) { paused = true; if (!finished) { finished = true;
+      const mineWin = !game.away && (game.left || navigator.onLine);
+      if (game.bet) settle(mineWin ? game.bet * 2 : 0);
+      modal(h('b', {}, '接続が切れた'), h('div', { class: 'sub' }, '相手がやめたか、電波が途切れました。'), game.bet ? h('div', { style: 'text-align:center;color:#ffd45a;font-size:18px' }, mineWin ? `賭けはあなたの勝ち。コイン +${game.bet}` : `離脱扱いになりました。コイン -${game.bet}`) : null, h('button', { class: 'on', onclick: () => show('online') }, 'もう一度つなぐ'), h('button', { onclick: () => show('title') }, 'ホーム')); } }
     if (!paused && !teach) {
       if (intro > 0) { intro -= dt; queued = null; }
       else if (hitstop > 0) hitstop -= dt;
@@ -2990,6 +3083,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     }
     if (teach) { g.fillStyle = '#000a'; g.fillRect(0, H * .62, w, H * .38); g.textAlign = 'center'; g.fillStyle = '#ffe27a'; g.font = font(26); g.fillText('ここでタップ！', w / 2, H * .74); g.fillStyle = '#fff'; g.font = font(13); g.fillText('当たる直前のタップで、相手の刀を弾ける', w / 2, H * .74 + 30, w - 20); g.fillText('赤い輪が出たら合図', w / 2, H * .74 + 52, w - 20); }
     g.textAlign = 'center';
+    if (game && game.bet) { g.textAlign = 'center'; g.fillStyle = '#ffd45a'; g.font = font(13); g.fillText(`博打 ${game.bet}枚`, w / 2, 118); }
     if (foeStage) { g.fillStyle = EL_COLOR[DG.chapterOf(ch.d).el]; g.font = font(12); g.fillText(`${DG.info(ch.d)[0]} ${ch.f + 1}/${DG.FLOORS}`, w / 2, 118); }
     else if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`修行 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
     if (intro > 0) { g.fillStyle = '#fff'; g.font = font(46); g.fillText(intro > .6 ? '尋常に…' : '勝負！', w / 2, H * .4); }
@@ -2999,7 +3093,8 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   });
   function result() {
     const win = st.over.winner;
-    if (game) { modal(h('div', { style: 'text-align:center;font-size:30px' }, win < 0 ? '引き分け' : win === 0 ? '勝利！' : '敗北…'), h('div', { class: 'sub', style: 'text-align:center' }, '練習戦なので、コインや戦績は変わりません。'), cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度対戦する'), h('button', { onclick: () => show('title') }, 'ホーム')); return; }
+    if (game) { if (game.bet) settle(win === 0 ? game.bet * 2 : win < 0 ? game.bet : 0);
+      modal(h('div', { style: 'text-align:center;font-size:30px' }, win < 0 ? '引き分け' : win === 0 ? '勝利！' : '敗北…'), game.bet ? h('div', { style: 'text-align:center;color:#ffd45a;font-size:20px' }, win === 0 ? `コイン +${game.bet}` : win < 0 ? '賭け金は戻りました' : `コイン -${game.bet}`) : h('div', { class: 'sub', style: 'text-align:center' }, '修練なので、コインや戦績は変わりません。'), cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度対戦する'), h('button', { onclick: () => show('title') }, 'ホーム')); return; }
     if (!reward) { // 1回だけ精算する
       const rec = store.get('record', { w: 0, l: 0 }); if (win === 0) rec.w++; else if (win === 1) rec.l++; store.set('record', rec);
       const lines = [];
