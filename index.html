@@ -40,6 +40,13 @@ button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
 .bossicon{width:86px;height:86px;border-radius:50%;border:2px solid var(--c);object-fit:cover;flex:none}
 .bossview{display:flex;align-items:center;justify-content:center;gap:6px}
 .bossbig{width:min(220px,68%);aspect-ratio:1;border-radius:14px;border:2px solid var(--gold);object-fit:cover}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-width:0;background:#0b0910;border-color:#2a2433;font-size:11.5px;color:#8a7fa3}
+.tile.got{border-color:#8a6d32;background:linear-gradient(#171020,#2c2216);color:var(--ink)}
+.veil{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:74px;border-radius:6px;background:#040306;font-style:normal;font-size:22px;color:#3b3150}
+.tile i{position:absolute;top:3px;right:4px;font-style:normal;font-size:10px;background:#5a4320;border-radius:4px;padding:0 4px;color:#ffe3a0}
+.info{display:flex;flex-direction:column;gap:4px;text-align:left;font-size:13px;line-height:1.6}
+.info ul{padding-left:18px;color:#ded4ea}
+summary{cursor:pointer;padding:6px 0}
 .lock{width:86px;height:86px;display:grid;place-items:center;font-size:26px;color:#6d6285;flex:none}
 .screen{background-size:cover;background-position:center}
 header .help{flex:none;width:38px;height:38px;padding:0;border-radius:50%}
@@ -2621,6 +2628,128 @@ SCREENS.dungeon = el => {
       h('div', { class: 'sub' }, '負けても同じ階から挑めます。')));
 };
 
+/* tips.js — 図鑑に載せる、形ごとの削り方のコツ(判定の条件に合わせて書く) */
+const TIPS = {
+  uchigatana: ['細身の刃を、ゆるやかに反らせる(ほぼ直線だと直刀になる)', '長さは板の半分より長く、幅は板の4分の1より細く', '反らせすぎると三日月になる'],
+  chokuto: ['細くまっすぐに削り出す', '長さは板の半分より長く、幅は板の4分の1より細く', '反りを入れないのがコツ'],
+  nodachi: ['板の上の端近くまで長く残す', '全体を細身にする(長さの5分の1より細く)'],
+  tanto: ['長さを板の4割より短くする', '幅は長さの半分より細く'],
+  katate: ['左右対称のまっすぐな両刃にする', '幅は板の8分の1〜4分の1、長さは板の4分の3まで', '反りや先の曲がりを作らない'],
+  taiken: ['長さは板の半分より長く', '幅は板の4分の1〜半分の太めにする', '先だけが大きく広がらないように'],
+  hari: ['とにかく細く。指1本より細い線にする', '長さは板の4割以上、穴はあけない'],
+  eiha: ['長さは板の4割ほど(短刀より少し長く)', '幅はやや広め(板の4分の1)にして、切先を1点に鋭く尖らせる', '尖った所は3か所まで'],
+  futoha: ['短くて太い、ずんぐりした刃にする', '長さは板の3分の1ほど、幅は板の4分の1以上', '切先は短く。長くすると大剣になる'],
+  heiban: ['幅の広い長方形にする(板の3分の1以上)', '上も下も同じ幅にそろえる'],
+  uchiwa: ['持ち手は細く、上に大きな丸い頭を作る', '頭は持ち手の2倍以上の幅で、左右対称に', '角を丸くする(四角いと槌になる)'],
+  konbo: ['少し太めの棒にして、先まで同じ太さ', '先を尖らせない、穴をあけない'],
+  togetoge: ['鋭いトゲを5本以上、外へ突き出す', 'トゲとトゲの間は深く削る'],
+  nokogiri: ['片側に小さなギザギザを9個以上並べる', 'ギザギザは浅く。本体は太さを残す'],
+  mikazuki: ['大きく弓なりに反らせる', '刃は細身にする'],
+  kama: ['柄から細い棒を伸ばし、先に刃を片側だけへ大きく出す', '横に出る刃は持ち手の2倍以上'],
+  ono: ['持ち手は細く、上の頭を片側へ少しふくらませる', '出しすぎると鎌になる'],
+  tsuchi: ['持ち手は細く、上に四角い頭を左右対称に', '頭の中はみっちり残し、角を立てる'],
+  futamata: ['上半分を2本に割る', '割れ目は深めに(板の10分の1以上)', '穴はあけない'],
+  mitsumata: ['上半分を3本以上に割る', '割れ目は深めに、穴はあけない'],
+  namiha: ['細身の刃を、くねくねと2回以上うねらせる', 'うねりは大きめに'],
+  anaaki: ['刃に丸い穴を1〜4個あける', '穴は「くり抜き」で大きめに'],
+  emoto: ['刃をほとんど全部削り落とす'],
+  kakera: ['ほんの少しだけ残す(板の3分の1より短く)'],
+  muku: ['ほとんど削らない。板のまま鍛える'],
+  cheese: ['穴を5個以上あける'],
+  uni: ['鋭いトゲを8本以上、四方に出す', '全体を丸く、横幅も広く残す'],
+  ishi: ['短く丸いかたまりにする', '縦と横を同じくらいにし、長さは板の半分まで'],
+  art: ['細い線や出っ張りで、すき間だらけの変な形にする'],
+  d0: ['数字の0。大きな輪を作り、中をくり抜く'],
+  d1: ['数字の1。縦棒の上に左下向きの「はね」、下に横棒'],
+  d2: ['数字の2。上は丸く、斜めに下りて、下に横棒'],
+  d3: ['数字の3。右にふくらむ山を上下に2つ'],
+  d4: ['数字の4。斜め線・横棒・縦棒をつなげる'],
+  d5: ['数字の5。上の横棒、左の縦、下の丸いふくらみ'],
+  d6: ['数字の6。上から曲げて下ろし、下に輪(穴)'],
+  d7: ['数字の7。左上の短いはね、横棒、斜めの長い棒'],
+  d8: ['数字の8。輪を上下に2つ(穴2個)'],
+  d9: ['数字の9。上に輪(穴)、右側を下へ伸ばす'],
+  star: ['5つの角がとがった星を塗りで残す', '角と角の間をしっかりへこませる'],
+  heart: ['てっぺんの凹みをはっきり作る', '下は1点にすぼめる'],
+  bolt: ['線で稲妻のジグザグを描く', '真ん中の折れ目は横に大きく戻す', '細長くしすぎない'],
+  fish: ['ひし形の体に、下へ広がる尾びれ', '体と尾の間はくびれさせる'],
+  kasa: ['半円の傘(中はくり抜く)に、まっすぐな柄', '柄の先を左へくるんと曲げる'],
+  kagi: ['上に輪(持ち手)、下へ棒', '棒の右側に歯を2本出す'],
+  juji: ['細い棒を十字に組む。上から3分の1に横棒', '四すみはしっかり空ける'],
+  tate: ['上は平らで横に広く、下は1点にすぼめる'],
+  pizza: ['上が広い逆三角形。上の縁はゆるく丸める'],
+  boomer: ['太い「く」の字を右向きに作る'],
+  tsubasa: ['右はまっすぐ、左側に羽のギザギザを段々に'],
+  ie: ['三角の屋根と、屋根より少し狭い四角い壁'],
+  oukan: ['横長の台の上に、山を3つ'],
+  ki: ['三角を3段重ねたもみの木。下に細い幹'],
+  yajirushi: ['横向きの矢印。右に大きな三角、左に棒'],
+  yumi: ['右にまっすぐな弦、左にふくらむ弓(中は1つの穴)'],
+  mugen: ['輪を左右に2つ並べた「∞」(穴2個)'],
+  kinoko: ['横に広いかさと、太めの軸'],
+  rocket: ['とがった頭、まっすぐな胴、下に左右の羽'],
+  ikari: ['上に横棒、縦棒、下に上向きの大きな弧'],
+  ashiato: ['足の裏の形に、指の凸凹を上に5つ'],
+  suna: ['上下の三角を、真ん中で細くつなぐ'],
+  yukidaruma: ['小さい丸の下に、大きい丸'],
+  suzu: ['上に小さなつまみ、下へ広がる鐘の形'],
+  trophy: ['広いカップ、細いくびれ、下に台'],
+  kumo: ['丸いこぶがもこもこ並ぶ横長の形'],
+  hasami: ['刃を×に交差させ、下に輪を2つ(穴2個)'],
+  shamoji: ['上に丸い大きな面、下に太めの持ち手'],
+  soft: ['上はとがったうずまき、下は細いコーン', '段々のくびれを付ける'],
+  mop: ['長い棒の先に横長の房。房の下はギザギザ'],
+  ninjin: ['下へ細くなる逆三角に、上に葉っぱのギザギザ'],
+  tako: ['丸い頭の下に、足を何本も垂らす'],
+  usagi: ['長い耳を2本、間を深く割る'],
+  tsuribari: ['右の長い軸を下で曲げた「J」字。先に返しのトゲ'],
+  kurage: ['丸いドーム型の傘の下に、細い足を3本以上'],
+  banana: ['右にふくらんだ三日月を、太く短めに'],
+};
+/* この形の「戦い方」 */
+function effectLines(k) {
+  const m = K.MORE[k], t = K.TYPES[k];
+  if (m) return [['当てた時', m.passive], [`必殺「${m.skill[0]}」`, m.skill[1]]];
+  if (K.SKILL[k]) return [['戦い方', t[1]], [`必殺「${K.SKILL[k][0]}」`, K.SKILL[k][1]]];
+  const s = B.skillOf({ special: k, keys: [k] }), p = { heart: 'メロメロにする。与えたダメージで少し回復', bolt: '当てるとビリビリさせる', fish: 'ビンタする。たまに逃げられる', kasa: '退くと傘でふわり。打ち返す', kagi: '相手の必殺を施錠する', star: '流れ星が降る' }[k];
+  return [...(p ? [['当てた時', p]] : []), [`必殺「${s.name}」`, s.desc]];
+}
+function tipLines(k) {
+  const m = K.MORE[k], list = [...(TIPS[k] || [])];
+  if (m) { const a = (m.asp[0] + m.asp[1]) / 2; list.push(a < .85 ? '全体は縦長にする' : a > 1.2 ? '全体は横長にする' : '縦と横を同じくらいにする', m.strokes ? '塗りつぶさず、線で形を残す' : '中まで塗った形で残す'); }
+  if (m || K.SPECIAL_KEYS.includes(k)) list.push('下に細い首を残してもOK', '見本に近いほど判定されやすい');
+  return list;
+}
+const scrollOf = k => SCROLLS.findIndex(sc => sc.keys.includes(k));
+function shapeInfo(k) {
+  return h('div', { class: 'info' }, effectLines(k).map(([a, b]) => h('div', {}, h('b', {}, a), '　' + b)),
+    h('b', { style: 'color:#ffd45a;margin-top:4px' }, '判定のコツ'), h('ul', {}, tipLines(k).map(x => h('li', {}, x))));
+}
+/* 一覧は横3列。解放した形の上下左右と、最初の手がかりだけ影が見える */
+const STARTERS = ['uchigatana', 'tanto', 'muku'];
+function shapeSeen(k, z) {
+  if (z.t[k] || scrollKnown(k) || STARTERS.includes(k)) return true;
+  const keys = Object.keys(K.TYPES), i = keys.indexOf(k), x = i % 3;
+  return [i - 3, i + 3, x > 0 ? i - 1 : -1, x < 2 ? i + 1 : -1].some(j => z.t[keys[j]]);
+}
+const veil = () => h('em', { class: 'veil' }, '？');
+/* 図鑑の1枚を開く */
+function openShape(k) {
+  const z = store.get('zukan', { t: {}, s: {} }), got = !!z.t[k], read = got || scrollKnown(k), seen = shapeSeen(k, z), i = scrollOf(k);
+  modal(h('b', { style: 'text-align:center;font-size:21px' }, read ? K.TYPES[k][0] : '？？？'),
+    h('div', { style: 'display:flex;justify-content:center' }, got ? thumb({ mask: sampleMask(k), mat: 3, cracks: 0 }, 110, 190) : seen ? silThumb(k) : veil()),
+    read ? shapeInfo(k) : h('div', { class: 'sub' }, (seen ? '' : '解放した形の上下左右は、影が見えるようになる。') + (i < 0 ? 'この形を自分で作ると、効果とコツが読める。' : `巻物「${SCROLLS[i].name}」を手に入れるか、自分で作ると、効果とコツが読める。`)),
+    got ? h('div', { class: 'sub' }, '上の絵は見本です。') : null,
+    !read && i >= 0 ? h('button', { class: 'on', onclick: () => { closeModal(); shopTab = 'scroll'; show('shop'); } }, 'ショップで巻物を見る') : null,
+    h('button', { onclick: closeModal }, '閉じる'));
+}
+/* 図鑑の一覧の1枚 */
+function shapeTile(k, z) {
+  const got = !!z.t[k], known = !got && scrollKnown(k);
+  const pic = got ? thumb({ mask: sampleMask(k), mat: 3, cracks: 0 }, 56, 74) : shapeSeen(k, z) ? silThumb(k) : veil();
+  return h('button', { class: 'tile' + (got ? ' got' : ''), onclick: () => openShape(k) }, pic, h('span', {}, got || known ? K.TYPES[k][0] : '？？？'), known ? h('i', {}, '巻') : null);
+}
+
 /* arena.js — 刀蔵・図鑑・対戦 */
 'use strict';
 const cardFor = (sw, onclick, extra) => { const p = K.power(sw); return h('button', { class: 'card', onclick }, thumb(sw), h('div', { style: 'min-width:0;flex:1' }, h('b', {}, p.name), h('div', { class: 'sub' }, `${p.typeName}・${p.el}・${p.rank}`), h('div', { class: 'sub' }, `威${p.atk} 耐${p.dur} 速${p.spd}${p.spirit ? '・' + p.spirit.name : ''}`)), extra); };
@@ -2729,10 +2858,10 @@ const RAR_COL = ['#f4ecdc', '#54c3ff', '#c57bff', '#ffd45a'];
 let zukanBy = 'rank';
 /* まだ作っていない形は影絵で見せる */
 function silThumb(k) {
-  const cv = h('canvas', { width: 96, height: 160, style: 'width:100%;height:74px;object-fit:contain' }), g = cv.getContext('2d');
+  const cv = h('canvas', { width: 96, height: 160, style: 'width:56px;height:74px;object-fit:contain' }), g = cv.getContext('2d');
   g.fillStyle = '#3b3150'; g.strokeStyle = '#8a76b0'; g.lineWidth = 1.5;
   const p = bladePath(sampleMask(k)); g.fill(p, 'evenodd'); g.stroke(p);
-  return h('div', { style: 'border:1px solid #2a2433;border-radius:8px;padding:6px 2px;text-align:center;background:#0b0910' }, cv, h('div', { style: 'font-size:11px;color:#6d6285' }, '？？？'));
+  return cv;
 }
 SCREENS.zukan = el => {
   const z = store.get('zukan', { t: {}, s: {} });
@@ -2740,8 +2869,8 @@ SCREENS.zukan = el => {
   const chip = (on, label, special) => h('div', { style: `border:1px solid ${on ? (special ? '#e8b84a' : '#6b5d80') : '#2a2433'};border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px;color:${on ? '#f4ecdc' : '#5d536b'}` }, on ? label : '？？？');
   const grid = kids => h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px' }, kids);
   el.append(head('図鑑'), h('div', { class: 'scroll col' },
-    h('b', {}, `刀の形 ${got}/${keys.length}`), grid(keys.map(k => !z.t[k] && scrollKnown(k) ? h('div', { style: 'border:1px dashed #6b5d80;border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px;color:#a99cbc' }, K.TYPES[k][0]) : !z.t[k] ? silThumb(k) : chip(z.t[k], K.TYPES[k][0], K.SPECIAL_KEYS.includes(k)))),
-    h('div', { class: 'sub' }, '数字や記号の形に削ると、特殊な刀になるらしい。'),
+    h('b', {}, `刀の形 ${got}/${keys.length}`), grid(keys.map(k => shapeTile(k, z))),
+    h('div', { class: 'sub' }, '形を解放すると、上下左右の影が見える。巻物があれば離れた形もわかる。'),
     h('b', {}, `精霊 ${sg}/40` + (sg < 40 ? `　完成まであと${40 - sg}体` : '　完成！')), h('div', { class: 'sub' }, `新しい形や精霊が載るとダイヤ1個。属性の8体がそろうとさらに${BANK.RULE.COMP_DIA}個。`),
     h('div', { class: 'row' }, [['rank', 'ランク順'], ['el', '属性順']].map(([k, n]) => h('button', { class: zukanBy === k ? 'on' : '', onclick: () => { zukanBy = k; const top = el.querySelector('.scroll').scrollTop; show('zukan'); $('.scroll').scrollTop = top; } }, n))),
     (zukanBy === 'el'
@@ -3154,12 +3283,13 @@ const scrollKnown = k => bank.state.scrolls.some(i => SCROLLS[i] && SCROLLS[i].k
 /* 見本の形。生成器の名前が図鑑の名前と違うものはここで合わせる */
 const SAMPLE = { uchigatana: 'crescent', chokuto: 'katana', taiken: 'greatsword', hari: 'needle', eiha: 'katana', futoha: 'greatsword', muku: 'board', konbo: 'club', uchiwa: 'fan', tsuchi: 'hammer', ono: 'axe', kama: 'scythe', art: 'crescent', futamata: 'fork2', mitsumata: 'trident', nokogiri: 'saw', togetoge: 'thorn', namiha: 'wave', anaaki: 'holes', ishi: 'stone', kakera: 'stick', emoto: 'nothing' };
 const POLY = { katate: [[42,150],[42,69],[48,63],[54,69],[54,150]], heiban: [[27,150],[27,60],[69,60],[69,150]], mikazuki: [[48,146],[38,142],[29,135],[22,127],[16,117],[13,107],[12,96],[12,85],[15,75],[20,65],[27,57],[35,50],[44,44],[55,41],[65,39],[65,39],[55,44],[47,50],[40,57],[35,64],[31,72],[28,80],[26,88],[25,96],[26,104],[27,113],[29,122],[33,130],[40,139],[48,146]] };
-const sampleMask = k => POLY[k] ? SH.poly(POLY[k], 26, 10) : (SH.G[SAMPLE[k] || k] || SH.G.katana)();
+const BLADE = { uchigatana: [100, 11, 10, 14], eiha: [56, 22, 0, 18], futoha: [50, 26, 0, 6] };
+const sampleMask = k => BLADE[k] ? SH.blade(...BLADE[k]) : POLY[k] ? SH.poly(POLY[k], 26, 10) : (SH.G[SAMPLE[k] || k] || SH.G.katana)();
 function openScroll(i) {
   const sc = SCROLLS[i], z = store.get('zukan', { t: {}, s: {} });
-  modal(h('b', {}, sc.name), h('div', { class: 'sub' }, '見本の形に似せて削ると出やすい。'),
+  modal(h('b', {}, sc.name), h('div', { class: 'sub' }, '名前をタップすると、効果と判定のコツが開く。'),
     ...sc.keys.map((k, n) => h('div', { style: 'display:flex;gap:10px;align-items:center;border-bottom:1px solid #2a2433;padding:4px 0;text-align:left' }, thumb({ mask: sampleMask(k), mat: n % 5, cracks: 0 }, 52, 96),
-      h('div', {}, h('b', {}, K.TYPES[k][0] + (z.t[k] ? '　✓' : '')), h('div', { class: 'sub' }, K.TYPES[k][1])))),
+      h('details', { style: 'flex:1;min-width:0' }, h('summary', {}, h('b', {}, K.TYPES[k][0] + (z.t[k] ? '　✓' : ''))), shapeInfo(k)))),
     h('button', { onclick: closeModal }, '閉じる'));
 }
 function fxShop(i) {
@@ -3171,7 +3301,7 @@ function fxShop(i) {
 }
 function buyScroll(i) {
   const coin = bank.state.coin, price = BANK.RULE.SCROLL_COIN;
-  modal(h('b', {}, SCROLLS[i].name), h('div', { class: 'sub' }, `刀の形${SCROLLS[i].keys.length}種の見本が載っています。コイン${price}枚(持っているのは${coin}枚)`),
+  modal(h('b', {}, SCROLLS[i].name), h('div', { class: 'sub' }, `刀の形${SCROLLS[i].keys.length}種の見本・効果・判定のコツが読めます。コイン${price}枚(持っているのは${coin}枚)`),
     h('button', { class: 'on', disabled: coin < price, onclick: () => { if (bank.buyScroll(i)) { closeModal(); show('shop'); openScroll(i); } } }, '買う'), h('button', { onclick: closeModal }, '閉じる'));
 }
 let shopTab = 'fx', shopTier = 2, shopTop = 0;
