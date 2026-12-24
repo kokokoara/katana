@@ -636,7 +636,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
    出し入れは必ずここを通す。将来サーバーに替える時はこのファイルだけを差し替える。 */
 'use strict';
 const BANK = (() => {
-const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 15, 大業物: 10, 業物: 6, 良品: 3, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
+const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -2273,7 +2273,7 @@ SCREENS.reveal = (el, sw, opts = {}) => {
 /* 友達に挑戦状を送る。公開した置き場(github.io)では、開くだけで相手になるURLを付ける */
 function sendChallenge(sw) {
   const code = K.encode(sw), p = K.power(sw), url = location.hostname.endsWith('.github.io') ? location.href.split('#')[0] + '#k=' + encodeURIComponent(code) : '';
-  const text = `「${p.name}」(${p.rank}・${p.el})に勝てる？\n` + (url || `チャンバラ → コード に貼ってね\n${code}`);
+  const text = `「${p.name}」(${p.rank}・${p.el})に勝てる？\n` + (url || `「対戦」→「コード」に貼ってね\n${code}`);
   const copy = () => { const fail = () => shareCode(sw); try { navigator.clipboard.writeText(text).then(() => toast('挑戦状をコピーした。LINEに貼って送ろう'), fail); } catch (e) { fail(); } };
   if (!navigator.share) return copy();
   let data = { text };
@@ -2286,7 +2286,7 @@ function sendChallenge(sw) {
 
 function shareCode(sw) {
   const code = K.encode(sw), area = h('textarea', { rows: 4, readonly: true, 'aria-label': '刀コード' }, code);
-  modal(h('b', {}, '刀コード'), h('div', { class: 'sub' }, 'このコードを友達に送ると、相手の画面の「チャンバラ → コードで読み込む」であなたの刀と戦えます。'), area,
+  modal(h('b', {}, '刀コード'), h('div', { class: 'sub' }, 'このコードを友達に送ると、相手の画面の「対戦 → コード」であなたの刀と戦えます。'), area,
     h('button', { class: 'on', onclick: () => { area.select(); const fail = () => toast('長押しで全部コピーしてください'); try { navigator.clipboard.writeText(code).then(() => toast('コピーした'), fail); } catch (e) { fail(); } } }, 'コピー'),
     h('button', { onclick: closeModal }, '閉じる'));
 }
@@ -2609,13 +2609,15 @@ const DG = (() => {
   const total = () => Array.from({ length: 15 }, (_, d) => stars(d)).reduce((a, b) => a + b, 0);
   const title = n => n >= 45 ? '天下無双' : n >= 36 ? '剣聖' : n >= 27 ? '剣豪' : n >= 18 ? '達人' : n >= 9 ? '剣士' : '見習い';
   /* 敵の強さ。進むほど腕前と刀が上がる。同じ階には毎回同じ敵が立つ */
+  /* 勝率の調べで急に強かったボスは弱める(1面と6面)。[強さの倍率, CPUの腕の差] */
+  const EASE = { 0: [.8, -.4], 5: [.7, -.3] };
   function stage(d, f) {
     const t = (d * FLOORS + f) / (15 * FLOORS - 1), boss = f === FLOORS - 1, c = chapterOf(d);
     let s = (d * 97 + f * 31 + 11) % 2147483647; const r = () => (s = (s * 48271) % 2147483647) / 2147483647; r(); r();
     const key = boss ? info(d)[2] : MOB[Math.floor(r() * MOB.length)];
     const sw = { mask: sampleMask(key), mat: BANK.ELS.indexOf(c.el), forge: Math.round(15 + t * 75 + (boss ? 8 : 0)), cracks: 0, quench: 50, name: boss ? info(d)[1] : '' };
     if (boss && d % 3 === 2) sw.gl = c.fx;
-    return { sw, boss, level: Math.min(2.6, t * 2.3 + (boss ? .3 : 0)), power: .7 + t * .42 + (boss ? .08 : 0) };
+    return { sw, boss, level: Math.max(0, Math.min(2.6, t * 2.3 + (boss ? .3 : 0)) + (boss && EASE[d] ? EASE[d][1] : 0)), power: (.7 + t * .42 + (boss ? .08 : 0)) * (boss && EASE[d] ? EASE[d][0] : 1) };
   }
   /* 勝った時の記録とごほうび。出す文の一覧を返す */
   function win(ch, hp, mine) {
