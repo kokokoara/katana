@@ -50,7 +50,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='9882ce00';
+const BUILD='5922d69b';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1529,7 +1529,8 @@ SCREENS.title = el => {
     h('button', { class: 'main', style: 'padding:11px', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
     h('button', { onclick: () => show('setup') }, 'チャンバラ'),
     h('div', { class: 'row' }, h('button', { onclick: () => show('vault') }, '刀蔵'), h('button', { onclick: () => show('zukan') }, '図鑑', h('small', {}, left ? `精霊あと${left}体` : '精霊コンプ')), h('button', { onclick: e => { e.target.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'))));
-  const got = bank.login();
+  if (CLOUD.enabled) el.lastElementChild.append(h('button', { style: 'padding:8px;font-size:13px', onclick: () => show('account') }, CLOUD.account() ? `記録：${CLOUD.account().name}` : '登録・ログイン'));
+  const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
   const demo = ['katana', 'greatsword', 'd3', 'fan', 'crescent'].map((n, i) => sprite({ mask: SH.G[n](), mat: i, cracks: 0 }, 10));
   const sparks = [];
@@ -1936,7 +1937,7 @@ function connect(side, code, sw, say, start) {
   return { stop: () => { if (dead) return; try { room?.send({ k: 'bye' }); } catch (e) {} stop(); } };
 }
 
-return { connect, driver, mirror, use: f => { makeRoom = f; } };
+return { connect, database, soon, driver, mirror, use: f => { makeRoom = f; } };
 })();
 
 let onlineLink = null;
@@ -1966,6 +1967,130 @@ SCREENS.online = (el, chosen) => {
     menu, status,
     h('div', { class: 'sub' }, '練習戦です。コインや戦績は変わりません。2人とも、この画面を開いたままにしてください。')));
   return () => { if (!going) leaveOnline(); };
+};
+
+/* cloud.js — ユーザー名だけの登録・ログインと、サーバー保存(身内向け。パスワードは無い) */
+'use strict';
+const CLOUD = (() => {
+const enabled = !/claude/.test(location.hostname);
+const sum = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619); return (x >>> 0).toString(36) + s.length; };
+const snapshot = () => { const d = {}; for (const k of BACKUP_KEYS) { const v = store.get(k, null); if (v != null) d[k] = v; } return JSON.stringify(d); };
+const account = () => store.get('account', null);
+const dirty = () => { const a = account(); return !!a && sum(snapshot()) !== a.sync; };
+const clean = raw => String(raw).normalize('NFKC').trim().toLowerCase();
+const nameError = n => n.length < 2 || n.length > 12 ? '名前は2〜12文字にしてください' : /[.#$\[\]\/\u0000-\u001f\u007f]/.test(n) ? '使えない記号が入っています(. # $ [ ] /)' : '';
+
+/* サーバーの読み書き。テストでは use() で差し替える */
+let backend = {
+  async read(name) { return (await ONLINE.soon((await ONLINE.database()).ref('saves/' + name).get())).val(); },
+  async write(name, entry) { await ONLINE.soon((await ONLINE.database()).ref('saves/' + name).set({ ...entry, t: firebase.database.ServerValue.TIMESTAMP })); },
+};
+
+let timer = 0, chain = Promise.resolve(), conflict = null, checking = false, status = '';
+const rawSet = store.set.bind(store);
+store.set = (k, v) => { const ok = rawSet(k, v); if (enabled && BACKUP_KEYS.includes(k) && account()) later(2000); return ok; };
+function later(ms) { clearTimeout(timer); timer = setTimeout(push, ms); }
+const queue = fn => (chain = chain.then(fn, fn));
+const synced = (name, rev, data) => { rawSet('account', { name, rev, sync: sum(data) }); conflict = null; status = '保存しました'; };
+
+/* この端末 → サーバー。版の番号が1つ進む書き込みだけがルールで通るので、別の端末の分は黙って上書きしない */
+const push = () => queue(async () => {
+  const a = account(); if (!a || conflict || checking || !dirty()) return;
+  const data = snapshot();
+  try { await backend.write(a.name, { rev: a.rev + 1, data }); if (account()?.name === a.name) synced(a.name, a.rev + 1, data); }
+  catch (e) {
+    let s; try { s = await backend.read(a.name); } catch (x) { status = 'まだ保存できていません(電波を確認)'; later(30000); return; }
+    if (account()?.name !== a.name) return;
+    if (!s) { rawSet('account', { ...a, rev: 0, sync: '' }); later(3000); }
+    else if (s.data === data) synced(a.name, s.rev, data);
+    else if (s.rev !== a.rev) { conflict = s; status = '別の端末のデータと違います'; if (current === 'title' || current === 'account') resolve(); else toast('別の端末で更新されています。ホームで確認してください'); }
+    else { status = 'まだ保存できていません'; later(30000); }
+  }
+});
+
+function apply(name, s) {
+  let d; try { d = JSON.parse(s.data); } catch (e) { toast('サーバーのデータが壊れています'); return false; }
+  for (const k of BACKUP_KEYS) rawSet(k, d[k] ?? null);
+  rawSet('account', { name, rev: s.rev, sync: sum(snapshot()) });
+  location.reload();
+  return true;
+}
+const summary = data => { try { const d = JSON.parse(data); return `刀${(d.vault || []).length}本・コイン${d.bank?.coin ?? 0}枚`; } catch (e) { return '読めないデータ'; } };
+function resolve() {
+  const a = account(), s = conflict; if (!a || !s) return;
+  modal(h('b', {}, 'どちらのデータを使いますか？'), h('div', { class: 'sub' }, '別の端末の記録と、このスマホの記録が違います。選ばなかった方は消えます。'),
+    h('button', { class: 'on', onclick: () => confirmBox('このスマホの記録を消して、サーバーの記録にします。', 'サーバーを使う', () => apply(a.name, s)) }, 'サーバー(' + summary(s.data) + ')'),
+    h('button', { onclick: () => confirmBox('サーバーの記録を、このスマホの記録で上書きします。', '上書きする', () => { conflict = null; rawSet('account', { name: a.name, rev: s.rev, sync: '' }); push(); }) }, 'このスマホ(' + summary(snapshot()) + ')'),
+    h('button', { onclick: closeModal }, 'あとで'));
+}
+
+/* 起動時と、アプリに戻ってきた時に、別の端末の続きがあれば受け取る */
+function check() {
+  const a = account(); if (!enabled || !a || checking) return;
+  checking = true;
+  const cover = h('div', { id: 'cloudwait', style: 'position:fixed;inset:0;z-index:99;background:#0b0810ee;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center' },
+    h('div', {}, '記録を読み込み中…'), h('button', { onclick: () => done() }, '待たずに遊ぶ'));
+  let open = true;
+  const done = () => { if (!open) return; open = false; checking = false; cover.remove(); if (current === 'title') show('title'); if (conflict) resolve(); else push(); };
+  document.body.append(cover);
+  backend.read(a.name).then(s => {
+    const now = account(); if (!open || !now || now.name !== a.name) return done();
+    if (!s) rawSet('account', { ...now, rev: 0, sync: '' });
+    else if (s.rev !== now.rev) {
+      if (s.data === snapshot()) synced(now.name, s.rev, s.data);
+      else if (!dirty()) { if (apply(now.name, s)) return; }
+      else conflict = s;
+    }
+    done();
+  }, () => { status = 'まだ保存できていません(電波を確認)'; done(); });
+}
+
+async function register(raw) {
+  const name = clean(raw), bad = nameError(name); if (bad) return bad;
+  const data = snapshot();
+  try {
+    if (await backend.read(name)) return 'その名前はもう使われています';
+    try { await backend.write(name, { rev: 1, data }); }
+    catch (e) { const s = await backend.read(name); if (!s) throw e; if (s.data !== data) return 'その名前はもう使われています'; }
+  } catch (e) { return '通信できなかった。電波を確かめてもう一度'; }
+  synced(name, 1, data); return '';
+}
+async function login(raw) {
+  const name = clean(raw), bad = nameError(name); if (bad) return bad;
+  let s; try { s = await backend.read(name); } catch (e) { return '通信できなかった。電波を確かめてもう一度'; }
+  if (!s) return 'その名前は登録されていません';
+  const go = () => apply(name, s);
+  if (vault().length && s.data !== snapshot()) confirmBox(`このスマホの記録(${summary(snapshot())})は消えて、「${name}」の記録(${summary(s.data)})になります。`, 'ログインする', go); else go();
+  return '';
+}
+const logout = () => { clearTimeout(timer); conflict = null; status = ''; rawSet('account', null); };
+
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(); else if (current === 'title') check(); });
+addEventListener('online', () => push());
+
+return { enabled, account, dirty, register, login, logout, push, check, resolve, clean, nameError,
+  get checking() { return checking; }, get conflict() { return conflict; }, get status() { return status; },
+  use: b => { backend = b; } };
+})();
+
+SCREENS.account = el => {
+  const a = CLOUD.account(), col = h('div', { class: 'scroll col', style: 'text-align:center' });
+  el.append(head(a ? 'アカウント' : '登録・ログイン'), col);
+  if (a) {
+    col.append(h('div', {}, 'ログイン中'), h('div', { style: 'font-size:32px;color:#ffd45a' }, a.name),
+      h('div', { class: 'sub' }, CLOUD.conflict ? CLOUD.status : CLOUD.dirty() ? CLOUD.status || '保存を待っています' : '記録はサーバーに保存されています'),
+      CLOUD.conflict ? h('button', { class: 'on', onclick: CLOUD.resolve }, 'どちらを使うか選ぶ') : h('button', { onclick: () => CLOUD.push().then(() => { if (current === 'account') { show('account'); toast(CLOUD.dirty() ? '保存できませんでした' : '保存しました'); } }) }, '今すぐ保存'),
+      h('button', { onclick: () => confirmBox(CLOUD.dirty() ? 'まだ保存できていない記録があります。ログアウトしますか？' : 'ログアウトしますか？ このスマホの記録はそのまま残ります。', 'ログアウト', () => { CLOUD.logout(); show('account'); }) }, 'ログアウト'));
+    return;
+  }
+  const input = h('input', { maxlength: 12, placeholder: 'ユーザー名(2〜12文字)', 'aria-label': 'ユーザー名', autocapitalize: 'off', autocomplete: 'off', style: 'text-align:center;font-size:20px' });
+  const msg = h('div', { style: 'min-height:1.4em;color:#ff8a7a' });
+  let busy = false;
+  const run = async fn => { if (busy) return; busy = true; input.blur(); msg.textContent = '確認中…'; const err = await fn(input.value); busy = false; msg.textContent = err; if (!err && fn === CLOUD.register && current === 'account') { show('account'); toast('登録しました'); } };
+  col.append(input, msg,
+    h('button', { class: 'main', onclick: () => run(CLOUD.register) }, '新規登録', h('small', {}, '今の刀とコインを引き継ぐ')),
+    h('button', { onclick: () => run(CLOUD.login) }, 'ログイン', h('small', {}, '登録した名前で続きから')),
+    h('div', { class: 'sub' }, 'パスワードはありません。名前を知っている人は、その記録に入れます。本名は使わず、身内だけで遊んでください。'));
 };
 
 /* arena.js — 刀蔵・図鑑・対戦 */
@@ -2448,7 +2573,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   // URLに刀コードが付いていたら、その刀を相手にする
   const challenged = () => { const m = location.hash.match(/^#k=(.+)$/); if (!m) return false; let sw = null; try { sw = K.decode(decodeURIComponent(m[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); if (!sw) { toast('挑戦状が欠けているようだ'); return false; } foe = { type: 'sword', sw }; show('setup'); toast('挑戦状が届いた'); return true; };
   addEventListener('hashchange', () => { if (current !== 'battle' && current !== 'grind' && current !== 'forge') challenged(); });
-  const go = data => imagesReady.then(() => { start(data); if (current === 'title') challenged(); });
+  const go = data => imagesReady.then(() => { CLOUD.check(); start(data); if (current === 'title') challenged(); });
   saved?.ready ? saved.ready(go) : go(saved?.data ?? {});
 })();
 

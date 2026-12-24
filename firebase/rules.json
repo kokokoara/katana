@@ -1,5 +1,16 @@
 {
   "rules": {
+    "saves": {
+      "$n": {
+        ".read": "$n.length <= 12",
+        ".write": "$n.length <= 12 && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','data','t']) && newData.child('rev').val() === (data.exists() ? data.child('rev').val() + 1 : 1)",
+        "rev": { ".validate": "newData.isNumber()" },
+        "data": { ".validate": "newData.isString() && newData.val().length < 500000" },
+        "t": { ".validate": "newData.isNumber()" },
+        "$o": { ".validate": false }
+      }
+    },
     "rooms": {
       "$r": {
         ".read": "$r.matches(/^[0-9]{4}$/)",
