@@ -50,7 +50,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='1180cb45';
+const BUILD='9882ce00';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1910,12 +1910,15 @@ function connect(side, code, sw, say, start) {
     if (dead) return room.close();
     game.room = room;
     say(side ? '部屋に入った。はじまりを待っている…' : '合言葉を相手に伝えてください', false, side ? null : room.code);
-    let peerSword = null, t0 = 0;
+    let peerSword = null, t0 = 0, peerReady = false, pinged = false;
+    // 相手が受け取れる状態になってから往復の時間を測る(早すぎると、遅れを大きく見積もる)
+    const ping = () => { if (side || pinged || !peerSword || !peerReady) return; pinged = true; say('相手が来た！'); t0 = Date.now(); room.send({ k: 'ping' }); };
     const go = lag => { if (dead || started) return; started = true; game.lag = K.clamp(lag, 2, 24); game.heard = Date.now(); start(game, peerSword); };
     const ready = (p, seed) => { if (p.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; };
     room.listen(m => {
       game.heard = Date.now();
       if (m.k === 'bye') { game.lost = true; if (!started) fail(new Error('gone')); return; }
+      if (m.k === 'ready') { peerReady = true; return ping(); }
       if (m.k === 'ping') return room.send({ k: 'pong' });
       if (m.k === 'pong') { const rtt = Date.now() - t0, lag = Math.ceil(rtt / 2 / (1000 / 60)); room.send({ k: 'go', lag }); setTimeout(() => go(lag), rtt / 2); return; }
       if (m.k === 'go') return go(m.lag);
@@ -1926,8 +1929,9 @@ function connect(side, code, sw, say, start) {
       if (!p) { if (side || peerSword) { game.lost = true; if (!started) fail(new Error('gone')); } return; }
       if (peerSword) return;
       try { ready(p, side ? p.seed : me.seed); } catch (e) { return fail(e); }
-      if (!side) { say('相手が来た！'); t0 = Date.now(); room.send({ k: 'ping' }); }
+      ping();
     });
+    if (side) room.send({ k: 'ready' });
   })().catch(fail);
   return { stop: () => { if (dead) return; try { room?.send({ k: 'bye' }); } catch (e) {} stop(); } };
 }
