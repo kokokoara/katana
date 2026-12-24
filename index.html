@@ -37,7 +37,10 @@ button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
 .dgcard:disabled{opacity:.55}
 .dgcard+.dgcard{margin-top:12px}
 .dgcard+.dgcard::before{content:'';position:absolute;left:50%;top:-24px;height:22px;border-left:3px dotted #c9a24a}
-.lock{width:56px;height:92px;display:grid;place-items:center;font-size:26px;color:#6d6285;flex:none}
+.bossicon{width:86px;height:86px;border-radius:50%;border:2px solid var(--c);object-fit:cover;flex:none}
+.bossview{display:flex;align-items:center;justify-content:center;gap:6px}
+.bossbig{width:min(220px,68%);aspect-ratio:1;border-radius:14px;border:2px solid var(--gold);object-fit:cover}
+.lock{width:86px;height:86px;display:grid;place-items:center;font-size:26px;color:#6d6285;flex:none}
 .screen{background-size:cover;background-position:center}
 header .help{flex:none;width:38px;height:38px;padding:0;border-radius:50%}
 .topbar{display:flex;align-items:center;gap:6px;padding:8px 10px 2px}
@@ -1454,9 +1457,14 @@ function silArt(name) { const n = SPIRIT_NAMES.indexOf(name); if (n < 0) return 
 function fullArt(name) { const n = SPIRIT_NAMES.indexOf(name); if (n < 0) return null; if (!FULL[n]) { FULL[n] = new Image(); FULL[n].src = 'img/' + String(n).padStart(2, '0') + '.webp'; } return ok(FULL[n]) ? FULL[n] : null; }
 const faceArt = name => { const i = FACES[SPIRIT_NAMES.indexOf(name)]; return ok(i) ? i : null; };
 /* 背景。画像の高さ anchor の位置を画面の gy に合わせて、画面いっぱいに敷く */
-function drawBackdrop(g, w, H, gy, shift = 0, dim = 0) {
-  if (!ok(BG)) return false;
-  const im = BG, anchor = .775, s = Math.max(w * 1.12 / im.width, gy / (anchor * im.height), (H - gy) / ((1 - anchor) * im.height));
+/* 属性ごとの舞台。読み込めていなければ元の背景 */
+const STAGE = {}, STAGE_FILE = { 炎: 'fire', 水: 'water', 自然: 'nature', 光: 'light', 闇: 'dark' };
+function stageArt(el) { if (!STAGE[el]) { STAGE[el] = new Image(); STAGE[el].src = `img/stage/${STAGE_FILE[el]}.webp`; } return STAGE[el]; }
+function drawBackdrop(g, w, H, gy, shift = 0, dim = 0, el = null) {
+  let st = el ? stageArt(el) : null; if (st && !ok(st)) st = null;
+  if (!st && !ok(BG)) return false;
+  if (st) dim = el === '光' ? .34 : .12;
+  const im = st || BG, anchor = st ? .752 : .775, s = Math.max(w * 1.12 / im.width, gy / (anchor * im.height), (H - gy) / ((1 - anchor) * im.height));
   const iw = im.width * s, ih = im.height * s;
   g.drawImage(im, K.clamp((w - iw) / 2 - shift, w - iw, 0), gy - anchor * ih, iw, ih);
   if (dim) { g.fillStyle = `rgba(8,5,14,${dim})`; g.fillRect(0, 0, w, H); }
@@ -2583,11 +2591,12 @@ const DG = (() => {
   }
   return { FLOORS, chapterOf, info, load, open, stars, total, title, stage, win };
 })();
+const bossFace = (d, cls) => h('img', { class: cls, alt: DG.info(d)[1], src: `img/boss/${String(d + 1).padStart(2, '0')}.webp` });
 function startFloor(d, f, mine) {
   const st = DG.stage(d, f);
   const go = () => { closeModal(); show('battle', mine, st.sw, { dg: true, d, f }); };
   if (!st.boss) { go(); return; }
-  modal(h('div', { class: 'sub', style: 'text-align:center' }, 'ボス'), h('b', { style: 'text-align:center;font-size:22px' }, DG.info(d)[1]), h('div', { style: 'display:flex;justify-content:center' }, thumb(st.sw, 110, 180)), h('div', { style: 'text-align:center' }, `「${DG.info(d)[3]}」`), h('button', { class: 'main', onclick: go }, '勝負！'), h('button', { onclick: () => { closeModal(); show('dungeon'); } }, '引き返す'));
+  modal(h('div', { class: 'sub', style: 'text-align:center' }, 'ボス'), h('b', { style: 'text-align:center;font-size:22px' }, DG.info(d)[1]), h('div', { class: 'bossview' }, bossFace(d, 'bossbig'), thumb(st.sw, 70, 180)), h('div', { style: 'text-align:center' }, `「${DG.info(d)[3]}」`), h('button', { class: 'main', onclick: go }, '勝負！'), h('button', { onclick: () => { closeModal(); show('dungeon'); } }, '引き返す'));
 }
 let dgChapter = null;
 SCREENS.dungeon = el => {
@@ -2604,7 +2613,7 @@ SCREENS.dungeon = el => {
       h('div', { class: 'sub', style: 'text-align:center' }, `${weak}の刀が有利。3つ制覇で ◇3と非売品「${FX_NAMES[c.fx]}」`),
       pickMine ? cardFor(pickMine, choose, h('span', { class: 'sub' }, '変更')) : h('button', { class: 'main', onclick: startForge }, 'まずは刀を打つ'),
       ...[0, 1, 2].map(i => { const d = dgChapter * 3 + i, ok = DG.open(d), at = Math.min(data.floor[d] || 0, DG.FLOORS - 1), s = DG.stars(d);
-        const face = ok ? thumb(DG.stage(d, DG.FLOORS - 1).sw, 56, 92) : h('span', { class: 'lock' }, '錠');
+        const face = ok ? bossFace(d, 'bossicon') : h('span', { class: 'lock' }, '錠');
         return h('button', { class: 'dgcard ' + (i % 2 ? 'right' : 'left'), disabled: !ok || !pickMine, style: `--c:${ok ? col : '#3a3246'}`, onclick: () => startFloor(d, at, pickMine) }, face, h('div', {},
           h('b', {}, ok ? DG.info(d)[0] : '？？？'),
           h('small', {}, ok ? `ボス：${DG.info(d)[1]}` : '前のダンジョンを制覇すると開く'),
@@ -2797,6 +2806,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   let st = drv.state; // 通信対戦では巻き戻しで入れ替わる
   const spr = sws.map(s => sprite(s, 6));
   for (const p of P) if (p.spirit) fullArt(p.spirit.name); // 先に読み込んでおく
+  stageArt(ch && ch.dg ? DG.chapterOf(ch.d).el : ch ? ch.el : P[1].el);
   const cv = h('canvas', { style: 'width:100%;flex:1;min-height:0', 'aria-label': '対戦画面' });
   const skill = B.skillOf(P[0]);
   const skillBtn = h('button', { class: 'gauge', onclick: () => { queued = 'sp0'; } }, skill.name);
@@ -3039,7 +3049,8 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     const wantW = K.clamp(Math.abs(b.x - a.x) + 118, 190, 350);
     cam.w += (wantW - cam.w) * Math.min(1, dt * 4); cam.x += ((a.x + b.x) / 2 - cam.x) * Math.min(1, dt * 6);
     const s = w / cam.w, gy = H * .74;
-    if (!drawBackdrop(g, w, H, gy, (cam.x - B.ARENA / 2) * .22, .08)) { g.fillStyle = '#120e22'; g.fillRect(0, 0, w, H); }
+    const stageEl = foeStage ? DG.chapterOf(ch.d).el : ch ? ch.el : P[1].el;
+    if (!drawBackdrop(g, w, H, gy, (cam.x - B.ARENA / 2) * .22, .08, stageEl)) { g.fillStyle = '#120e22'; g.fillRect(0, 0, w, H); }
     for (const p of petals) { p.y += dt * .05 * p.s; p.x -= dt * .03 * p.s; if (p.y > 1) p.y = 0; if (p.x < 0) p.x = 1; g.fillStyle = '#ff9ab055'; g.beginPath(); g.ellipse(p.x * w, p.y * gy, 3 * p.s, 1.6 * p.s, p.x * 20, 0, 7); g.fill(); }
     g.save();
     if (shake > .3) { g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.002, dt); }
