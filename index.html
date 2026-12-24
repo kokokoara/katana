@@ -2998,22 +2998,30 @@ SCREENS.setup = (el, chosen) => {
     h('div', { class: 'row' }, h('button', { class: foe.type === 'cpu' ? 'on' : '', onclick: () => { foe = { type: 'cpu' }; show('setup'); } }, 'CPU'), h('button', { onclick: () => importCode(sw => { foe = { type: 'sword', sw }; show('setup'); }) }, 'コード'), h('button', { onclick: () => choose('相手にする刀', sw => { foe = { type: 'sword', sw }; show('setup'); }) }, '刀蔵から')),
     h('b', {}, '相手の腕前'), h('div', { class: 'row' }, lv),
     h('button', { class: 'main', onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw) }, '勝負！'),
+    h('button', { onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw, null, null, true) }, '観戦する(CPU同士)'),
     null));
 };
 const HOWTO = '↑スワイプ：上段斬り(重い。構えを崩しやすい)\n↓スワイプ：袈裟斬り(基本)\n→スワイプ：突き(速くて遠くまで届く)\n←スワイプ：飛び退く\n当たる直前にタップ：弾き返し(相手がよろける)\n長押し：構えて防ぐ\n下のゲージが満タンで必殺技。精霊は勝手に助けに来る';
 
+/* 観戦: 自分の刀もCPUが動かす */
+function watchDriver(P, seed, level, foeAI) {
+  const st = B.create(P[0], P[1], seed), me = B.cpu(level, (Math.random() * 1e9) | 0);
+  return { state: st, delay: 0, confirmed: () => true, tick: () => st.over ? [] : B.step(st, [me(st, 0), foeAI(st, 1)]) };
+}
+
 /* ---------- 対戦 ---------- */
-SCREENS.battle = (el, mine, theirs, ch, game) => {
+SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
   const P = [K.power(mine), K.power(theirs)], sws = [mine, theirs];
   const wind = !!ch && P[0].el === ch.el; if (wind) P[0] = { ...P[0], atk: Math.min(99, Math.round(P[0].atk * 1.1)) };
   const foeStage = ch && ch.dg ? DG.stage(ch.d, ch.f) : null;
   if (foeStage) P[1] = { ...P[1], atk: Math.min(99, Math.round(P[1].atk * foeStage.power)), dur: Math.min(99, Math.round(P[1].dur * foeStage.power)) };
   const level = foeStage ? foeStage.level : ch ? ch.round - 1 : store.get('level', 1);
   let reward = null, parried = 0, teach = false;
-  const guide = !game && !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
+  const guide = !game && !watch && !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
   const seed = (Math.random() * 4294967296) >>> 0, ai = B.cpu(level, (Math.random() * 1e9) | 0);
   // 対戦の進め方はここで差し替える(本物の通信対戦もこの形で足す)
-  const drv = game ? ONLINE.driver(game, P) : NET.local(P[0], P[1], seed, ai);
+  const drv = game ? ONLINE.driver(game, P) : watch ? watchDriver(P, seed, level, ai) : NET.local(P[0], P[1], seed, ai);
+  let speed = 1;
   let finished = false;
   let st = drv.state; // 通信対戦では巻き戻しで入れ替わる
   const spr = sws.map(s => sprite(s, 6));
@@ -3046,6 +3054,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   const settle = back => { if (game.settled) return; game.settled = true; if (back) bank.gain(back); };
   document.addEventListener('visibilitychange', vis);
   bar.append(h('button', { style: 'flex:0 0 52px', onclick: pause, 'aria-label': '一時停止' }, '‖'));
+  if (watch) { skillBtn.style.pointerEvents = 'none'; bar.append(h('button', { style: 'flex:0 0 72px', onclick: e => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = '速さ×' + speed; } }, '速さ×1')); }
 
   const say = (side, text, color = '#fff', size = 22) => texts.push({ side, text, color, size, t: 0 });
   const burst = (x, y, n, color, v = 180) => { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = Math.random() * v; fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, l: .25 + Math.random() * .4, color }); } };
@@ -3057,7 +3066,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
       if (e.type === 'hit') { SFX.hit(); hitstop = e.move === 'high' || e.crit ? .13 : .07; shake = e.move === 'high' ? 11 : 6; burst(f.x, -48, 18, EL_COLOR[P[1 - e.side].el]); if (e.crit) say(e.side, '会心', '#ffd45a', 30); }
       if (e.type === 'dmg') say(e.side, String(e.v), e.kind === 'burn' ? '#ff8a3a' : e.kind === 'poison' ? '#9ae05a' : e.kind === 'bleed' ? '#ff5a6a' : '#fff', e.kind === 'burn' || e.kind === 'poison' || e.kind === 'bleed' || e.kind === 'chip' ? 15 : 26);
       if (e.type === 'guard') { SFX.clang(); burst(f.x + (e.side ? -22 : 22), -52, 16, '#ffd98a'); shake = 4; }
-      if (e.type === 'parry') { if (e.side === 0) { parried++; store.set('parries', store.get('parries', 0) + 1); } SFX.parry(); hitstop = .22; flash = .18; flashCol = '#fff'; burst(mid(), -55, 40, '#fff2b0', 320); say(e.side, '弾き！', '#ffe27a', 32); }
+      if (e.type === 'parry') { if (e.side === 0 && !watch) { parried++; store.set('parries', store.get('parries', 0) + 1); } SFX.parry(); hitstop = .22; flash = .18; flashCol = '#fff'; burst(mid(), -55, 40, '#fff2b0', 320); say(e.side, '弾き！', '#ffe27a', 32); }
       if (e.type === 'clash') { SFX.clang(); hitstop = .16; shake = 10; burst(mid(), -55, 46, '#ffc860', 340); say(e.side, '鍔迫り合い', '#fff', 20); }
       if (e.type === 'miss') say(e.side, 'ひらり', '#bfe', 20);
       if (e.type === 'whiff') {}
@@ -3237,11 +3246,11 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
       modal(h('b', {}, '接続が切れた'), h('div', { class: 'sub' }, '相手がやめたか、電波が途切れました。'), game.bet ? h('div', { style: 'text-align:center;color:#ffd45a;font-size:18px' }, mineWin ? `賭けはあなたの勝ち。コイン +${game.bet}` : `離脱扱いになりました。コイン -${game.bet}`) : null, h('button', { class: 'on', onclick: () => show('online') }, 'もう一度つなぐ'), h('button', { onclick: () => show('title') }, 'ホーム')); } }
     if (!paused && !teach) {
       if (intro > 0) { intro -= dt; queued = null; }
-      else if (hitstop > 0) hitstop -= dt;
+      else if (hitstop > 0) hitstop -= dt * speed;
       else if (!st.over || !drv.confirmed()) {
-        acc += dt;
+        acc += dt * speed;
         let n = 0;
-        while (acc >= 1 / 60 && n++ < 6) {
+        while (acc >= 1 / 60 && n++ < 6 * speed) {
           acc -= 1 / 60;
           const mineIn = { a: queued, g: holding };
           // 動けない間の入力は少しだけ残して、動けるようになったら出す
@@ -3251,7 +3260,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
           if (hitstop > 0 || st.over) break;
           // 初めての対戦では、最初に斬られる直前で止めて弾きを教える
           const foeF = st.f[1];
-          if (!game && !store.get('tut', 0) && foeF.state === 'wind' && foeF.t <= drv.delay + 6 && ['idle', 'guard', 'rec'].includes(st.f[0].state) && st.f[0].parryCd === 0 && Math.abs(foeF.x - st.f[0].x) < 130) { teach = true; queued = null; release(); acc = 0; break; }
+          if (!game && !watch && !store.get('tut', 0) && foeF.state === 'wind' && foeF.t <= drv.delay + 6 && ['idle', 'guard', 'rec'].includes(st.f[0].state) && st.f[0].parryCd === 0 && Math.abs(foeF.x - st.f[0].x) < 130) { teach = true; queued = null; release(); acc = 0; break; }
         }
         if (acc > .2) acc = 0;
       } else { if (game && !finished) { finished = true; drv.finish(); } overT += dt; if (overT > 2.2 && !$('#modal').classList.contains('show')) result(); }
@@ -3310,12 +3319,15 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     if (foeStage) { g.fillStyle = EL_COLOR[DG.chapterOf(ch.d).el]; g.font = font(12); g.fillText(`${DG.info(ch.d)[0]} ${ch.f + 1}/${DG.FLOORS}`, w / 2, 118); }
     else if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`修行 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
     if (intro > 0) { g.fillStyle = '#fff'; g.font = font(46); g.fillText(intro > .6 ? '尋常に…' : '勝負！', w / 2, H * .4); }
-    else if (!st.over && st.tick < 300) { g.fillStyle = '#ffffffaa'; g.font = font(12); g.fillText('↑上段　↓袈裟　→突き　←退く　タップ=弾き　長押し=構え', w / 2, H - 14, w - 16); }
-    if (st.over) { g.fillStyle = '#fff'; g.font = font(52); g.fillText(st.over.winner < 0 ? '引き分け' : st.over.winner === 0 ? '勝利' : '敗北', w / 2, H * .4); }
+    else if (!watch && !st.over && st.tick < 300) { g.fillStyle = '#ffffffaa'; g.font = font(12); g.fillText('↑上段　↓袈裟　→突き　←退く　タップ=弾き　長押し=構え', w / 2, H - 14, w - 16); }
+    if (st.over) { g.fillStyle = '#fff'; g.font = font(52); g.fillText(st.over.winner < 0 ? '引き分け' : watch ? '決着' : st.over.winner === 0 ? '勝利' : '敗北', w / 2, H * .4); }
     else if (st.tick > 60 * 60) { g.fillStyle = '#ff8a7a'; g.font = font(20); g.fillText(String(Math.ceil(75 - st.tick / 60)), w / 2, 108); }
   });
   function result() {
     const win = st.over.winner;
+    if (watch) { // 観戦は戦績もごほうびも動かない
+      modal(h('div', { style: 'text-align:center;font-size:26px' }, win < 0 ? '引き分け' : `「${P[win].name}」の勝ち！`), h('div', { class: 'sub', style: 'text-align:center' }, `${st.over.timeup ? '時間切れ判定。' : ''}観戦なので、戦績やコインは変わりません。`), h('button', { class: 'main', onclick: () => show('battle', mine, theirs, null, null, true) }, 'もう一度観る'), h('button', { onclick: () => show('setup') }, '相手を変える'), h('button', { onclick: () => show('title') }, 'ホーム'));
+      return; }
     if (game) { if (game.bet) settle(win === 0 ? game.bet * 2 : win < 0 ? game.bet : 0);
       modal(h('div', { style: 'text-align:center;font-size:30px' }, win < 0 ? '引き分け' : win === 0 ? '勝利！' : '敗北…'), game.bet ? h('div', { style: 'text-align:center;color:#ffd45a;font-size:20px' }, win === 0 ? `コイン +${game.bet}` : win < 0 ? '賭け金は戻りました' : `コイン -${game.bet}`) : h('div', { class: 'sub', style: 'text-align:center' }, '修練なので、コインや戦績は変わりません。'), cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度対戦する'), h('button', { onclick: () => show('title') }, 'ホーム')); return; }
     if (!reward) { // 1回だけ精算する
