@@ -24,6 +24,9 @@ button.on{border-color:var(--gold);background:#3a2b17;color:#ffe3a0}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .col{display:flex;flex-direction:column;gap:10px}
 canvas{display:block;touch-action:none}
+/* 一覧の中の絵の上からもスクロールできるように。拡大は全画面で止める(拡大すると戻せなくなるため) */
+html,body{touch-action:pan-y}
+.scroll canvas,#modal canvas{touch-action:pan-y}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left;width:100%}
 .card b{font-size:17px}.sub{color:var(--sub);font-size:12.5px;font-weight:600;line-height:1.55}
 input,textarea{font-family:var(--f);font-size:16px;background:#0b0910;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;-webkit-user-select:text;user-select:text}
@@ -50,7 +53,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='5922d69b';
+const BUILD='a9ab510c';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1393,7 +1396,15 @@ function replaceInVault(old, sw) { const l = vault(), i = l.findIndex(s => K.enc
 const savePending = () => store.set('pending', work && work.paid ? { code: K.encode(work), struck: !!work.struck, redoOf: work.redoOf || null } : null);
 function loadPending() { const q = store.get('pending', null); if (!q) return null; const sw = K.decode(q.code); return sw ? { ...sw, paid: true, struck: q.struck, redoOf: q.redoOf || undefined } : null; }
 /* 全データの控え */
-const BACKUP_KEYS = ['vault', 'bank', 'zukan', 'record', 'level', 'mute', 'tut', 'parries', 'guided', 'pending', 'sort'];
+const BACKUP_KEYS = ['vault', 'bank', 'zukan', 'record', 'level', 'mute', 'tut', 'parries', 'guided', 'pending', 'sort', 'stats'];
+/* 遊んだ日と刀を打った回数(管理者の一覧用)。日付は直近60日分 */
+function mark(forged = 0) {
+  const s = store.get('stats', null) || { first: bank.today(), days: [], total: 0, forged: 0 }, d = bank.today();
+  const fresh = s.days[s.days.length - 1] !== d;
+  if (!fresh && !forged) return;
+  if (fresh) { s.days = [...s.days, d].slice(-60); s.total++; }
+  s.forged += forged; store.set('stats', s);
+}
 function backupBox() {
   const data = {}; for (const k of BACKUP_KEYS) { const v = store.get(k, null); if (v != null) data[k] = v; }
   const out = h('textarea', { rows: 3, readonly: true, 'aria-label': 'バックアップ' }, 'KZB1.' + btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
@@ -1403,7 +1414,10 @@ function backupBox() {
     inp, h('button', { onclick: () => { let d; try { const m = inp.value.replace(/\s+/g, '').match(/^KZB1\.(.+)$/); d = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!Array.isArray(d.vault) && !d.bank) throw 0; } catch (e) { toast('控えの文字が正しくありません'); return; } confirmBox('今のデータを消して、控えの内容に戻しますか？', '戻す', () => { for (const k of BACKUP_KEYS) store.set(k, d[k] ?? null); location.reload(); }); } }, '復元する'),
     h('button', { onclick: closeModal }, '閉じる'));
 }
-addEventListener('storage', () => { if (current === 'vault' || current === 'title') show(current); });
+/* iPhoneのSafariは拡大禁止の指定を無視することがあるので、ここでも止める */
+for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+addEventListener('storage', e => { if (e.key && !['kezu.vault', 'kezu.bank'].includes(e.key)) return; if (current === 'vault' || current === 'title') show(current); });
 /* 図鑑への登録と、それに伴うダイヤ。お知らせの文を返す */
 function register(sw) {
   const p = K.power(sw), news = [], fresh = discover(p);
@@ -1530,6 +1544,7 @@ SCREENS.title = el => {
     h('button', { onclick: () => show('setup') }, 'チャンバラ'),
     h('div', { class: 'row' }, h('button', { onclick: () => show('vault') }, '刀蔵'), h('button', { onclick: () => show('zukan') }, '図鑑', h('small', {}, left ? `精霊あと${left}体` : '精霊コンプ')), h('button', { onclick: e => { e.target.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'))));
   if (CLOUD.enabled) el.lastElementChild.append(h('button', { style: 'padding:8px;font-size:13px', onclick: () => show('account') }, CLOUD.account() ? `記録：${CLOUD.account().name}` : '登録・ログイン'));
+  if (!CLOUD.checking) mark();
   const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
   const demo = ['katana', 'greatsword', 'd3', 'fan', 'crescent'].map((n, i) => sprite({ mask: SH.G[n](), mat: i, cracks: 0 }, 10));
@@ -1623,7 +1638,7 @@ function commitForge() {
   } else {
     sw.sp = bank.roll(sw.forge).idx; addToVault(sw);
   }
-  const news = register(sw); work = null; store.set('pending', null); return { sw, news };
+  mark(1); const news = register(sw); work = null; store.set('pending', null); return { sw, news };
 }
 SCREENS.forge = el => {
   if (!work) { show('title'); return; }
@@ -2090,7 +2105,7 @@ SCREENS.account = el => {
   col.append(input, msg,
     h('button', { class: 'main', onclick: () => run(CLOUD.register) }, '新規登録', h('small', {}, '今の刀とコインを引き継ぐ')),
     h('button', { onclick: () => run(CLOUD.login) }, 'ログイン', h('small', {}, '登録した名前で続きから')),
-    h('div', { class: 'sub' }, 'パスワードはありません。名前を知っている人は、その記録に入れます。本名は使わず、身内だけで遊んでください。'));
+    h('div', { class: 'sub' }, 'パスワードはありません。遊んだ日・勝敗・打った本数は管理者が見られます。名前を知っている人は、その記録に入れます。本名は使わず、身内だけで遊んでください。'));
 };
 
 /* arena.js — 刀蔵・図鑑・対戦 */
