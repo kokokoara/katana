@@ -53,7 +53,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='91acef28';
+const BUILD='bfcce082';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -575,7 +575,7 @@ function decode(text) {
     if (pos !== PLATE) return null;
     dropLoose(mask);
     const sw = { mask, mat, forge, cracks, quench, name };
-    if (b[i] === 0xA1 && i + 3 < b.length) { if (b[i + 1] < 8) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 5) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 16) sw.gl = b[i + 3]; }
+    if (b[i] === 0xA1 && i + 3 < b.length) { if (b[i + 1] < 8) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 5) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 34) sw.gl = b[i + 3]; }
     return sw;
   } catch (e) { return null; }
 }
@@ -589,7 +589,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
    出し入れは必ずここを通す。将来サーバーに替える時はこのファイルだけを差し替える。 */
 'use strict';
 const BANK = (() => {
-const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, WIN_COIN: 4, WIN_CAP: 10, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 150, SLOT_UP: 50, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
+const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, WIN_COIN: 4, WIN_CAP: 10, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -640,7 +640,8 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     buyHilt: i => change(s => { if (s.hilts.includes(i)) return true; if (s.coin < RULE.HILT_COIN) return false; s.coin -= RULE.HILT_COIN; s.hilts.push(i); return true; }),
     buyGlitter: () => change(s => { if (s.glitter) return true; if (s.coin < RULE.GLITTER_COIN) return false; s.coin -= RULE.GLITTER_COIN; s.glitter = true; return true; }),
     /* かざりの効果。1は光の粉(以前に買った分を引き継ぐ) */
-    fxPrice: i => i >= 13 ? RULE.LEGEND_FX_COIN : i >= 8 ? RULE.RARE_FX_COIN : RULE.GLITTER_COIN,
+    exchangeDia: () => change(s => { if (s.dia < 1) return false; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
+    fxPrice: i => i >= 13 && i <= 23 ? RULE.LEGEND_FX_COIN : i >= 8 ? RULE.RARE_FX_COIN : RULE.GLITTER_COIN,
     hasFx: i => { const s = load(); return i === 1 ? s.glitter || s.fx.includes(1) : s.fx.includes(i); },
     buyFx(i) { const price = this.fxPrice(i); return change(s => { if (s.fx.includes(i) || (i === 1 && s.glitter)) return true; if (s.coin < price) return false; s.coin -= price; s.fx.push(i); if (i === 1) s.glitter = true; return true; }); },
     buyScroll: i => change(s => { if (s.scrolls.includes(i)) return true; if (s.coin < RULE.SCROLL_COIN) return false; s.coin -= RULE.SCROLL_COIN; s.scrolls.push(i); return true; }),
@@ -1508,6 +1509,158 @@ function bladeTexture(g, path, sw) {
   g.restore();
 }
 
+/* legend.js — 伝説のかざり。部品画像を組み立てて動かす。座標は刀の下絵(96×184)と同じ。back=true は刀の後ろの分 */
+const LEGEND = (() => {
+  const TAU = Math.PI * 2, IMG = {};
+  const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: (typeof FX_DATA !== 'undefined' && FX_DATA[n]) || `img/fx/${n}.webp` }));
+  const ok = i => i.complete && i.naturalWidth;
+  const hit = (g, x, y, r, c, a) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
+  function embers(g, t, color, n, front) {
+    g.globalCompositeOperation = 'lighter';
+    for (let i = front ? 0 : 1; i < n; i += 2) { const rnd = k => Math.abs(Math.sin(i * k) * 43758.5453) % 1, a = rnd(12.9898), b = rnd(78.233), u = (t * (.22 + a * .2) + b) % 1; hit(g, 8 + a * 80 + Math.sin(u * 8 + i) * 5, 150 - u * 150, .35 + b * .9, color, Math.sin(u * Math.PI)); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  const DARK = {};
+  const dim = n => { if (DARK[n]) return DARK[n]; const i = img(n), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,4,16,.45)'; g.fillRect(0, 0, c.width, c.height); return DARK[n] = c; };
+  const DRAGON_COL = { jade: '#8dffcf', gold: '#ffd76a', red: '#ff7a5a', blue: '#7fd4ff', white: '#f2f6ff', black: '#c48bff' };
+  /* 龍: 背骨の線に沿って胴の絵を短く切って並べる。刀の向こう側を通る所は先に暗く描く */
+  function dragon(g, c, t, back) {
+    const head = img(`d_${c}_head`), body = img(`d_${c}_body`), tail = img(`d_${c}_tail`), leg = img(`d_${c}_leg`);
+    if (![head, body, tail, leg].every(ok)) return;
+    const N = 110, D = 15, w = t * 2.1;
+    const at = u => {
+      const env = 1 - u * u * u, q = u * TAU * 2.05 - w;
+      return { x: 48 + Math.sin(q) * 25 * env * Math.min(1, .35 + u * 2) - 25 * u * u * u + Math.sin(t * 1.3) * 1.5 * u, y: 168 - u * 144 + Math.sin(t * 1.7) * 1.6 * u, z: Math.cos(q) * env + u * u * u };
+    };
+    /* 首: 胴の途中から、上へ曲がりながら右向きに頭へ入る */
+    const NECK = .78, p0 = at(NECK), p1 = at(NECK - .02), tl2 = Math.hypot(p0.x - p1.x, p0.y - p1.y) || 1;
+    const end = { x: 33 + Math.sin(t * 1.3) * 2.5, y: 25 + Math.sin(t * 1.9) * 2 };
+    const c1 = { x: p0.x + (p0.x - p1.x) / tl2 * 17, y: p0.y + (p0.y - p1.y) / tl2 * 17 }, c2 = { x: end.x - 22, y: end.y + 4 };
+    const neck = k => { const m = 1 - k; return { x: m * m * m * p0.x + 3 * m * m * k * c1.x + 3 * m * k * k * c2.x + k * k * k * end.x, y: m * m * m * p0.y + 3 * m * m * k * c1.y + 3 * m * k * k * c2.y + k * k * k * end.y, z: p0.z < 0 && k < .25 ? p0.z : 1 }; };
+    const pts = Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return u <= NECK ? at(u) : neck((u - NECK) / (1 - NECK)); });
+    const scale = D / (body.naturalHeight * .78);
+    let s = 0;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i], q = pts[i + 1], len = Math.hypot(q.x - p.x, q.y - p.y), u = i / N;
+      const behind = p.z < 0;
+      if (behind === back) {
+        g.save(); g.translate((p.x + q.x) / 2, (p.y + q.y) / 2); g.rotate(Math.atan2(q.y - p.y, q.x - p.x));
+        const bt = behind ? dim(`d_${c}_tail`) : tail, bb = behind ? dim(`d_${c}_body`) : body;
+        const tl = .24;
+        if (u < tl) {
+          const sw = tail.naturalWidth / (tl * N), h = D / .78 * 1.12;
+          g.drawImage(bt, i * sw, 0, Math.min(sw * 1.5, tail.naturalWidth - i * sw), tail.naturalHeight, -len / 2 - .4, -h * .56, len * 1.5 + .8, h);
+        } else {
+          const h = body.naturalHeight * scale, W = body.naturalWidth, step = len / scale, m = s / scale % (2 * W), sx = m < W ? m : 2 * W - m;
+          g.drawImage(bb, Math.max(0, Math.min(W - step - 2, sx)), 0, step + 2, body.naturalHeight, -len / 2 - .5, -h * .6, len + 1.4, h);
+        }
+        g.restore();
+      }
+      s += len;
+      if ((i === 46 || i === 78) && behind === back) { const h = 21, lw = h * leg.naturalWidth / leg.naturalHeight, dir = i === 46 ? 1 : -1; g.save(); g.translate(p.x, p.y + 2); g.scale(dir, 1); g.rotate(-.5 + Math.sin(t * 2.4 + i) * .22); g.drawImage(leg, -lw * .35, -1, lw, h); g.restore(); }
+    }
+    if (!back) {
+      const e = pts[N], h = D * 3, hw = h * head.naturalWidth / head.naturalHeight, prev = pts[N - 6];
+      const a = Math.max(-.5, Math.min(.45, Math.atan2(e.y - prev.y, Math.abs(e.x - prev.x) + 4) * .6)) + .06 + Math.sin(t * 1.9) * .07;
+      g.save(); g.translate(e.x, e.y); g.rotate(a); g.drawImage(head, -hw * .5, -h * .53, hw, h); g.restore();
+      /* 口元の宝珠 */
+      const ox = e.x + hw * .56 + Math.sin(t * 1.9) * 1.5, oy = e.y + h * .2 + Math.sin(t * 2.6) * 2.5, gr = g.createRadialGradient(ox, oy, 0, ox, oy, 11);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(.3, DRAGON_COL[c]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(ox - 11, oy - 11, 22, 22); g.globalCompositeOperation = 'source-over';
+    }
+    embers(g, t, DRAGON_COL[c], 30, !back);
+  }
+  /* 翼: 左の1枚を付け根で回し、右は鏡写し。後ろの1枚を遅らせて重ねて厚みを出す */
+  function wings(g, kind, t, back) {
+    const im = img('wing_' + kind), col = { phoenix: '#ffb347', blue: '#7fe0ff', ice: '#e6f6ff' }[kind];
+    if (back && ok(im)) {
+      const W = 58, H = W * im.naturalHeight / im.naturalWidth;
+      for (const d of [-1, 1]) for (const [lag, sc, al] of [[.55, 1.12, .45], [0, 1, 1]]) {
+        const f = Math.sin(t * 2.7 - lag);
+        g.save(); g.translate(48 + d * 3, 118); g.scale(-d > 0 ? sc : -sc, sc); g.rotate(f * .2); g.scale(1 + f * .05, 1 - f * .04); g.globalAlpha = al; g.drawImage(im, -W * .9, -H * .84, W, H); g.restore();
+      }
+    }
+    embers(g, t, col, 34, !back);
+  }
+  function halo(g, t, back) {
+    const ring = img('halo_ring'), light = img('halo_light'), cy = 62;
+    if (back && ok(ring) && ok(light)) {
+      g.globalCompositeOperation = 'lighter';
+      for (const [rot, size, al] of [[t * .25, 138, .9], [-t * .4 + .4, 96, .55 + .35 * Math.sin(t * 2.4)]]) { g.save(); g.translate(48, cy); g.rotate(rot); g.globalAlpha = al; g.drawImage(light, -size / 2, -size / 2, size, size); g.restore(); }
+      g.globalCompositeOperation = 'source-over';
+      const r = 84 + Math.sin(t * 2.4) * 2;
+      g.save(); g.translate(48, cy); g.rotate(-t * .18); g.drawImage(ring, -r / 2, -r / 2, r, r); g.restore();
+    }
+    embers(g, t, '#ffe9a0', 30, !back);
+  }
+  function galaxy(g, t, back) {
+    const im = img('galaxy'); if (!ok(im)) return;
+    g.save(); g.translate(48, 84); g.rotate(-.55); g.scale(1, .46);
+    if (!back) { g.beginPath(); g.rect(-70, 8, 140, 70); g.clip(); g.globalAlpha = .45; }
+    g.rotate(t * .5); g.globalCompositeOperation = 'lighter'; g.drawImage(im, -58, -58, 116, 116); g.restore();
+    embers(g, t, '#cdd6ff', 36, !back);
+  }
+  return {
+    images(kind) { const [a, b] = kind.split(':'); return (a === 'dragon' ? ['head', 'body', 'tail', 'leg'].map(p => `d_${b}_${p}`) : a === 'wing' ? ['wing_' + b] : a === 'halo' ? ['halo_ring', 'halo_light'] : ['galaxy']).map(img); },
+    draw(g, kind, t, back) {
+      g.save();
+      const [a, b] = kind.split(':');
+      if (a === 'dragon') dragon(g, b, t, back); else if (a === 'wing') wings(g, b, t, back); else if (a === 'halo') halo(g, t, back); else if (a === 'galaxy') galaxy(g, t, back);
+      g.restore();
+    },
+  };
+})();
+
+/* ---------- かざりの一覧。番号は刀コードに入るので、並べ替えない ---------- */
+const FX = [null,
+  /* 1-7 並(動かない絵) */ ['光の粉', 'art', '255,210,110'], ['炎まとい', 'art', '255,110,30'], ['稲妻', 'art', '255,200,60'], ['桜吹雪', 'art', '255,130,170'], ['水泡', 'art', '80,180,255'], ['闇のもや', 'art', '170,70,230'], ['虹の光', 'art', '220,190,255'],
+  /* 8-12 珍しい */ ['雪の結晶', 'art', '150,215,255'], ['蛍火', 'code', '170,240,90'], ['紅葉', 'art', '255,110,40'], ['花火', 'code', '255,120,200'], ['白い羽根', 'art', '220,230,255'],
+  /* 13-23 伝説(部品が動く) */ ['昇り龍', 'dragon:jade', '80,230,160'], ['鳳凰の翼', 'wing:phoenix', '255,140,40'], ['銀河', 'galaxy', '120,110,255'], ['後光', 'halo', '255,215,100'], ['金龍', 'dragon:gold', '255,205,80'], ['赤龍', 'dragon:red', '255,90,60'], ['青龍', 'dragon:blue', '80,170,255'], ['白龍', 'dragon:white', '225,235,255'], ['黒龍', 'dragon:black', '175,100,255'], ['蒼炎の翼', 'wing:blue', '60,180,255'], ['氷の翼', 'wing:ice', '185,230,255'],
+  /* 24-34 珍しい */ ['氷柱', 'art', '100,180,255'], ['水流', 'art', '60,170,255'], ['翠風', 'art', '90,220,110'], ['蝶の舞', 'art', '110,100,255'], ['双鯉', 'art', '255,160,60'], ['満月', 'art', '255,200,90'], ['流星', 'art', '255,220,160'], ['紫雷', 'art', '160,90,255'], ['蒼炎', 'art', '50,150,255'], ['紅の花びら', 'art', '255,40,60'], ['菊花', 'art', '255,195,70'],
+];
+const FX_NAMES = FX.map(x => x ? x[0] : 'なし');
+const fxTier = i => i >= 13 && i <= 23 ? 2 : i >= 8 ? 1 : 0; // 0並 1珍しい 2伝説
+const FXART = (() => {
+  const A = {};
+  const art = i => A[i] || (A[i] = Object.assign(new Image(), { src: `img/fx/a${String(i).padStart(2, '0')}.webp` }));
+  const ok = i => i.complete && i.naturalWidth;
+  const EX = 48 - 57, EY = -24, EW = 114, EH = 196; // 絵を置く枠(刀の下絵の座標)
+  const fronts = {};
+  /* 絵の下の方だけを刀の手前にも薄くかける */
+  function front(i) {
+    if (fronts[i]) return fronts[i];
+    const im = art(i); if (!ok(im)) return null;
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in';
+    const m = g.createLinearGradient(0, c.height * .6, 0, c.height * .92); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.55, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, c.width, c.height);
+    return fronts[i] = c;
+  }
+  function twinkle(g, i, t) {
+    const rnd = k => Math.abs(Math.sin(k) * 43758.5453) % 1;
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff';
+    for (let n = 0; n < 9; n++) {
+      const u = (t * (.45 + rnd(n + i) * .4) + rnd(n * 7.3 + i)) % 1, k = Math.sin(u * Math.PI) ** 4; if (k < .02) continue;
+      const x = 48 + (n % 2 ? 1 : -1) * (13 + rnd(n * 3.1 + i) * 34), y = 8 + rnd(n * 5.7 + i) * 135, r = k * (2.5 + rnd(n * 2.2) * 4);
+      g.globalAlpha = k; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  return {
+    art, twinkle,
+    back(g, i) {
+      const col = FX[i][2], q = g.createRadialGradient(48, 80, 0, 48, 80, 60); q.addColorStop(0, `rgba(${col},.3)`); q.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = q; g.fillRect(-20, 16, 136, 128);
+      if (FX[i][1] === 'art' && ok(art(i))) g.drawImage(art(i), EX, EY, EW, EH);
+    },
+    front(g, i) { if (FX[i][1] !== 'art') return; const f = front(i); if (f) { g.globalAlpha = .6; g.drawImage(f, EX, EY, EW, EH); g.globalAlpha = 1; } },
+    /* 絵がまだ届いていなければ、届いた時に描き直す */
+    whenReady(i, redraw) {
+      const x = FX[i]; if (!x) return;
+      const list = x[1] === 'art' ? [art(i)] : x[1] === 'code' ? [] : LEGEND.images(x[1]);
+      for (const im of list) if (!ok(im)) im.addEventListener('load', redraw, { once: true });
+    },
+  };
+})();
+
 /* ui.js — 共通部品・タイトル・刀づくり・鑑定 */
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
@@ -1579,7 +1732,7 @@ function expandVault(after) {
 function startForge() {
   const q = loadPending(); if (q) { work = q; show('forge'); return; }
   if (vaultFull()) { modal(h('b', {}, '刀掛けがいっぱい'), h('div', { class: 'sub' }, '刀蔵で刀を手放すか、刀掛けを増やしてください。'), h('button', { class: 'on', onclick: () => expandVault(() => show('material')) }, '刀掛けを増やす'), h('button', { onclick: () => show('vault') }, '刀蔵へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
-  if (!bank.canForge()) { modal(h('b', {}, '今日の無料分は打ち終えた'), h('div', { class: 'sub' }, `6本目からはコイン${BANK.RULE.FORGE_COIN}枚。コインは対戦の勝利、今日のお題、ログインでもらえます。`), h('button', { class: 'on', onclick: () => show('challenge') }, '今日のお題へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
+  if (!bank.canForge()) { modal(h('b', {}, '今日の無料分は打ち終えた'), h('div', { class: 'sub' }, `6本目からはコイン${BANK.RULE.FORGE_COIN}枚。コインは対戦の勝利、本日の修行、ログインでもらえます。`), h('button', { class: 'on', onclick: () => show('challenge') }, '本日の修行へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
   show('material');
 }
 function discover(p) {
@@ -1665,7 +1818,6 @@ function paintHilt(g, sw) {
   g.fillStyle = gold; g.beginPath(); g.moveTo(43, 178.5); g.lineTo(53, 178.5); g.lineTo(52, 182.5); g.quadraticCurveTo(48, 184, 44, 182.5); g.fill();
 }
 /* かざりの効果。刀の下絵と同じ座標(96×184)に描く。tを進めると動く */
-const FX_NAMES = ['なし', '光の粉', '炎まとい', '稲妻', '桜吹雪', '水泡', '闇のもや', '虹の光', '雪の結晶', '蛍火', '紅葉', '花火', '白い羽根', '昇り龍', '鳳凰の翼', '銀河', '後光'];
 const fxCache = new WeakMap();
 function fxSpots(mask) {
   let c = fxCache.get(mask); if (c) return c;
@@ -1675,75 +1827,50 @@ function fxSpots(mask) {
   const pick = (l, n) => l.length ? Array.from({ length: n }, () => { const p = l[Math.floor(r() * l.length) % l.length]; return [p[0], p[1], r(), r()]; }) : [];
   c = { inside: pick(inside, 34), edge: pick(edge, 30) }; fxCache.set(mask, c); return c;
 }
-/* back=true は刀の後ろに描く分(翼・後光・龍の裏側など) */
+/* back=true は刀の後ろに描く分。並は動かず、珍しいはきらめき、伝説は部品が動く */
 function paintFx(g, sw, t = 0, back = false) {
-  const n = Number(sw.gl) || 0; if (!n) return;
-  if (back) { if (n >= 13) paintLegend(g, sw, t, true); return; }
-  if (n >= 13) { paintLegend(g, sw, t, false); return; }
-  if (n >= 8) { paintRare(g, sw, t); return; }
-  const sp = fxSpots(sw.mask), mt = K.MATERIALS[sw.mat];
-  const dot = (x, y, rad, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); };
+  const n = Number(sw.gl) || 0, x = FX[n]; if (!x) return;
   g.save();
-  if (n === 1) { g.fillStyle = '#fff'; g.shadowColor = mt.color; g.shadowBlur = 9; for (const [x, y, a, b] of sp.inside) { const k = (.5 + a * 1.8) * (.65 + .35 * Math.sin(t * 4 + b * 7)); g.beginPath(); g.moveTo(x, y - k * 2.4); g.quadraticCurveTo(x, y, x + k * 2.4, y); g.quadraticCurveTo(x, y, x, y + k * 2.4); g.quadraticCurveTo(x, y, x - k * 2.4, y); g.quadraticCurveTo(x, y, x, y - k * 2.4); g.fill(); } }
-  if (n === 2) { g.globalCompositeOperation = 'lighter'; for (const [x, y, a, b] of sp.edge) { const k = (t * (.7 + a) + b) % 1, sz = (1 - k) * (4.5 + a * 4.5), yy = y - k * 24, xx = x + Math.sin(k * 6 + b * 9) * 2.5; g.fillStyle = k < .35 ? `rgba(255,220,90,${.75 - k})` : `rgba(255,80,20,${.8 * (1 - k)})`; g.beginPath(); g.moveTo(xx, yy - sz * 2.2); g.quadraticCurveTo(xx + sz, yy, xx, yy + sz * .7); g.quadraticCurveTo(xx - sz, yy, xx, yy - sz * 2.2); g.fill(); } }
-  if (n === 3) { g.strokeStyle = '#fff6a8'; g.lineWidth = 1.9; g.lineJoin = 'bevel'; g.shadowColor = '#ffd400'; g.shadowBlur = 8; const step = Math.floor(t * 9); sp.edge.slice(0, 15).forEach(([x, y, a, b], i) => { if ((i + step) % 3) return; let px = x, py = y; const dir = x < 48 ? -1 : 1; g.beginPath(); g.moveTo(px, py); for (let k = 0; k < 4; k++) { px += dir * (2 + ((a * 97 + k * 3 + step) % 4)); py += ((b * 89 + k * 5 + step) % 9) - 4; g.lineTo(px, py); } g.stroke(); }); }
-  if (n === 4) { for (const [x, y, a, b] of sp.edge) { const k = (t * (.25 + a * .2) + b) % 1, xx = x + (a - .5) * 30 + Math.sin(k * 7 + a * 9) * 4, yy = y - 8 + k * 30; g.save(); g.translate(xx, yy); g.rotate(a * 6 + t * 2); g.fillStyle = b < .5 ? '#ffc4d6' : '#ff8fb4'; g.globalAlpha = Math.min(1, (1 - k) * 2); g.beginPath(); g.moveTo(0, -3.2); g.quadraticCurveTo(3.4, -1, 0, 3); g.quadraticCurveTo(-3.4, -1, 0, -3.2); g.fill(); g.restore(); } }
-  if (n === 5) { g.lineWidth = .9; for (const [x, y, a, b] of sp.edge) { const k = (t * (.3 + a * .35) + b) % 1, rad = 1.2 + a * 2.8, xx = x + (a - .5) * 16 + Math.sin(k * 8) * 1.5, yy = y + 6 - k * 24; g.globalAlpha = 1 - k; dot(xx, yy, rad, 'rgba(90,190,255,.35)'); g.strokeStyle = '#cdefff'; g.beginPath(); g.arc(xx, yy, rad, 0, 7); g.stroke(); dot(xx - rad * .35, yy - rad * .35, rad * .25, '#fff'); } }
-  if (n === 6) { for (const [x, y, a, b] of sp.edge) { const k = (t * (.2 + a * .25) + b) % 1, rad = 5 + k * 11, xx = x + (a - .5) * 10, yy = y - k * 12, gr = g.createRadialGradient(xx, yy, 0, xx, yy, rad); gr.addColorStop(0, `rgba(130,30,220,${.85 * (1 - k)})`); gr.addColorStop(1, 'rgba(40,0,70,0)'); g.fillStyle = gr; g.fillRect(xx - rad, yy - rad, rad * 2, rad * 2); } g.shadowColor = '#b46bff'; g.shadowBlur = 6; for (const [x, y, a] of sp.inside.slice(0, 8)) dot(x, y, .7 + a, '#e2c2ff'); }
-  if (n === 7) { g.globalCompositeOperation = 'lighter'; for (const [x, y, a, b] of sp.edge.concat(sp.inside)) { const hue = (y * 2.6 + t * 120) % 360; g.globalAlpha = .45 + .3 * Math.sin(t * 3 + b * 9); dot(x, y, 1.2 + a * 2.2, `hsl(${hue},100%,60%)`); } }
+  if (fxTier(n) === 2) LEGEND.draw(g, x[1], t, back);
+  else if (back) FXART.back(g, n);
+  else { FXART.front(g, n); if (x[1] === 'code') paintRare(g, sw, 1.3); if (fxTier(n) === 1) FXART.twinkle(g, n, t); }
   g.restore();
 }
-/* 珍しいかざり(8〜12) */
+/* 刀とかざりをまとめて描く。spr は sprite() の下絵 */
+function drawSword(g, sw, spr, x, y, s, t = 1.3) {
+  const layer = back => { if (!sw.gl) return; g.save(); g.translate(x, y); g.scale(s, s); paintFx(g, sw, t, back); g.restore(); };
+  layer(true); g.drawImage(spr, x, y, 96 * s, SPRH * s); layer(false);
+}
+/* 絵の無い珍しいかざり(蛍火・花火) */
 function paintRare(g, sw, t) {
   const n = Number(sw.gl), sp = fxSpots(sw.mask), dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   g.save();
-  if (n === 8) { g.strokeStyle = '#e6f6ff'; g.lineWidth = .9; g.shadowColor = '#7fd0ff'; g.shadowBlur = 6; for (const [x, y, a, b] of sp.edge.slice(0, 18)) { const k = (t * (.18 + a * .15) + b) % 1, xx = x + (a - .5) * 34 + Math.sin(k * 6 + a * 9) * 4, yy = y - 20 + k * 44, r = 2.2 + a * 2.6; g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.beginPath(); for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3 + t + b * 5; g.moveTo(xx, yy); g.lineTo(xx + Math.cos(q) * r, yy + Math.sin(q) * r); } g.stroke(); } }
   if (n === 9) { g.globalCompositeOperation = 'lighter'; for (const [x, y, a, b] of sp.edge.slice(0, 16)) { const xx = x + Math.sin(t * (.7 + a) + b * 9) * (8 + a * 14), yy = y + Math.cos(t * (.5 + b) + a * 9) * (6 + b * 10), on = .5 + .5 * Math.sin(t * 3 + a * 20), gr = g.createRadialGradient(xx, yy, 0, xx, yy, 6); gr.addColorStop(0, `rgba(220,255,120,${on})`); gr.addColorStop(1, 'rgba(90,200,40,0)'); g.fillStyle = gr; g.fillRect(xx - 6, yy - 6, 12, 12); dot(xx, yy, 1, `rgba(255,255,220,${on})`); } }
-  if (n === 10) { const cs = ['#ff5a2a', '#ffa31a', '#d8261c', '#ffd23f']; for (const [x, y, a, b] of sp.edge.slice(0, 20)) { const k = (t * (.2 + a * .18) + b) % 1, xx = x + (a - .5) * 36 + Math.sin(k * 8 + a * 9) * 5, yy = y - 14 + k * 40, r = 3 + b * 2.4; g.save(); g.translate(xx, yy); g.rotate(a * 6 + t * (b < .5 ? 2 : -2)); g.scale(1, .5 + .5 * Math.abs(Math.cos(t * 2 + b * 9))); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.fillStyle = cs[Math.floor(a * 97) % 4]; g.beginPath(); for (const [deg, rr] of [[-90, 1.7], [-62, .7], [-35, 1.35], [-10, .6], [15, 1.1], [60, .45], [82, .35], [90, 1.3], [98, .35], [120, .45], [165, 1.1], [190, .6], [215, 1.35], [242, .7]]) g.lineTo(Math.cos(deg * Math.PI / 180) * r * rr, Math.sin(deg * Math.PI / 180) * r * rr); g.fill(); g.restore(); } }
   if (n === 11) { g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let j = 0; j < 4; j++) { const [x, y, a] = sp.edge[(j * 7) % sp.edge.length] || [48, 70, .5], k = (t * .8 + j * .27) % 1, hue = (j * 97 + Math.floor(t * .8 + j * .27) * 61) % 360, cx = x + (j % 2 ? 14 : -14), cy = y - 6; g.strokeStyle = `hsla(${hue},100%,65%,${1 - k})`; g.lineWidth = 1.3; for (let i = 0; i < 12; i++) { const q = i * Math.PI / 6 + a, r0 = k * 12, r1 = k * 20 + 2; g.beginPath(); g.moveTo(cx + Math.cos(q) * r0, cy + Math.sin(q) * r0 + k * k * 6); g.lineTo(cx + Math.cos(q) * r1, cy + Math.sin(q) * r1 + k * k * 8); g.stroke(); } } }
-  if (n === 12) { for (const [x, y, a, b] of sp.edge.slice(0, 13)) { const k = (t * (.15 + a * .12) + b) % 1, xx = x + (a - .5) * 34 + Math.sin(k * 7 + a * 9) * 7, yy = y - 18 + k * 42; g.save(); g.translate(xx, yy); g.rotate(Math.sin(t * 1.5 + b * 9) * .9 + (a - .5)); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.fillStyle = '#fbfbff'; g.shadowColor = '#cfd8ff'; g.shadowBlur = 5; g.beginPath(); g.moveTo(0, -6); g.quadraticCurveTo(3.6, -1, .6, 5); g.quadraticCurveTo(-2.6, 0, 0, -6); g.fill(); g.strokeStyle = '#a9a9c8'; g.lineWidth = .5; g.beginPath(); g.moveTo(0, -5); g.lineTo(.6, 7); g.stroke(); g.restore(); } }
-  g.restore();
-}
-/* 伝説のかざり(13〜16) */
-function paintLegend(g, sw, t, back) {
-  const n = Number(sw.gl), sp = fxSpots(sw.mask), dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-  const top = sp.edge.reduce((m, p) => Math.min(m, p[1]), 130), mid = (top + 140) / 2;
-  g.save();
-  if (n === 13) {
-    const at = u => { const q = u * 11 - t * 3.2; return { x: 48 + Math.sin(q) * (21 - u * 6), y: 146 - u * (146 - top + 4), front: Math.cos(q) > 0 }; };
-    for (let i = 0; i <= 60; i++) { const u = i / 60, p = at(u); if (p.front === back) continue; const r = 1.6 + u * 3; dot(p.x, p.y, r + .8, '#0b3b33'); dot(p.x, p.y, r, i % 3 ? '#27c9a0' : '#8af5d2'); if (i % 4 === 0) dot(p.x, p.y - r - .6, 1.2, '#ffd76a'); }
-    const h0 = at(1); if (h0.front !== back) { g.translate(h0.x, h0.y - 4); g.shadowColor = '#37ffc4'; g.shadowBlur = 8; g.fillStyle = '#1fb08c'; g.beginPath(); g.moveTo(0, -9); g.lineTo(7, -1); g.lineTo(4, 6); g.lineTo(-4, 6); g.lineTo(-7, -1); g.closePath(); g.fill(); g.strokeStyle = '#ffd76a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-3, -5); g.lineTo(-9, -13); g.moveTo(3, -5); g.lineTo(9, -13); g.moveTo(-6, 3); g.quadraticCurveTo(-13, 4, -12, 11); g.moveTo(6, 3); g.quadraticCurveTo(13, 4, 12, 11); g.stroke(); g.shadowBlur = 0; dot(-2.8, -.5, 1.4, '#ffef7a'); dot(2.8, -.5, 1.4, '#ffef7a'); }
-  }
-  if (n === 14) {
-    if (back) { g.globalCompositeOperation = 'lighter'; const flap = Math.sin(t * 2.6) * .16; for (const d of [-1, 1]) { g.save(); g.translate(48 + d * 3, 108); g.scale(d, 1); g.rotate(-flap); for (let i = 0; i < 7; i++) { const len = 62 - i * 6, ang = -1.25 + i * .24 + Math.sin(t * 2.6 - i * .4) * .05; g.save(); g.rotate(ang); const gr = g.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, 'rgba(255,240,150,.95)'); gr.addColorStop(.55, 'rgba(255,120,30,.8)'); gr.addColorStop(1, 'rgba(230,30,30,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * .5, -8, len, -1); g.quadraticCurveTo(len * .5, 5, 0, 3); g.fill(); g.restore(); } g.restore(); } }
-    else { g.globalCompositeOperation = 'lighter'; for (const [x, y, a, b] of sp.edge.slice(0, 14)) { const k = (t * (.5 + a * .4) + b) % 1; dot(x + Math.sin(k * 7 + b * 9) * 5, y - k * 30, (1 - k) * 2.2, `rgba(255,${180 - k * 120 | 0},60,${1 - k})`); } }
-  }
-  if (n === 15) {
-    if (back) { const gr = g.createRadialGradient(48, mid, 4, 48, mid, 46); gr.addColorStop(0, 'rgba(140,90,255,.75)'); gr.addColorStop(.5, 'rgba(40,80,220,.45)'); gr.addColorStop(1, 'rgba(10,10,60,0)'); g.fillStyle = gr; g.fillRect(0, mid - 60, 96, 120); }
-    for (let i = 0; i < 44; i++) { const arm = i % 2 * Math.PI, u = i / 44, q = u * 6 + arm + t * .9, x = 48 + Math.cos(q) * (8 + u * 36), y = mid + Math.sin(q) * (3 + u * 13) - (u - .5) * 14; if ((Math.sin(q) > 0) === back) continue; dot(x, y, .7 + (i * 7 % 5) * .28, i % 5 ? '#dfe6ff' : '#ff9be0'); }
-    if (!back) { g.strokeStyle = '#fff'; g.lineWidth = .8; for (const [x, y, a, b] of sp.inside.slice(0, 7)) { const k = Math.max(0, Math.sin(t * 2 + b * 20)) * (2 + a * 3); g.beginPath(); g.moveTo(x - k, y); g.lineTo(x + k, y); g.moveTo(x, y - k); g.lineTo(x, y + k); g.stroke(); } }
-  }
-  if (n === 16) {
-    if (back) { g.translate(48, mid); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 0, 6, 0, 0, 48); gr.addColorStop(0, 'rgba(255,230,140,.8)'); gr.addColorStop(1, 'rgba(255,190,40,0)'); g.fillStyle = gr; g.fillRect(-48, -60, 96, 120); g.save(); g.rotate(t * .35); g.fillStyle = 'rgba(255,220,110,.45)'; for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(-2.2, 0); g.lineTo(0, -(i % 2 ? 40 : 54)); g.lineTo(2.2, 0); g.fill(); } g.restore(); g.strokeStyle = '#ffe9a0'; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, 33 + Math.sin(t * 2) * 1.5, 0, 7); g.stroke(); g.lineWidth = .8; g.beginPath(); g.arc(0, 0, 39, 0, 7); g.stroke(); }
-    else for (const [x, y, a, b] of sp.edge.slice(0, 14)) { const k = (t * (.3 + a * .2) + b) % 1; g.globalAlpha = 1 - k; dot(x + (a - .5) * 20, y - k * 22, .6 + a * 1.2, '#fff3b8'); }
-  }
   g.restore();
 }
 /* 画面に置いた刀を動かし続ける。外れたら自然に止まる */
 function liveSword(sw, w, hh) {
   const c = h('canvas'); c.width = w * 2; c.height = hh * 2; c.style.cssText = `width:${w}px;height:${hh}px;flex:none`;
-  const g = c.getContext('2d'), base = sprite(sw, 6, false), s = Math.min(w / 96, hh / SPRH) * 2, ox = (w * 2 - 96 * s) / 2, oy = (hh * 2 - SPRH * s) / 2;
+  const g = c.getContext('2d'), base = sprite(sw, 6), s = Math.min(w / FXBOX.w, hh / FXBOX.h) * 2, ox = (w * 2 - FXBOX.w * s) / 2 - FXBOX.x * s, oy = (hh * 2 - FXBOX.h * s) / 2 - FXBOX.y * s;
   let born = false;
-  const tick = now => { if (c.isConnected) born = true; else if (born) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(s, 0, 0, s, ox, oy); paintFx(g, sw, now / 1000, true); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, ox, oy, 96 * s, SPRH * s); g.setTransform(s, 0, 0, s, ox, oy); paintFx(g, sw, now / 1000); requestAnimationFrame(tick); };
+  const tick = now => { if (c.isConnected) born = true; else if (born) return; g.clearRect(0, 0, c.width, c.height); drawSword(g, sw, base, ox, oy, s, now / 1000); requestAnimationFrame(tick); };
   requestAnimationFrame(tick); return c;
 }
 /* 3倍の下絵。切り抜き座標は (x - 0, y - 0) 96×184 */
 const SPR = 3, SPRH = 184;
-function sprite(sw, glow = 7, fx = true) {
+function sprite(sw, glow = 7) {
   const c = document.createElement('canvas'); c.width = 96 * SPR; c.height = SPRH * SPR;
-  const g = c.getContext('2d'); g.scale(SPR, SPR); if (fx) paintFx(g, sw, 0, true); paintHilt(g, sw); paintBlade(g, bladePath(sw.mask), sw, glow, true); return c;
+  const g = c.getContext('2d'); g.scale(SPR, SPR); paintHilt(g, sw); paintBlade(g, bladePath(sw.mask), sw, glow, true); return c;
 }
-function thumb(sw, w = 46, hh = 88) { const c = h('canvas'); c.width = w * 2; c.height = hh * 2; c.style.cssText = `width:${w}px;height:${hh}px;flex:none`; const g = c.getContext('2d'); const s = Math.min(w / 96, hh / SPRH) * 2; g.drawImage(sprite(sw, 4), (w * 2 - 96 * s) / 2, (hh * 2 - SPRH * s) / 2, 96 * s, SPRH * s); return c; }
+/* かざりがはみ出す分を含めた枠(刀の下絵の座標) */
+const FXBOX = { x: -20, y: -26, w: 136, h: 214 };
+function thumb(sw, w = 46, hh = 88) {
+  const c = h('canvas'); c.width = w * 2; c.height = hh * 2; c.style.cssText = `width:${w}px;height:${hh}px;flex:none`;
+  const g = c.getContext('2d'), spr = sprite(sw, 4), box = sw.gl ? FXBOX : { x: 0, y: 0, w: 96, h: SPRH }, s = Math.min(w / box.w, hh / box.h) * 2;
+  const paint = () => { g.clearRect(0, 0, c.width, c.height); drawSword(g, sw, spr, (w * 2 - box.w * s) / 2 - box.x * s, (hh * 2 - box.h * s) / 2 - box.y * s, s); };
+  paint(); if (sw.gl) FXART.whenReady(Number(sw.gl), paint); return c;
+}
 /* ---------- タイトル ---------- */
 const SCREENS = {};
 SCREENS.title = el => {
@@ -1751,7 +1878,7 @@ SCREENS.title = el => {
   const s = bank.state, free = bank.freeLeft(), z = store.get('zukan', { t: {}, s: {} }), left = 40 - K.SPIRITS.flat().filter(x => z.s[x[0]]).length;
   const elm = bank.element(), done = bank.challengeDone();
   el.append(purse(), cv, h('div', { class: 'col', style: 'padding:0 22px 18px;gap:8px' },
-    h('button', { class: 'daily', style: `border-color:${EL_COLOR[elm]}`, onclick: () => show('challenge') }, h('b', { style: `color:${EL_COLOR[elm]}` }, `今日のお題：${elm}の3連戦`), h('small', {}, done ? '達成済み(何度でも遊べる)' : `達成でコイン${BANK.RULE.CHALLENGE_COIN}枚`)),
+    h('button', { class: 'daily', style: `border-color:${EL_COLOR[elm]}`, onclick: () => show('challenge') }, h('b', { style: `color:${EL_COLOR[elm]}` }, `本日の修行：${elm}の3連戦`), h('small', {}, done ? '達成済み(何度でも遊べる)' : `達成でコイン${BANK.RULE.CHALLENGE_COIN}枚`)),
     h('button', { class: 'main', style: 'padding:11px', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
     h('button', { onclick: () => show('setup') }, 'チャンバラ'),
     h('div', { class: 'row' }, h('button', { onclick: () => show('vault') }, '刀蔵'), h('button', { style: 'padding:8px 0;font-size:14px;white-space:nowrap', onclick: () => show('shop') }, 'ショップ'), h('button', { onclick: () => show('zukan') }, '図鑑', h('small', {}, left ? `精霊あと${left}体` : '精霊コンプ')), h('button', { onclick: e => { e.target.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'))));
@@ -2007,7 +2134,7 @@ SCREENS.reveal = (el, sw, opts = {}) => {
     const col = EL_COLOR[p.el], s = Math.min(w * .5 / 96, H * .92 / SPRH);
     const gr = g.createRadialGradient(w * .27, H * .45, 10, w * .27, H * .45, w * .7); gr.addColorStop(0, col + (p.value >= 5200 ? '66' : '33')); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, w, H);
     if (t > 2.6 && p.value >= 5200) { g.save(); g.translate(w * .27, H * .45); g.rotate(now * .2); g.fillStyle = col + '18'; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -H); g.lineTo(30, -H); g.fill(); } g.restore(); }
-    g.drawImage(spr, w * .27 - 48 * s, H * .5 - SPRH * s / 2 + Math.sin(now * 2) * 3, 96 * s, SPRH * s);
+    drawSword(g, sw, spr, w * .27 - 48 * s, H * .5 - SPRH * s / 2 + Math.sin(now * 2) * 3, s, now);
     const x = w * .52, rw = w * .45; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     const fit = (txt, px, max) => { g.font = font(px); while (px > 10 && g.measureText(txt).width > max) g.font = font(--px); };
     const row = (H - 50) / 440; const Y = v => v * Math.min(1.25, Math.max(.68, row));
@@ -2333,7 +2460,11 @@ function rackCard(sw, onclick) {
   const bg = g.createLinearGradient(0, 0, 0, H0); bg.addColorStop(0, '#120d18'); bg.addColorStop(.62, EL_DEEP[p.el] + '77'); bg.addColorStop(1, '#0b080e'); g.fillStyle = bg; g.fillRect(0, 0, W0, H0);
   g.strokeStyle = '#ffffff0d'; g.lineWidth = 1; for (let x = 11; x < W0; x += 22) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 196); g.stroke(); }
   const light = g.createRadialGradient(W0 / 2, 90, 6, W0 / 2, 90, 100); light.addColorStop(0, col + '40'); light.addColorStop(1, col + '00'); g.fillStyle = light; g.fillRect(0, 0, W0, H0);
-  g.drawImage(sprite(sw, 7), W0 / 2 - 48 * 1.08, 4, 96 * 1.08, SPRH * 1.08);
+  /* 刀から上の描き直し用に、背景だけを控えておく */
+  const under = document.createElement('canvas'); under.width = cv.width; under.height = cv.height; under.getContext('2d').drawImage(cv, 0, 0);
+  const spr = sprite(sw, 7);
+  const rest = () => {
+  drawSword(g, sw, spr, W0 / 2 - 48 * 1.08, 4, 1.08);
   g.fillStyle = '#2a1a14'; g.fillRect(14, 186, W0 - 28, 7); g.fillStyle = '#6a4630'; g.fillRect(14, 186, W0 - 28, 2);
   if (p.spirit) spiritArt(g, W0 - 26, 166, 18, p.el, p.spirit.name, .4, { medal: true, rarity: p.spirit.rarity });
   g.fillStyle = '#000c'; g.fillRect(0, 196, W0, H0 - 196); g.fillStyle = edge; g.fillRect(0, 196, W0, 2);
@@ -2341,6 +2472,8 @@ function rackCard(sw, onclick) {
   [['威', p.atk, '#ff6a4a'], ['耐', p.dur, '#6fd47a'], ['速', p.spd, '#54c3ff']].forEach(([n, v, c], i) => { const x = 8 + i * 51; g.fillStyle = c; g.font = font(10); g.fillText(n, x, 229); g.fillStyle = '#fff'; g.font = font(12); g.fillText(v, x + 14, 229); g.fillStyle = '#ffffff22'; g.fillRect(x, 233, 45, 3); g.fillStyle = c; g.fillRect(x, 233, 45 * v / 99, 3); });
   g.fillStyle = col; g.font = font(10); g.fillText(p.el + '・' + p.typeName, 8, 246, W0 - 16);
   g.fillStyle = edge; g.font = font(13); g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(p.rank, 7, 17); g.fillText(p.rank, 7, 17);
+  };
+  rest(); if (sw.gl) FXART.whenReady(Number(sw.gl), () => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(under, 0, 0); g.restore(); rest(); });
   return h('button', { onclick, 'aria-label': p.name, style: `padding:0;overflow:hidden;border:2px solid ${edge};border-radius:12px;box-shadow:0 0 10px ${edge}55` }, cv);
 }
 
@@ -2437,13 +2570,13 @@ SCREENS.zukan = el => {
     h('div', { class: 'sub' }, '出会った精霊はタップで大きな絵。影絵：game-icons.net (CC BY 3.0)')));
 };
 
-/* ---------- 今日のお題 ---------- */
+/* ---------- 本日の修行 ---------- */
 SCREENS.challenge = el => {
   const elm = bank.element(), done = bank.challengeDone(), s = bank.state, list = vault();
   if (!pickMine || !list.some(x => K.encode(x) === K.encode(pickMine))) pickMine = list.find(x => K.power(x).el === elm) || list[0] || null;
   const weak = Object.keys(K.BEATS).find(k => K.BEATS[k] === elm);
   const choose = () => modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); pickMine = sw; show('challenge'); })), h('button', { onclick: closeModal }, '閉じる'));
-  el.append(head('今日のお題'), purse(), h('div', { class: 'scroll col' },
+  el.append(head('本日の修行'), purse(), h('div', { class: 'scroll col' },
     h('div', { class: 'card', style: `display:block;border-color:${EL_COLOR[elm]}` }, h('b', { style: `color:${EL_COLOR[elm]};font-size:22px` }, `${elm}の3連戦`),
       h('div', { class: 'sub' }, `追い風：${elm}の刀は威力が1割アップ。相手も${elm}で、${weak}の刀なら属性で有利。`),
       h('div', { class: 'sub' }, `3人抜きでコイン${BANK.RULE.CHALLENGE_COIN}枚(1日1回)。負けたら1人目から。何度でも挑めます。`),
@@ -2488,7 +2621,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
   const drv = game ? ONLINE.driver(game, P) : NET.local(P[0], P[1], seed, ai);
   let finished = false;
   let st = drv.state; // 通信対戦では巻き戻しで入れ替わる
-  const spr = sws.map(s => sprite(s, 6, false));
+  const spr = sws.map(s => sprite(s, 6));
   for (const p of P) if (p.spirit) fullArt(p.spirit.name); // 先に読み込んでおく
   const cv = h('canvas', { style: 'width:100%;flex:1;min-height:0', 'aria-label': '対戦画面' });
   const skill = B.skillOf(P[0]);
@@ -2766,7 +2899,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
     }
     if (teach) { g.fillStyle = '#000a'; g.fillRect(0, H * .62, w, H * .38); g.textAlign = 'center'; g.fillStyle = '#ffe27a'; g.font = font(26); g.fillText('ここでタップ！', w / 2, H * .74); g.fillStyle = '#fff'; g.font = font(13); g.fillText('当たる直前のタップで、相手の刀を弾ける', w / 2, H * .74 + 30, w - 20); g.fillText('赤い輪が出たら合図', w / 2, H * .74 + 52, w - 20); }
     g.textAlign = 'center';
-    if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`お題 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
+    if (ch) { g.fillStyle = EL_COLOR[ch.el]; g.font = font(12); g.fillText(`修行 ${ch.round}/3` + (wind ? '　追い風！' : ''), w / 2, 118); }
     if (intro > 0) { g.fillStyle = '#fff'; g.font = font(46); g.fillText(intro > .6 ? '尋常に…' : '勝負！', w / 2, H * .4); }
     else if (!st.over && st.tick < 300) { g.fillStyle = '#ffffffaa'; g.font = font(12); g.fillText('↑上段　↓袈裟　→突き　←退く　タップ=弾き　長押し=構え', w / 2, H - 14, w - 16); }
     if (st.over) { g.fillStyle = '#fff'; g.font = font(52); g.fillText(st.over.winner < 0 ? '引き分け' : st.over.winner === 0 ? '勝利' : '敗北', w / 2, H * .4); }
@@ -2779,7 +2912,7 @@ SCREENS.battle = (el, mine, theirs, ch, game) => {
       const rec = store.get('record', { w: 0, l: 0 }); if (win === 0) rec.w++; else if (win === 1) rec.l++; store.set('record', rec);
       const lines = [];
       if (win === 0) { const r = bank.win(); lines.push(r.coin ? `コイン +${r.coin}` : '今日の勝利コインは上限(10勝)'); if (r.dia) lines.push(`通算勝利の節目！ ◇+${r.dia}`);
-        if (ch && ch.round === 3) { const c = bank.challengeClear(); lines.push(c ? `お題達成！ コイン +${c.coin}` + (c.dia ? `　◇+${c.dia}` : '') : 'お題達成！(今日のごほうびは受取済み)'); SFX.fanfare(true); } }
+        if (ch && ch.round === 3) { const c = bank.challengeClear(); lines.push(c ? `修行達成！ コイン +${c.coin}` + (c.dia ? `　◇+${c.dia}` : '') : '修行達成！(今日のごほうびは受取済み)'); SFX.fanfare(true); } }
       reward = { rec, lines }; store.set('guided', 1);
     }
     const title = win < 0 ? '引き分け' : win === 0 ? (ch && ch.round === 3 ? '3人抜き！' : '勝利！') : '敗北…';
@@ -2845,9 +2978,10 @@ SCREENS.shop = el => {
   const s = bank.state, grid = kids => h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px' }, kids);
   el.append(head('ショップ', 'title'), purse(), h('div', { class: 'scroll col' },
     h('b', {}, '刀蔵の増設'), h('button', { onclick: () => expandVault(() => show('shop')) }, `刀掛けを5本増やす`, h('small', {}, `今${s.slots}本・コイン${bank.slotPrice()}枚`)),
-    h('b', {}, 'かざり(効果)'), h('div', { class: 'sub' }, 'タップで動きを確認できます。見た目だけで、強さは変わりません。'),
-    ...[['伝説', 13, 16, '#ffcc4a'], ['珍しい', 8, 12, '#c57bff'], ['並', 1, 7, '#9fb4c8']].flatMap(([label, a, z, col]) => [h('div', { style: `color:${col};font-weight:800;font-size:14px` }, `${label}　コイン${bank.fxPrice(a)}枚`),
-      grid(FX_NAMES.slice(a, z + 1).map((n, j) => { const i = a + j, own = bank.hasFx(i); return h('button', { class: own ? 'on' : '', style: own ? '' : `border-color:${col}88`, onclick: () => fxShop(i) }, n, own ? h('small', {}, '持っている') : ''); }))]),
+    h('b', {}, '両替'), h('button', { disabled: s.dia < 1, onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); show('shop'); } }) }, `ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, h('small', {}, `持っているダイヤ ${s.dia}個`)),
+    h('b', {}, 'かざり(効果)'), h('div', { class: 'sub' }, 'タップで見た目を確認できます。見た目だけで、強さは変わりません。'),
+    ...[[2, '伝説(部品が動く)', '#ffcc4a'], [1, '珍しい(きらめく)', '#c57bff'], [0, '並', '#9fb4c8']].flatMap(([tier, label, col]) => { const ids = FX.map((x, i) => i).filter(i => i && fxTier(i) === tier); return [h('div', { style: `color:${col};font-weight:800;font-size:14px` }, `${label}　コイン${bank.fxPrice(ids[0])}枚`),
+      grid(ids.map(i => { const own = bank.hasFx(i); return h('button', { class: own ? 'on' : '', style: own ? '' : `border-color:${col}88`, onclick: () => fxShop(i) }, FX_NAMES[i], own ? h('small', {}, '持っている') : ''); }))]; }),
     h('b', {}, '巻物(刀の形の見本)'),
     grid(SCROLLS.map((sc, i) => { const own = s.scrolls.includes(i); return h('button', { class: own ? 'on' : '', onclick: () => own ? openScroll(i) : buyScroll(i) }, sc.name, h('small', {}, own ? '読む' : `${sc.keys.length}種・${BANK.RULE.SCROLL_COIN}枚`)); }))));
 };
