@@ -677,6 +677,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     challengeStreak: () => { const s = load(); return s.chDay && dayNo(dayKey(clock())) - dayNo(s.chDay) <= 1 ? s.chStreak : 0; },
     spendDia: n => change(s => { if (s.dia < n) return false; s.dia -= n; return true; }),
     gain: n => change(s => { s.coin += n; return n; }),
+    secret: () => change(s => { s.dia += 1; return s.dia; }),
     spendCoin: n => change(s => { if (s.coin < n) return false; s.coin -= n; return true; }),
     achieve: key => change(s => once(s, key)),
     found: n => change(s => { s.dia += n; return n; }),
@@ -1973,6 +1974,28 @@ SCREENS.title = el => {
   const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
   const sparks = [];
+  /* 裏コマンド: 題字の斬り線をなぞる。5回目からは1回ごとにダイヤ1個 */
+  let logoBox = null, swipes = 0, from = null, dir = 0, glow = 0;
+  const along = e => { // 斬り線(題字の絵の上で 100,345 → 880,160)のどこをなぞっているか
+    if (!logoBox) return null;
+    const r = cv.getBoundingClientRect(), k = 900 / logoBox.w, x = (e.clientX - r.left - logoBox.x) * k, y = (e.clientY - r.top - logoBox.y) * k;
+    const dx = 780, dy = -185, p = ((x - 100) * dx + (y - 345) * dy) / (dx * dx + dy * dy);
+    return Math.abs((x - 100) * dy - (y - 345) * dx) / Math.hypot(dx, dy) < 60 && p > -.1 && p < 1.1 ? p : null;
+  };
+  const trace = e => {
+    const p = along(e);
+    if (p === null) { from = null; dir = 0; return; }
+    if (from === null) { from = p; return; }
+    if (dir && (p - from) * dir > 0) { from = p; return; } // 同じ向きに進み続けている間は数え直さない
+    if (Math.abs(p - from) < (dir ? .5 : .45)) return;
+    dir = Math.sign(p - from); from = p; swipes++; glow = 1; SFX.swing();
+    if (swipes >= 5) { bank.secret(); SFX.fanfare(false); el.querySelector('.purse').replaceWith(purse()); toast('ダイヤ +1'); }
+  };
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', e => { from = along(e); dir = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') trace(e); });
+  cv.addEventListener('pointerup', () => { from = null; dir = 0; });
+  cv.addEventListener('pointercancel', () => { from = null; dir = 0; });
   return loop((dt, t) => {
     const { g, w, h: H } = fitCanvas(cv); g.clearRect(0, 0, w, H);
     drawBackdrop(g, w, H, H * .86, 0, .18);
@@ -1984,6 +2007,8 @@ SCREENS.title = el => {
     if (LOGO.complete && LOGO.naturalWidth) {
       const lw = Math.min(w * .94, H * .78 * LOGO.naturalWidth / LOGO.naturalHeight), lh = lw * LOGO.naturalHeight / LOGO.naturalWidth;
       g.drawImage(LOGO, (w - lw) / 2, H * .03, lw, lh);
+      logoBox = { x: (w - lw) / 2, y: H * .03, w: lw };
+      if (glow > 0) { const s = lw / 900; g.strokeStyle = `rgba(255,240,200,${glow})`; g.lineWidth = 3; g.beginPath(); g.moveTo(logoBox.x + 100 * s, logoBox.y + 345 * s); g.lineTo(logoBox.x + 880 * s, logoBox.y + 160 * s); g.stroke(); glow -= dt * 3; }
     } else { g.fillStyle = '#f4ecdc'; g.font = font(Math.min(46, w / 8)); g.fillText('俺の一振り', w / 2, H * .3); }
     g.fillStyle = '#ffd97a'; g.font = font(14); g.shadowColor = '#000'; g.shadowBlur = 6; g.fillText('自分で削った刀で、斬り合う。', w / 2, H * .87); g.shadowBlur = 0;
   });
