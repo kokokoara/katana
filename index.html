@@ -50,6 +50,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
+const BUILD='1180cb45';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1164,7 +1165,8 @@ const clone = v => { if (v === null || typeof v !== 'object') return v; if (Arra
 const merge = (a, b) => !a || b === 'parry' || a !== 'parry' && b ? b || a : a;
 
 /* side: 自分が0か1か。send(msg): 相手へ送る(順番どおり届く経路を想定) */
-function session(p0, p1, seed, side, send, delay = DELAY) {
+function session(p0, p1, seed, side, send, delay = DELAY, { every = 1, limit = MAXAHEAD } = {}) {
+  let sentG = false, sentAt = -99, held = null, waited = 0;
   let st = Bt.create(p0, p1, seed, delay), seen = 0, lastG = false;
   const mine = [], theirs = [], snaps = [], shown = new Set();
   let pending = []; // 巻き戻しの計算し直しで初めて起きた出来事
@@ -1186,13 +1188,17 @@ function session(p0, p1, seed, side, send, delay = DELAY) {
     confirmed: () => seen >= st.tick,
     /* 1コマ進める。a: このコマで入れた操作, g: 構え中か */
     tick(a, g) {
-      if (!st.over && st.tick - seen > MAXAHEAD) { stats.waits++; return []; }
       const now = st.tick + 1, at = now + delay;
-      mine[at] = { a: merge(mine[at]?.a, a || null), g: !!g };
-      send({ t: now, a: a || null, at, g: !!g });
+      // 相手より先に進みすぎたら1コマ待つ。押した操作は持ち越す
+      if (!st.over && st.tick - seen > limit) { held = merge(held, a || null); stats.waits++; if (++waited % 10 === 0) send({ t: st.tick, a: null, at: st.tick + delay, g: sentG }); return []; }
+      a = merge(held, a || null); held = null;
+      mine[at] = { a: merge(mine[at]?.a, a), g: !!g };
+      if (a || !!g !== sentG || now - sentAt >= every || st.over) { send({ t: now, a: a || null, at, g: !!g }); sentG = !!g; sentAt = now; }
       const ev = pending; pending = [];
       return st.over ? ev : ev.concat(advance());
     },
+    /* 決着を見届けたことを相手に知らせる(相手も結果を確定できるように) */
+    finish() { send({ t: st.tick + 1, a: null, at: st.tick + 1 + delay, g: sentG }); },
     receive(m) {
       seen = m.t;
       let from = null;
@@ -1819,6 +1825,145 @@ function shareCode(sw) {
     h('button', { onclick: closeModal }, '閉じる'));
 }
 
+/* online.js — 合言葉の部屋で友達とリアルタイム対戦(練習戦)。
+   中継は Firebase Realtime Database。通信の中身は「部屋」を作る makeRoom() の形だけ守れば差し替えられる */
+'use strict';
+const ONLINE = (() => {
+const DB_URL = 'https://katana-e0de8-default-rtdb.asia-southeast1.firebasedatabase.app';
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const STALE = 10 * 60 * 1000;
+const script = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ng(new Error('load')); }; document.head.append(s); });
+let dbp = null;
+const database = () => dbp || (dbp = (async () => {
+  if (!window.firebase?.database) { await script(SDK + 'firebase-app-compat.js'); await script(SDK + 'firebase-database-compat.js'); }
+  return (firebase.apps[0] || firebase.initializeApp({ databaseURL: DB_URL })).database();
+})().catch(e => { dbp = null; throw e; }));
+const soon = (p, ms = 12000) => Promise.race([p, new Promise((_, ng) => setTimeout(() => ng(new Error('timeout')), ms))]);
+
+/* 部屋。side 0 が作った人、1 が入った人 */
+async function firebaseRoom(side, code, me) {
+  const db = await soon(database());
+  let ref;
+  if (side === 0) {
+    for (let i = 0; i < 6 && !ref; i++) {
+      const c = String(1000 + (Math.random() * 9000 | 0)), r = db.ref('rooms/' + c);
+      const old = (await soon(r.child('host').get())).val();
+      if (old && Date.now() - old.t < STALE) continue;
+      await soon(r.set({ host: { ...me, t: firebase.database.ServerValue.TIMESTAMP } })); ref = r; code = c;
+    }
+    if (!ref) throw new Error('busy');
+    ref.onDisconnect().remove();
+  } else {
+    ref = db.ref('rooms/' + code);
+    const host = (await soon(ref.child('host').get())).val();
+    if (!host) throw new Error('none');
+    const got = await soon(ref.child('guest').transaction(cur => cur ? undefined : me));
+    if (!got.committed) throw new Error('full');
+    ref.child('guest').onDisconnect().remove();
+  }
+  const offs = [], on = (r, ev, fn) => { r.on(ev, fn); offs.push(() => r.off(ev, fn)); };
+  const box = s => ref.child('m/' + (s ? 'b' : 'a'));
+  return {
+    code, side,
+    peer: fn => on(ref.child(side ? 'host' : 'guest'), 'value', s => fn(s.val())),
+    send: m => { box(side).push(JSON.stringify(m)).catch(() => {}); },
+    listen: fn => on(box(1 - side), 'child_added', s => { let m; try { m = JSON.parse(s.val()); } catch (e) { return; } fn(m); }),
+    close: () => { offs.forEach(f => f()); offs.length = 0; (side ? ref.child('guest') : ref).remove().catch(() => {}); },
+  };
+}
+let makeRoom = firebaseRoom;
+
+/* 入った人の画面は、左右と番号を入れ替えて「自分が左」にする。計算の中身は触らない */
+const other = s => s === 0 ? 1 : s === 1 ? 0 : s;
+function mirror(st) {
+  const f = x => ({ ...x, side: 1 - x.side, x: B.ARENA - x.x });
+  return { ...st, f: [f(st.f[1]), f(st.f[0])], shots: st.shots.map(s => ({ ...s, from: 1 - s.from })), fam: st.fam.map(s => ({ ...s, from: 1 - s.from })), over: st.over && { ...st.over, winner: other(st.over.winner) } };
+}
+const mirrorEvent = e => { const o = { ...e, side: other(e.side) }; if ('from' in e) o.from = other(e.from); return o; };
+
+/* 対戦画面に渡す進行役。P は [自分, 相手] */
+function driver(game, P) {
+  const { room, seed } = game, side = room.side;
+  const ses = NET.session(side ? P[1] : P[0], side ? P[0] : P[1], seed, side, m => room.send(m), NET.DELAY, { every: 3, limit: game.lag + 6 });
+  game.feed = m => ses.receive(m);
+  game.queue.splice(0).forEach(game.feed);
+  return {
+    delay: NET.DELAY, online: true,
+    get state() { return side ? mirror(ses.state) : ses.state; },
+    confirmed: () => ses.confirmed(),
+    tick: (a, g) => { const ev = ses.tick(a, g); return side ? ev.map(mirrorEvent) : ev; },
+    finish: () => ses.finish(),
+    lost: () => game.lost || Date.now() - game.heard > 15000,
+  };
+}
+
+/* 部屋を作る/入る → 相手がそろう → 往復の時間を測って同時に始める */
+function connect(side, code, sw, say, start) {
+  let room = null, dead = false, started = false;
+  const game = { queue: [], feed: null, heard: Date.now(), lost: false, lag: 6, room: null, seed: 0 };
+  const stop = () => { dead = true; room?.close(); };
+  const fail = e => { if (dead) return; stop(); say({ none: 'その合言葉の部屋がない', full: 'その部屋は満員', busy: '部屋が作れなかった。もう一度', version: 'ゲームの版が違う。両方とも開き直してください', sword: '相手の刀が読めない', gone: '相手が抜けた' }[e.message] || '通信できなかった。電波を確かめてもう一度', true); };
+  const me = { v: BUILD, sw: K.encode(sw), seed: (Math.random() * 4294967296) >>> 0 };
+  (async () => {
+    say(side ? '部屋を探している…' : '部屋を作っている…');
+    room = await makeRoom(side, code, me);
+    if (dead) return room.close();
+    game.room = room;
+    say(side ? '部屋に入った。はじまりを待っている…' : '合言葉を相手に伝えてください', false, side ? null : room.code);
+    let peerSword = null, t0 = 0;
+    const go = lag => { if (dead || started) return; started = true; game.lag = K.clamp(lag, 2, 24); game.heard = Date.now(); start(game, peerSword); };
+    const ready = (p, seed) => { if (p.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; };
+    room.listen(m => {
+      game.heard = Date.now();
+      if (m.k === 'bye') { game.lost = true; if (!started) fail(new Error('gone')); return; }
+      if (m.k === 'ping') return room.send({ k: 'pong' });
+      if (m.k === 'pong') { const rtt = Date.now() - t0, lag = Math.ceil(rtt / 2 / (1000 / 60)); room.send({ k: 'go', lag }); setTimeout(() => go(lag), rtt / 2); return; }
+      if (m.k === 'go') return go(m.lag);
+      if (game.feed) game.feed(m); else game.queue.push(m);
+    });
+    room.peer(p => {
+      if (dead) return;
+      if (!p) { if (side || peerSword) { game.lost = true; if (!started) fail(new Error('gone')); } return; }
+      if (peerSword) return;
+      try { ready(p, side ? p.seed : me.seed); } catch (e) { return fail(e); }
+      if (!side) { say('相手が来た！'); t0 = Date.now(); room.send({ k: 'ping' }); }
+    });
+  })().catch(fail);
+  return { stop: () => { if (dead) return; try { room?.send({ k: 'bye' }); } catch (e) {} stop(); } };
+}
+
+return { connect, driver, mirror, use: f => { makeRoom = f; } };
+})();
+
+let onlineLink = null;
+const leaveOnline = () => { onlineLink?.stop(); onlineLink = null; };
+
+SCREENS.online = (el, chosen) => {
+  const list = vault();
+  if (chosen) pickMine = chosen;
+  if (!pickMine) pickMine = list[0] || null;
+  if (!pickMine) { el.append(head('友達と対戦'), h('div', { class: 'scroll col', style: 'justify-content:center' }, h('div', { style: 'text-align:center' }, 'まずは自分の刀が必要だ。'), h('button', { class: 'main', onclick: startForge }, '刀を打つ'))); return; }
+  leaveOnline();
+  const status = h('div', { class: 'col', style: 'align-items:center;text-align:center' });
+  const input = h('input', { inputmode: 'numeric', maxlength: 4, placeholder: '4けたの合言葉', 'aria-label': '合言葉', style: 'text-align:center;font-size:22px' });
+  const menu = h('div', { class: 'col' });
+  let link = null, going = false;
+  const begin = (side, code) => {
+    menu.style.display = 'none';
+    link = ONLINE.connect(side, code, pickMine, (msg, failed, shown) => {
+      status.replaceChildren(h('div', {}, msg), shown ? h('div', { style: 'font-size:56px;letter-spacing:.2em;color:#ffd45a' }, shown) : '', h('button', { onclick: () => show('online') }, failed ? 'もどる' : 'やめる'));
+    }, (game, theirs) => { going = true; onlineLink = link; show('battle', pickMine, theirs, null, game); });
+    onlineLink = link;
+  };
+  menu.append(h('button', { class: 'main', onclick: () => begin(0) }, '部屋を作る'), h('div', { class: 'sub', style: 'text-align:center' }, 'または、友達の合言葉を入れる'), input,
+    h('button', { onclick: () => { const c = input.value.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248)).trim(); if (!/^\d{4}$/.test(c)) { toast('4けたの数字を入れてください'); return; } input.blur(); begin(1, c); } }, '部屋に入る'));
+  el.append(head('友達と対戦', 'setup'), h('div', { class: 'scroll col' },
+    h('b', {}, '自分の刀'), cardFor(pickMine, () => { if (menu.style.display === 'none') return; modal(h('b', {}, '使う刀'), ...sortedVault().map(sw => cardFor(sw, () => { closeModal(); show('online', sw); })), h('button', { onclick: closeModal }, '閉じる')); }, h('span', { class: 'sub' }, '変更')),
+    menu, status,
+    h('div', { class: 'sub' }, '練習戦です。コインや戦績は変わりません。2人とも、この画面を開いたままにしてください。')));
+  return () => { if (!going) leaveOnline(); };
+};
+
 /* arena.js — 刀蔵・図鑑・対戦 */
 'use strict';
 const cardFor = (sw, onclick, extra) => { const p = K.power(sw); return h('button', { class: 'card', onclick }, thumb(sw), h('div', { style: 'min-width:0;flex:1' }, h('b', {}, p.name), h('div', { class: 'sub' }, `${p.typeName}・${p.el}・${p.rank}`), h('div', { class: 'sub' }, `威${p.atk} 耐${p.dur} 速${p.spd}${p.spirit ? '・' + p.spirit.name : ''}`)), extra); };
@@ -1967,21 +2112,23 @@ SCREENS.setup = (el, chosen) => {
     foe.type === 'cpu' ? h('div', { class: 'card' }, h('div', {}, h('b', {}, 'CPUの野良侍'), h('div', { class: 'sub' }, '毎回ちがう刀を持ってくる'))) : cardFor(foe.sw, () => {}),
     h('div', { class: 'row' }, h('button', { class: foe.type === 'cpu' ? 'on' : '', onclick: () => { foe = { type: 'cpu' }; show('setup'); } }, 'CPU'), h('button', { onclick: () => importCode(sw => { foe = { type: 'sword', sw }; show('setup'); }) }, 'コード'), h('button', { onclick: () => choose('相手にする刀', sw => { foe = { type: 'sword', sw }; show('setup'); }) }, '刀蔵から')),
     h('b', {}, '相手の腕前'), h('div', { class: 'row' }, lv),
+    /claude/.test(location.hostname) ? null : h('button', { onclick: () => show('online', pickMine) }, '友達とリアルタイム対戦(練習)'), // claude.ai の中では外へ通信できない
     h('button', { class: 'main', onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw) }, '勝負！'),
     h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO)));
 };
 const HOWTO = '↑スワイプ：上段斬り(重い。構えを崩しやすい)\n↓スワイプ：袈裟斬り(基本)\n→スワイプ：突き(速くて遠くまで届く)\n←スワイプ：飛び退く\n当たる直前にタップ：弾き返し(相手がよろける)\n長押し：構えて防ぐ\n下のゲージが満タンで必殺技。精霊は勝手に助けに来る';
 
 /* ---------- 対戦 ---------- */
-SCREENS.battle = (el, mine, theirs, ch) => {
+SCREENS.battle = (el, mine, theirs, ch, game) => {
   const P = [K.power(mine), K.power(theirs)], sws = [mine, theirs];
   const wind = !!ch && P[0].el === ch.el; if (wind) P[0] = { ...P[0], atk: Math.min(99, Math.round(P[0].atk * 1.1)) };
   const level = ch ? ch.round - 1 : store.get('level', 1);
   let reward = null, parried = 0, teach = false;
-  const guide = !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
+  const guide = !game && !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
   const seed = (Math.random() * 4294967296) >>> 0, ai = B.cpu(level, (Math.random() * 1e9) | 0);
   // 対戦の進め方はここで差し替える(本物の通信対戦もこの形で足す)
-  const drv = NET.local(P[0], P[1], seed, ai);
+  const drv = game ? ONLINE.driver(game, P) : NET.local(P[0], P[1], seed, ai);
+  let finished = false;
   let st = drv.state; // 通信対戦では巻き戻しで入れ替わる
   const spr = sws.map(s => sprite(s, 6));
   for (const p of P) if (p.spirit) fullArt(p.spirit.name); // 先に読み込んでおく
@@ -2001,8 +2148,8 @@ SCREENS.battle = (el, mine, theirs, ch) => {
   const keys = e => { if (e.repeat) return; const m = { ArrowUp: 'high', ArrowDown: 'mid', ArrowRight: 'thrust', ArrowLeft: 'back', ' ': 'parry', z: 'sp0' }[e.key]; if (m) { queued = m; e.preventDefault(); } if (e.key === 'g') holding = e.type === 'keydown'; };
   const keyup = e => { if (e.key === 'g') holding = false; };
   addEventListener('keydown', keys); addEventListener('keyup', keyup);
-  const pause = () => { if (paused || st.over) return; paused = true; release(); modal(h('b', {}, '一時停止'), h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO), h('button', { class: 'on', onclick: () => { closeModal(); paused = false; } }, '続ける'), h('button', { onclick: () => show(ch ? 'challenge' : 'setup') }, 'やめる')); };
-  const vis = () => { if (document.hidden) pause(); };
+  const pause = () => { if (game) { if (!st.over) confirmBox('この対戦をやめますか？', 'やめる', () => show('online')); return; } if (paused || st.over) return; paused = true; release(); modal(h('b', {}, '一時停止'), h('div', { class: 'sub', style: 'white-space:pre-line' }, HOWTO), h('button', { class: 'on', onclick: () => { closeModal(); paused = false; } }, '続ける'), h('button', { onclick: () => show(ch ? 'challenge' : 'setup') }, 'やめる')); };
+  const vis = () => { if (document.hidden && !game) pause(); };
   document.addEventListener('visibilitychange', vis);
   bar.append(h('button', { style: 'flex:0 0 52px', onclick: pause, 'aria-label': '一時停止' }, '‖'));
 
@@ -2187,6 +2334,8 @@ SCREENS.battle = (el, mine, theirs, ch) => {
   const petals = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), s: .3 + Math.random() }));
 
   const stop = loop((dt, now) => {
+    if (game) st = drv.state;
+    if (game && drv.lost() && !(st.over && drv.confirmed())) { paused = true; if (!finished) { finished = true; modal(h('b', {}, '接続が切れた'), h('div', { class: 'sub' }, '相手がやめたか、電波が途切れました。'), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度つなぐ'), h('button', { onclick: () => show('title') }, 'ホーム')); } }
     if (!paused && !teach) {
       if (intro > 0) { intro -= dt; queued = null; }
       else if (hitstop > 0) hitstop -= dt;
@@ -2203,10 +2352,10 @@ SCREENS.battle = (el, mine, theirs, ch) => {
           if (hitstop > 0 || st.over) break;
           // 初めての対戦では、最初に斬られる直前で止めて弾きを教える
           const foeF = st.f[1];
-          if (!store.get('tut', 0) && foeF.state === 'wind' && foeF.t <= drv.delay + 6 && ['idle', 'guard', 'rec'].includes(st.f[0].state) && st.f[0].parryCd === 0 && Math.abs(foeF.x - st.f[0].x) < 130) { teach = true; queued = null; release(); acc = 0; break; }
+          if (!game && !store.get('tut', 0) && foeF.state === 'wind' && foeF.t <= drv.delay + 6 && ['idle', 'guard', 'rec'].includes(st.f[0].state) && st.f[0].parryCd === 0 && Math.abs(foeF.x - st.f[0].x) < 130) { teach = true; queued = null; release(); acc = 0; break; }
         }
         if (acc > .2) acc = 0;
-      } else { overT += dt; if (overT > 2.2 && !$('#modal').classList.contains('show')) result(); }
+      } else { if (game && !finished) { finished = true; drv.finish(); } overT += dt; if (overT > 2.2 && !$('#modal').classList.contains('show')) result(); }
     }
     const { g, w, h: H } = fitCanvas(cv);
     const [a, b] = st.f;
@@ -2265,6 +2414,7 @@ SCREENS.battle = (el, mine, theirs, ch) => {
   });
   function result() {
     const win = st.over.winner;
+    if (game) { modal(h('div', { style: 'text-align:center;font-size:30px' }, win < 0 ? '引き分け' : win === 0 ? '勝利！' : '敗北…'), h('div', { class: 'sub', style: 'text-align:center' }, '練習戦なので、コインや戦績は変わりません。'), cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)), h('button', { class: 'on', onclick: () => show('online') }, 'もう一度対戦する'), h('button', { onclick: () => show('title') }, 'ホーム')); return; }
     if (!reward) { // 1回だけ精算する
       const rec = store.get('record', { w: 0, l: 0 }); if (win === 0) rec.w++; else if (win === 1) rec.l++; store.set('record', rec);
       const lines = [];
@@ -2283,7 +2433,7 @@ SCREENS.battle = (el, mine, theirs, ch) => {
       ...next,
       h('button', { onclick: () => show('title') }, 'ホーム'));
   }
-  return () => { stop(); release(); removeEventListener('keydown', keys); removeEventListener('keyup', keyup); document.removeEventListener('visibilitychange', vis); };
+  return () => { if (game) leaveOnline(); stop(); release(); removeEventListener('keydown', keys); removeEventListener('keyup', keyup); document.removeEventListener('visibilitychange', vis); };
 };
 
 /* 起動。作りかけの刀は再読み込みしても残す */
