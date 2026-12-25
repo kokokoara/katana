@@ -163,7 +163,7 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='5bde46dc';
+const BUILD='fa353dcf';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1522,12 +1522,15 @@ function step(st, inputs) {
   return st.ev;
 }
 
+/* 自由対戦の「のんびり」「ふつう」だけに使う弱めの設定(番付・本日の修行は変えない)。power は相手の威力と耐久の倍率 */
+const SOFT = [{ react: .08, parry: 0, delay: 105, sp: .002, power: .7, forge: 20 }, { react: .32, parry: .1, delay: 62, sp: .008, power: .85, forge: 45 }];
 /* CPU。level 0:のんびり 1:ふつう 2:達人。乱数はCPU専用(対戦の乱数とは別) */
-function cpu(level, seed = 9) {
+function cpu(level, seed = 9, soft = null) {
   const r = { seed }; let cool = 40, plan = null, guardT = 0, seen = -1;
   /* 番付は 0〜2.6 の途中の強さも使う。整数の時は今までと同じ */
   const mix = a => { const i = Math.min(1, Math.floor(level)); return a[i] + (a[i + 1] - a[i]) * (level - i); };
-  const react = Math.min(.92, mix([.25, .55, .8])), parryRate = Math.min(.75, mix([.08, .3, .6])), delay = Math.max(18, mix([62, 40, 24]));
+  const react = soft ? soft.react : Math.min(.92, mix([.25, .55, .8])), parryRate = soft ? soft.parry : Math.min(.75, mix([.08, .3, .6])), delay = soft ? soft.delay : Math.max(18, mix([62, 40, 24]));
+  const spRate = soft ? soft.sp : mix([.008, .02, .06]);
   return (st, side) => {
     const f = st.f[side], o = st.f[1 - side], out = { a: null, g: false };
     if (guardT > 0) { guardT--; out.g = true; }
@@ -1536,7 +1539,7 @@ function cpu(level, seed = 9) {
     if (o.state !== 'wind') seen = -1;
     if (plan === 'parry' && o.state === 'wind' && o.t <= 5) { plan = null; out.a = 'parry'; return out; }
     if (plan === 'guard' && o.state === 'wind' && o.t <= 10) { plan = null; guardT = 22; out.g = true; return out; }
-    if (f.sp >= 100 && f.state !== 'stun' && rand(r) < mix([.008, .02, .06])) { out.a = 'sp0'; return out; }
+    if (f.sp >= 100 && f.state !== 'stun' && rand(r) < spRate) { out.a = 'sp0'; return out; }
     if (cool === 0 && f.state === 'idle' && !out.g && gap(st) <= reach(f) * 1.08) {
       const x = rand(r);
       out.a = o.state === 'guard' && level > 0 ? 'high' : gap(st) > reach(f) * .95 ? 'thrust' : x < .4 ? 'mid' : x < .7 ? 'thrust' : 'high';
@@ -1545,7 +1548,7 @@ function cpu(level, seed = 9) {
     return out;
   };
 }
-return { dragonStage, HATCH, BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
+return { SOFT, dragonStage, HATCH, BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
 })();
 
 
@@ -3417,7 +3420,7 @@ SCREENS.challenge = el => {
 
 /* ---------- 対戦の準備 ---------- */
 const CPU_SHAPES = ['katana', 'straight', 'nodachi', 'tanto', 'greatsword', 'fan', 'hammer', 'axe', 'scythe', 'fork2', 'trident', 'saw', 'thorn', 'wave', 'club', 'uni', 'd3', 'd7', 'star', 'heart', 'fish', 'kasa', 'bolt'];
-function cpuSword(level, el) { const n = CPU_SHAPES[Math.random() * CPU_SHAPES.length | 0]; return { mask: SH.G[n](), mat: el ? BANK.ELS.indexOf(el) : Math.random() * 5 | 0, forge: [35, 68, 92][level] + (Math.random() * 8 | 0), cracks: 0, quench: 50 + ((Math.random() - .5) * [60, 30, 10][level] | 0), name: '' }; }
+function cpuSword(level, el, soft) { const n = CPU_SHAPES[Math.random() * CPU_SHAPES.length | 0]; return { mask: SH.G[n](), mat: el ? BANK.ELS.indexOf(el) : Math.random() * 5 | 0, forge: (soft ? soft.forge : [35, 68, 92][level]) + (Math.random() * 8 | 0), cracks: 0, quench: 50 + ((Math.random() - .5) * [60, 30, 10][level] | 0), name: '' }; }
 let pickMine = null, foe = { type: 'cpu' }, level = store.get('level', 1);
 SCREENS.setup = (el, chosen) => {
   const list = vault();
@@ -3433,8 +3436,8 @@ SCREENS.setup = (el, chosen) => {
     foe.type === 'cpu' ? h('div', { class: 'card' }, h('div', {}, h('b', {}, 'CPUの野良侍'), h('div', { class: 'sub' }, '毎回ちがう刀を持ってくる'))) : cardFor(foe.sw, () => {}),
     h('div', { class: 'row' }, h('button', { class: foe.type === 'cpu' ? 'on' : '', onclick: () => { foe = { type: 'cpu' }; show('setup'); } }, 'CPU'), h('button', { onclick: () => importCode(sw => { foe = { type: 'sword', sw }; show('setup'); }) }, 'コード'), h('button', { onclick: () => choose('相手にする刀', sw => { foe = { type: 'sword', sw }; show('setup'); }) }, '刀蔵から')),
     h('b', {}, '相手の腕前'), h('div', { class: 'row' }, lv),
-    h('button', { class: 'main', onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw) }, '勝負！'),
-    h('button', { onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level) : foe.sw, null, null, true) }, '観戦する(CPU同士)'),
+    h('button', { class: 'main', onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level, null, B.SOFT[level]) : foe.sw) }, '勝負！'),
+    h('button', { onclick: () => show('battle', pickMine, foe.type === 'cpu' ? cpuSword(level, null, B.SOFT[level]) : foe.sw, null, null, true) }, '観戦する(CPU同士)'),
     null));
 };
 const HOWTO = '↑スワイプ：上段斬り(重い。構えを崩しやすい)\n↓スワイプ：袈裟斬り(基本)\n→スワイプ：突き(速くて遠くまで届く)\n←スワイプ：飛び退く\n当たる直前にタップ：弾き返し(相手がよろける)\n長押し：構えて防ぐ\n下のゲージが満タンで必殺技。精霊は勝手に助けに来る';
@@ -3452,9 +3455,11 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
   const foeStage = ch && ch.dg ? DG.stage(ch.d, ch.f) : null;
   if (foeStage) P[1] = { ...P[1], atk: Math.min(99, Math.round(P[1].atk * foeStage.power)), dur: Math.min(99, Math.round(P[1].dur * foeStage.power)) };
   const level = foeStage ? foeStage.level : ch ? ch.round - 1 : store.get('level', 1);
+  const soft = !ch && !game ? B.SOFT[level] || null : null;
+  if (soft && foe.type === 'cpu') P[1] = { ...P[1], atk: Math.round(P[1].atk * soft.power), dur: Math.round(P[1].dur * soft.power) };
   let reward = null, parried = 0, teach = false;
   const guide = !game && !watch && !store.get('guided', 0); // 弾きの合図は最初の1戦だけ
-  const seed = (Math.random() * 4294967296) >>> 0, ai = B.cpu(level, (Math.random() * 1e9) | 0);
+  const seed = (Math.random() * 4294967296) >>> 0, ai = B.cpu(level, (Math.random() * 1e9) | 0, soft);
   // 対戦の進め方はここで差し替える(本物の通信対戦もこの形で足す)
   const drv = game ? ONLINE.driver(game, P) : watch ? watchDriver(P, seed, level, ai) : NET.local(P[0], P[1], seed, ai);
   let speed = 1;
