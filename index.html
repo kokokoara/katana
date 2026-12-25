@@ -162,7 +162,7 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='cdcf0deb';
+const BUILD='5bde46dc';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -549,7 +549,7 @@ function normalize(m, maxY) { // maxY より下(柄の首)を除いて G×G に�
   for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const v = m[Math.floor(c + (y + .5) / G * h) * W + Math.floor(a + (x + .5) / G * w)]; g[y * G + x] = v; on += v; }
   return { g, on, aspect: w / h, fill: n / (w * h) };
 }
-function matchSpecial(m, f) {
+function matchPass(m, f, ease = 0) {
   const cuts = [Y1];
   // 下に細い首がある場合は、首を除いた形でも照合する
   let neck = 0; for (let y = Y1 - 1; y > f.minY; y--) { let c = 0; for (let x = 0; x < W; x++) c += m[y * W + x]; if (c > Math.max(16, f.bw * .36)) break; neck++; }
@@ -558,19 +558,20 @@ function matchSpecial(m, f) {
   for (const cut of cuts) {
     const s = normalize(m, cut); if (!s) continue;
     for (const t of TPL) {
+      if (ease && (!t.fill || SKIP.includes(t.key))) continue;
       let score;
       if (t.fill) {
         const more = MORE[t.key], asp = more ? more.asp : [.65, 1.55];
-        if (s.aspect < asp[0] || s.aspect > asp[1]) continue;
+        if (s.aspect < asp[0] * (1 - ease) || s.aspect > asp[1] * (1 + ease)) continue;
         let i = 0, u = 0; for (let k = 0; k < G * G; k++) { i += s.g[k] & t.fill[k]; u += s.g[k] | t.fill[k]; }
         score = i / u - (t.key === 'heart' ? .02 : 0);
-        if (score < (more ? more.min : .76)) continue;
+        if (score < (more ? more.min : .76) - Math.min(ease, CAP[t.key] ?? ease)) continue;
         if (t.key === 'heart' && (s.g[G + G / 2] || s.g[2 * G + G / 2])) continue; // てっぺんの凹みがないハートは認めない
         score += more ? .1 : .2;
       } else {
         const more = MORE[t.key], asp = more ? more.asp : [.3, 1.15];
         if (more && f.holes < (more.holes || 0)) continue;
-        if ((t.key === 'bolt' && s.aspect < .42) || s.aspect < asp[0] || s.aspect > asp[1] || s.fill > (t.key === 'juji' ? .55 : .76) || f.thick > Math.min(30, f.bw * .42) || f.spikes >= 7 || f.teeth >= 9) continue;
+        if ((t.key === 'bolt' && s.aspect < .42) || s.aspect < asp[0] * (1 - ease) || s.aspect > asp[1] * (1 + ease) || s.fill > (t.key === 'juji' ? .55 : .76) || f.thick > Math.min(30, f.bw * .42) || f.spikes >= 7 || f.teeth >= 9) continue;
         if (NEED_HOLES[t.key] && f.holes < NEED_HOLES[t.key]) continue;
         if (!more && f.sym > .86 && !['d0', 'd8', 'kasa', 'juji'].includes(t.key)) continue; // 左右非対称の字は対称な形にしない
         // 十字は四隅が空いていること / 稲妻はくの字の継ぎ目が水平に広いこと
@@ -581,16 +582,23 @@ function matchSpecial(m, f) {
         let near = 0, far = 0; const tol = clamp(s.on / t.sk.length * .66 + 2, 3, t.key === 'bolt' ? 7 : 11);
         for (let k = 0; k < G * G; k++) if (s.g[k]) { near += t.dist[k] <= tol; far += t.dist[k]; }
         const prec = near / s.on;
-        if (cov < (more?.strict ? .92 : .85) || prec < (more?.strict ? .9 : .81)) continue;
+        if (cov < (more?.strict ? .92 : .85) - ease * .7 || prec < (more?.strict ? .9 : .81) - ease * .7) continue;
         score = 2 * cov * prec / (cov + prec) - far / s.on * .012;
-        if (score < (t.key === 'bolt' ? .9 : more?.strict ? .89 : .845)) continue;
+        if (score < (t.key === 'bolt' ? .9 : more?.strict ? .89 : .845) - ease * .6) continue;
       }
-      const rank = MORE[t.key]?.strict ? score - 1 : score; // 元からある形を先に優先する
+      const rank = ease ? score - (t.fill ? (MORE[t.key] ? MORE[t.key].min + .1 : .96) : MORE[t.key]?.strict ? .89 : .845) : MORE[t.key]?.strict ? score - 1 : score; // 元からある形を先に優先する
       if (rank > best.score) best = { key: t.key, score: rank };
     }
   }
   return best.key ? best : null;
 }
+
+/* 基本の形(うちわ・金づちなど)を奪いやすい形は、下げ幅を小さくする */
+const CAP = { fish: .02, mop: .02, tate: .02, trophy: .03, tako: .04, kumo: .02, shamoji: .03 };
+const SKIP = ''.split(',');
+/* まず本来の基準で探し、どれにも当たらない時だけ、ゆるい基準で探し直す */
+const EASE = 0.1;
+function matchSpecial(m, f) { return matchPass(m, f) || matchPass(m, f, EASE); }
 
 /* ---------- 形の判定 ---------- */
 function classify(m, f = analyze(m)) {
