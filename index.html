@@ -155,6 +155,26 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 .heirshow .old img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #888;filter:grayscale(1) brightness(.7);display:block}
 @keyframes heirglow{from{box-shadow:0 0 8px var(--c)}to{box-shadow:0 0 30px var(--c)}}
 @keyframes ready{to{box-shadow:0 0 16px #ffb040}}
+.stpop{position:fixed;inset:0;z-index:75;overflow:auto;display:flex;padding:14px;background:linear-gradient(#07050ce0,#07050cf2),url(img/ui/bg_forge.webp) center/cover}
+.stbox{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;animation:diain .3s ease}
+.sthead{text-align:center;font-family:'Hiragino Mincho ProN','Yu Mincho',serif}.sthead span{display:block;font-size:13px;letter-spacing:.5em;color:#e9dcc0}
+.sthead b{display:block;font-size:34px;font-weight:900;line-height:1.2;background:linear-gradient(#fff6d0,#ffcf4a 50%,#b8741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1a06) drop-shadow(0 0 14px #ff8a2a66)}
+.sthead em{display:inline-block;margin-top:4px;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(90deg,transparent,#b8321f 18%,#b8321f 82%,transparent);padding:3px 34px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sttile{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;border:1.5px solid #8a6a2e;background:linear-gradient(160deg,#2b2233,#141019);display:flex;flex-direction:column;align-items:center;padding:6px 4px 7px;box-shadow:inset 0 0 0 3px #0006}
+.sttile.last{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px;border-color:#ffd45a;background:linear-gradient(120deg,#3a1a14,#1d1020 55%,#14283a)}
+.stday{align-self:flex-start;margin-left:4px;font-size:11px;font-weight:800;color:#f3dfa8;background:#0008;border-radius:20px;padding:1px 9px}.last .stday{position:absolute;left:4px;top:6px}
+.start{width:76px;height:60px;display:grid;place-items:center}.start img{width:64px;height:64px;object-fit:contain}.kcoin .start img{mix-blend-mode:screen}.ktama .start img{width:80px;height:80px;margin:-10px}.last .start{width:92px;height:74px}.last .start img{width:90px;height:90px;margin:-8px}
+.stnum{text-align:center;line-height:1.1}.stnum small{display:block;font-size:11px;color:#cfc6da}.stnum b{font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000}.kdia .stnum b{color:#a8eaff}.kcoin .stnum b{color:#ffdc6e}.last .stnum b{font-size:36px}
+.sttile.done .stnum,.sttile.done .stday{opacity:.35}.sttile.done .start img{filter:brightness(.35)}
+.sttile.now{border-color:#ffe38a;box-shadow:0 0 0 2px #ffd45a,0 0 22px #ffb03aaa;animation:stglow 1.4s ease-in-out infinite}
+.sttile.now::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:440px;height:440px;margin:-220px;background:repeating-conic-gradient(#ffcf4a40 0 10deg,transparent 10deg 30deg);animation:stspin 9s linear infinite}
+.sttile.now .start img{animation:stbob 1.4s ease-in-out infinite}
+.ststamp{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;border:4px double #ff5a42;color:#ff5a42;background:#1a0a0acc;display:grid;place-items:center;font:900 26px 'Hiragino Mincho ProN','Yu Mincho',serif;font-style:normal;transform:rotate(-14deg)}
+.sttile.got .ststamp{animation:stslam .35s cubic-bezier(.2,1.4,.4,1)}
+.stdaily{margin-top:4px;color:#f3dfa8}.stnote{text-align:center;font-size:12px;color:#c9bfd6;line-height:1.6}.stbtn{padding:14px;font-size:20px;letter-spacing:.2em}
+@media (max-height:660px){.stbox{gap:6px}.sthead b{font-size:27px}.stgrid{gap:6px}.sttile{padding:4px}.start{height:44px}.start img{width:48px;height:48px}.ktama .start img{width:60px;height:60px;margin:-8px}.last .start{height:52px}.last .start img{width:64px;height:64px}.stnum b{font-size:19px}.last .stnum b{font-size:28px}.stnote{font-size:11px;line-height:1.4}.stbtn{padding:10px;font-size:17px}}
+@keyframes stspin{to{transform:rotate(1turn)}}@keyframes stbob{50%{transform:translateY(-4px) scale(1.06)}}@keyframes stglow{50%{box-shadow:0 0 0 2px #ffd45a,0 0 34px #ffb03a}}@keyframes stslam{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -726,6 +746,8 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
 'use strict';
 const BANK = (() => {
 const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, KATA_DIA: 1, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_TIER: [0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3], HILT_PRICE: [null, { coin: 150 }, { coin: 200 }, { dia: 5 }], GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2, CHALLENGE_DIA: 5, EXCHANGE_MAX: 3, TAKARA_COIN: 30, TAKARA_COIN10: 280, GACHA_COIN: 20, GACHA_COIN10: 150, GACHA_DIA: 5, TAMA_RATE: .03, TAMA_PITY: 40, S_PITY: 30, LIMITED_RATE: .15 };
+/* はじめの5回のログインボーナス(日が空いてもよい。前からの人も今から数える) */
+const STARTER = [{ dia: 50 }, { coin: 100 }, { tama: 10 }, { coin: 100 }, { dia: 50 }];
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -767,6 +789,12 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       s.streak = s.login && dayNo(today) - dayNo(s.login) === 1 ? s.streak + 1 : 1; s.login = today;
       s.coin += RULE.LOGIN_COIN; const dia = s.streak % 7 === 0 ? 1 : 0; s.dia += dia;
       return { coin: RULE.LOGIN_COIN, dia, streak: s.streak };
+    }),
+    starter: () => change(s => {
+      const today = dayKey(clock()), n = s.firstN || 0; if (n >= STARTER.length || s.firstDay === today) return null;
+      const g = STARTER[n]; s.firstN = n + 1; s.firstDay = today;
+      s.coin += g.coin || 0; s.dia += g.dia || 0; s.tama = (s.tama || 0) + (g.tama || 0);
+      return { day: s.firstN, ...g };
     }),
     win: () => change(s => {
       s.wins++; let dia = 0;
@@ -862,7 +890,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     },
   };
 }
-return { RULE, ELS, odds, make };
+return { RULE, STARTER, ELS, odds, make };
 })();
 
 
@@ -2048,6 +2076,35 @@ function modal(...kids) { const m = $('#modal'); m.firstElementChild.replaceChil
 const closeModal = () => $('#modal').classList.remove('show');
 function confirmBox(text, yes, fn) { modal(h('div', {}, text), h('div', { class: 'row' }, h('button', { onclick: closeModal }, 'やめる'), h('button', { class: 'on', onclick: () => { closeModal(); fn(); } }, yes))); }
 
+/* はじめの5日間ボーナス。5枚の札を並べ、受け取ると今日の札に判子を押す */
+let diaIconUrl = null;
+function diaIcon() {
+  if (!diaIconUrl) { const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d');
+    drawDiamond(g, 52, 122, 42, 0, 1.1); drawDiamond(g, 150, 126, 40, 0, 2.3); drawDiamond(g, 101, 96, 66, 0, .4); diaStar(g, 130, 52, 22, .95); diaStar(g, 40, 92, 11, .8); diaIconUrl = c.toDataURL(); }
+  return diaIconUrl;
+}
+function starterBonus(first, daily) {
+  if ($('.stpop')) return;
+  const art = g => g.dia ? diaIcon() : g.tama ? 'img/ui/orb_tama.webp' : 'img/ui/icon_shop.webp';
+  const stamp = () => h('i', { class: 'ststamp' }, '済');
+  const tiles = BANK.STARTER.map((g, i) => {
+    const day = i + 1, state = day < first.day ? ' done' : day === first.day ? ' now' : '';
+    return h('div', { class: 'sttile' + state + (day === 5 ? ' last' : '') + (g.dia ? ' kdia' : g.tama ? ' ktama' : ' kcoin') },
+      h('span', { class: 'stday' }, `${day}日目`), h('div', { class: 'start' }, h('img', { src: art(g), alt: '' })),
+      h('div', { class: 'stnum' }, h('small', {}, g.dia ? 'ダイヤ' : g.tama ? '玉鋼' : 'コイン'), h('b', {}, g.dia ? `${g.dia}個` : g.tama ? `${g.tama}個` : `${g.coin}枚`)), day < first.day ? stamp() : null);
+  });
+  const btn = h('button', { class: 'main stbtn', onclick: () => {
+    btn.disabled = true; const now = tiles[first.day - 1]; now.append(stamp()); now.classList.add('got'); SFX.hammer(true); vib(60);
+    setTimeout(() => box.remove(), 900);
+  } }, '受け取る');
+  const box = h('div', { class: 'stpop', role: 'dialog', 'aria-label': '初回ログイン特典' }, h('div', { class: 'stbox' },
+    h('div', { class: 'sthead' }, h('span', {}, '初回ログイン特典'), h('b', {}, '五日間の贈り物'), h('em', {}, first.day < 5 ? `本日は${first.day}日目` : '本日は最終日')),
+    h('div', { class: 'stgrid' }, tiles),
+    h('div', { class: 'stnote' }, first.day < 5 ? ['日をあけても大丈夫です。', h('br'), '次に遊んだ日に、続きを受け取れます。'] : 'これで五日分の特典がすべてそろいます。', daily ? h('div', { class: 'stdaily' }, daily) : null),
+    btn));
+  document.body.append(box);
+}
+
 /* ダイヤが手に入ったお知らせ。画面が切り替わっても消えないよう、別の幕にする */
 const DIA_MESH = (() => { // ブリリアントカット。上の平らな面・冠・帯・下の尖り
   const ring = (n, r, y, off) => Array.from({ length: n }, (_, i) => { const a = (i + off) / n * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
@@ -2259,7 +2316,15 @@ SCREENS.title = el => {
     card('blue', 'card_daily', '14', '本日の修行', `${elm}の3連戦　${done ? '達成済み' : `コイン${BANK.RULE.CHALLENGE_COIN}枚・ダイヤ${BANK.RULE.CHALLENGE_DIA}個`}`, 'challenge')));
   if (!CLOUD.checking) mark();
   const got = CLOUD.checking ? null : bank.login();
-  if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
+  const first = CLOUD.checking ? null : bank.starter();
+  if (got || first) {
+    el.querySelector('.purse').replaceWith(purse());
+    const what = g => g.dia ? `ダイヤ ${g.dia}個` : g.tama ? `玉鋼 ${g.tama}個` : `コイン ${g.coin}枚`;
+    const daily = got ? `毎日のログイン報酬もお届け：コイン${got.coin}枚` + (got.dia ? `・ダイヤ${got.dia}個` : '') : '';
+    if (first) starterBonus(first, daily);
+    else modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る'));
+    SFX.fanfare(!!first || !!got?.dia);
+  }
   const sparks = [];
   /* 裏コマンド: 題字の斬り線をなぞる。5回目からは1回ごとにダイヤ1個。
      今は停止中。復活させる時は SECRET_ON を true にする */
