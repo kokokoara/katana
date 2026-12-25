@@ -126,6 +126,7 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 .gcoin{position:relative;width:130px;height:130px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:900;color:#5a3c05;background:radial-gradient(circle at 35% 30%,#fff6c8,#f0b93a 55%,#8a5c0c);border:6px double #7a520a;box-shadow:0 0 30px #ffcf5a88}.gfx{position:relative;display:flex;justify-content:center}
 .gcell .gcoin{width:60px;height:60px;font-size:24px}
 .hiltbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px}.gcell .hilticon{max-height:64px}.gcell .gfx canvas{max-width:100%;max-height:70px}
+.diapop{position:fixed;inset:0;z-index:80;background:#05040ab8;display:flex;align-items:center;justify-content:center;padding:24px}.diabox{width:100%;max-width:290px;text-align:center;border:1px solid #ffffff26;border-radius:16px;background:#14111f;padding:12px 18px 16px;display:flex;flex-direction:column;gap:8px;animation:diain .25s ease}.diabox canvas{width:100%;height:100px}.diabox>b{font-size:14px;letter-spacing:.2em;color:#cfc9e8}@keyframes diain{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.dianum{font-size:26px;font-weight:900;color:#9fe8ff}.dialist{max-height:22vh;overflow:auto}.dialist div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#bdb8d6;border-top:1px solid #ffffff14;padding:5px 2px}.dialist b{color:#9fe8ff;font-weight:600}.diabox button{width:100%}
 .gcard.hot{border-color:#ff7ad9;box-shadow:0 0 18px #ff7ad955}.gcard .row button{flex:1}
 .ghero{width:100%;height:230px;flex:none;border-radius:14px;border:1px solid #3d3560;display:block}
 .gov{position:fixed;inset:0;z-index:60;background:#050409;overflow:hidden}.gcv{position:absolute;inset:0;width:100%;height:100%}
@@ -725,7 +726,8 @@ function make(store, clock = () => new Date(), rand = Math.random) {
   const fresh = () => ({ freeDay: '', maga: {}, pityT: 0, pityS: 0, started: false, exDay: '', exN: 0, tama: 0, coin: 0, dia: 0, day: '', freeUsed: 0, winsToday: 0, wins: 0, login: '', streak: 0, chDay: '', chStreak: 0, slots: RULE.SLOT0, dry2: 0, dry3: 0, hilts: [0], glitter: false, fx: [], scrolls: [], ach: {}, comp: {} });
   const load = () => { const s = Object.assign(fresh(), store.get('bank', {})); const today = dayKey(clock()); if (s.day !== today) { s.day = today; s.freeUsed = 0; s.winsToday = 0; } return s; };
   const save = s => (store.set('bank', s), s);
-  const change = fn => { const s = load(); const r = fn(s); save(s); return r; };
+  const gained = []; // ダイヤが増えた理由。画面側が取り出してお知らせを出す
+  const change = (fn, why) => { const s = load(), before = s.dia; const r = fn(s); save(s); if (why && s.dia > before) gained.push({ n: s.dia - before, why }); return r; };
   const once = (s, key) => { if (s.ach[key]) return 0; s.ach[key] = 1; s.dia++; return 1; };
   /* 無料ガチャと宝船ガチャの中身: 玉鋼1%、飾り79%、残り(20%)はコイン */
   const takara = (s, count) => {
@@ -744,6 +746,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
   };
   return {
     get state() { return load(); },
+    takeGained: () => gained.splice(0),
     today: () => dayKey(clock()),
     element: () => ELS[((dayNo(dayKey(clock())) % 5) + 5) % 5],
     freeLeft: () => Math.max(0, RULE.FREE - load().freeUsed),
@@ -759,13 +762,13 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       s.wins++; let dia = 0;
       for (const n of [50, 100]) if (s.wins >= n) dia += once(s, 'win' + n);
       return { coin: 0, dia };
-    }),
+    }, '通算勝利の節目'),
     challengeClear: () => change(s => {
       const today = dayKey(clock()); if (s.chDay === today) return null;
       s.chStreak = s.chDay && dayNo(today) - dayNo(s.chDay) === 1 ? s.chStreak + 1 : 1; s.chDay = today;
       s.coin += RULE.CHALLENGE_COIN; const dia = RULE.CHALLENGE_DIA; s.dia += dia;
       return { coin: RULE.CHALLENGE_COIN, dia };
-    }),
+    }, '本日の修行を達成'),
     challengeDone: () => load().chDay === dayKey(clock()),
     challengeStreak: () => { const s = load(); return s.chDay && dayNo(dayKey(clock())) - dayNo(s.chDay) <= 1 ? s.chStreak : 0; },
     /* 玉鋼(無属性の限定素材)の在庫。入手手段ができるまで増えない */
@@ -774,9 +777,9 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     gain: n => change(s => { s.coin += n; return n; }),
     secret: () => change(s => { s.dia += 1; return s.dia; }),
     spendCoin: n => change(s => { if (s.coin < n) return false; s.coin -= n; return true; }),
-    achieve: key => change(s => once(s, key)),
-    found: n => change(s => { s.dia += n; return n; }),
-    complete: el => change(s => { if (s.comp[el]) return 0; s.comp[el] = 1; s.dia += RULE.COMP_DIA; return RULE.COMP_DIA; }),
+    achieve: key => change(s => once(s, key), { topSword: '初めての伝説の刀', legendSpirit: '初めての伝説の精霊' }[key] || 'ごほうび'),
+    found: n => change(s => { s.dia += n; return n; }, '図鑑に新しく登録'),
+    complete: el => change(s => { if (s.comp[el]) return 0; s.comp[el] = 1; s.dia += RULE.COMP_DIA; return RULE.COMP_DIA; }, el + 'の精霊がそろった'),
     slotPrice: () => RULE.SLOT_PRICE + RULE.SLOT_UP * Math.round((load().slots - RULE.SLOT0) / RULE.SLOT_STEP),
     buySlots() { const price = this.slotPrice(); return change(s => { if (s.coin < price) return false; s.coin -= price; s.slots += RULE.SLOT_STEP; return true; }); },
     fitSlots: n => change(s => { const need = Math.ceil(n / RULE.SLOT_STEP) * RULE.SLOT_STEP; if (!s.fitted) { s.fitted = 1; s.slots = Math.max(s.slots, need); } }),
@@ -785,7 +788,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     buyGlitter: () => change(s => { if (s.glitter) return true; if (s.coin < RULE.GLITTER_COIN) return false; s.coin -= RULE.GLITTER_COIN; s.glitter = true; return true; }),
     /* かざりの効果。1は光の粉(以前に買った分を引き継ぐ) */
     /* 一度だけのごほうび(剣豪番付)。受け取り済みなら false */
-    reward: (key, coin, dia, fx) => change(s => { if (s.ach[key]) return false; s.ach[key] = 1; s.coin += coin; s.dia += dia; if (fx && !s.fx.includes(fx)) s.fx.push(fx); return true; }),
+    reward: (key, coin, dia, fx) => change(s => { if (s.ach[key]) return false; s.ach[key] = 1; s.coin += coin; s.dia += dia; if (fx && !s.fx.includes(fx)) s.fx.push(fx); return true; }, '章を完全制覇'),
     sellPrice: rank => RULE.SELL[rank] || 1,
     sell(rank) { const n = this.sellPrice(rank); change(s => { s.coin += n; return true; }); return n; },
     exchangeDia: () => change(s => { const today = dayKey(clock()); if (s.exDay !== today) { s.exDay = today; s.exN = 0; } if (s.dia < 1 || s.exN >= RULE.EXCHANGE_MAX) return false; s.exN++; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
@@ -2030,11 +2033,77 @@ function modal(...kids) { const m = $('#modal'); m.firstElementChild.replaceChil
 const closeModal = () => $('#modal').classList.remove('show');
 function confirmBox(text, yes, fn) { modal(h('div', {}, text), h('div', { class: 'row' }, h('button', { onclick: closeModal }, 'やめる'), h('button', { class: 'on', onclick: () => { closeModal(); fn(); } }, yes))); }
 
+/* ダイヤが手に入ったお知らせ。画面が切り替わっても消えないよう、別の幕にする */
+const DIA_MESH = (() => { // ブリリアントカット。上の平らな面・冠・帯・下の尖り
+  const ring = (n, r, y, off) => Array.from({ length: n }, (_, i) => { const a = (i + off) / n * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+  const top = ring(8, .56, -.46, 0), mid = ring(8, .82, -.28, .5), gir = ring(16, 1, -.05, 0), low = ring(8, .5, .48, .5), tip = [0, .95, 0];
+  const f = [top.slice()];
+  for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8, g = k => gir[k % 16];
+    f.push([top[i], top[j], mid[i]], [top[i], mid[(i + 7) % 8], g(2 * i)], [top[i], g(2 * i), mid[i]],
+      [mid[i], g(2 * i), g(2 * i + 1)], [mid[i], g(2 * i + 1), g(2 * i + 2)], [mid[i], g(2 * i + 2), top[j]],
+      [g(2 * i), low[(i + 7) % 8], g(2 * i + 1)], [g(2 * i + 1), low[(i + 7) % 8], low[i]], [g(2 * i + 1), low[i], g(2 * i + 2)], [low[(i + 7) % 8], tip, low[i]]);
+  }
+  return f;
+})();
+function drawDiamond(g, x, y, s, t, spin) {
+  const ca = Math.cos(spin), sa = Math.sin(spin), tl = .34, ct = Math.cos(tl), st = Math.sin(tl);
+  const rot = ([px, py, pz]) => { const a = px * ca - pz * sa, b = px * sa + pz * ca; return [a, py * ct + b * st, -py * st + b * ct]; };
+  const faces = DIA_MESH.map((f, k) => {
+    const v = f.map(rot), c = v.reduce((m, p) => [m[0] + p[0] / v.length, m[1] + p[1] / v.length, m[2] + p[2] / v.length], [0, 0, 0]);
+    const [a, b, d] = v, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const len = Math.hypot(...n) || 1; n = n.map(q => q / len);
+    if (n[0] * c[0] + n[1] * (c[1] - .1) + n[2] * c[2] < 0) n = n.map(q => -q);
+    return { v, n, z: c[2], k };
+  }).sort((a, b) => a.z - b.z);
+  for (const { v, n, k } of faces) {
+    const front = n[2] > 0;
+    const lit = Math.max(0, -n[0] * .45 - n[1] * .65 + n[2] * .6), flick = .5 + .5 * Math.sin(k * 2.7 + spin * 5 + n[0] * 6);
+    const spec = Math.pow(lit, 9) + Math.pow(flick, 14) * .8;
+    const hue = 196 + Math.sin(k * 1.9 + spin * 2) * 26, li = Math.min(97, 26 + lit * 40 + flick * 22 + spec * 40);
+    g.beginPath(); v.forEach(([px, py], i) => g[i ? 'lineTo' : 'moveTo'](x + px * s, y + py * s)); g.closePath();
+    g.fillStyle = `hsla(${hue},95%,${li}%,${front ? .93 : .5})`; g.fill();
+    g.strokeStyle = `rgba(230,252,255,${front ? .55 : .15})`; g.lineWidth = .8; g.stroke();
+  }
+}
+function diaStar(g, x, y, r, a) {
+  if (r <= 0) return;
+  g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath();
+  for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, d = i % 2 ? r * .13 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * d, y + Math.sin(q) * d); }
+  g.fill();
+}
+function diaScene(g, W, H, t) { // 宝石だけを静かに見せる
+  const cx = W / 2, cy = H / 2, R = H * .36, k = 1 - Math.pow(1 - Math.min(1, t / .7), 3);
+  g.clearRect(0, 0, W, H);
+  const glow = g.createRadialGradient(cx, cy, 0, cx, cy, H * .6);
+  glow.addColorStop(0, `rgba(90,200,255,${.28 * k})`); glow.addColorStop(1, 'rgba(90,200,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.globalAlpha = k; drawDiamond(g, cx, cy - R * .2 + (1 - k) * -12 + Math.sin(t * 2) * 2, R, t, k * 2.5 + t * .5); g.globalAlpha = 1;
+  const p = (t - .5) % 2.4; if (p > 0 && p < .6) diaStar(g, cx - R * .45, cy - R * .5, R * .4 * Math.sin(p / .6 * Math.PI), .9);
+}
+function diaNotice() {
+  const list = bank.takeGained(); if (!list.length) return;
+  let box = document.querySelector('.diapop');
+  if (!box) {
+    const cv = h('canvas'), num = h('div', { class: 'dianum' }), ul = h('div', { class: 'dialist' }), ok = h('button', { class: 'on', onclick: () => box.remove() }, '受け取る');
+    box = h('div', { class: 'diapop' }, h('div', { class: 'diabox' }, cv, h('b', {}, 'ダイヤ獲得'), num, ul, ok));
+    box.total = 0; document.body.append(box); SFX.fanfare(false); vib(60);
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'), t0 = performance.now();
+    const loop = now => { if (!box.isConnected) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); diaScene(g, W, H, (now - t0) / 1000); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  box.total += list.reduce((a, x) => a + x.n, 0);
+  box.querySelector('.dianum').textContent = `◇ +${box.total}`;
+  box.querySelector('.dialist').append(...list.map(x => h('div', {}, h('span', {}, x.why), h('b', {}, `◇+${x.n}`))));
+}
 /* 画面の切り替え。戻り値の後始末を必ず呼ぶ */
 let cleanup = null, current = 'title';
 function show(name, ...args) {
   if (cleanup) { cleanup(); cleanup = null; }
   closeModal(); current = name;
+  if (!['forge', 'grind', 'reveal', 'battle'].includes(name)) setTimeout(diaNotice, 0); // 演出中の画面では、見せ場が終わってから
   const el = h('div', { class: 'screen' }); app.replaceChildren(el);
   if (SCREEN_BG[name]) el.style.backgroundImage = `linear-gradient(#0d0b1266,#0d0b12b8),url(img/ui/${SCREEN_BG[name]}.webp),radial-gradient(120% 70% at 50% 20%,#2a1d2e 0,#0d0b12 70%)`;
   cleanup = SCREENS[name](el, ...args) || null;
@@ -2447,7 +2516,7 @@ SCREENS.reveal = (el, sw, opts = {}) => {
     t += dt;
     const phase = Math.min(6, Math.floor(t / .65));
     if (phase !== step) { step = phase; if (!back) { if (phase >= 1 && phase <= 4) SFX.reveal(phase); if (phase === 5) SFX.fanfare(p.value >= 5200); } }
-    if (t > 4.4) panel.style.visibility = 'visible';
+    if (t > 4.4) { panel.style.visibility = 'visible'; diaNotice(); }
     const col = EL_COLOR[p.el], s = Math.min(w * .5 / 96, H * .92 / SPRH);
     const gr = g.createRadialGradient(w * .27, H * .45, 10, w * .27, H * .45, w * .7); gr.addColorStop(0, col + (p.value >= 5200 ? '66' : '33')); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, w, H);
     if (t > 2.6 && p.value >= 5200) { g.save(); g.translate(w * .27, H * .45); g.rotate(now * .2); g.fillStyle = col + '18'; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -H); g.lineTo(30, -H); g.fill(); } g.restore(); }
@@ -3577,6 +3646,7 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       foeStage ? null : cardFor(theirs, () => copySword(theirs, () => result()), h('span', { class: 'sub' }, `写す◇${BANK.RULE.COPY_DIA}`)),
       ...next,
       h('button', { onclick: () => show('title') }, 'ホーム'));
+    diaNotice();
   }
   return () => { if (game) leaveOnline(); stop(); release(); removeEventListener('keydown', keys); removeEventListener('keyup', keyup); document.removeEventListener('visibilitychange', vis); };
 };
