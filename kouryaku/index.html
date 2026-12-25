@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>俺の一振り 攻略Wiki</title>
+<meta name="claude:search" content="刀を削って戦うゲーム「俺の一振り」の攻略サイト。下のタブで精霊ランキング、形のTier表、おすすめ組み合わせ、ダイヤとコインの集め方、ボス攻略を読める。">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sumi:#0d0b12;--tetsu:#1a1622;--line:#3a3246;--washi:#f4ecdc;--sub:#a99fb4;--kin:#e8b84a;--shu:#d8402f;--m:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--sumi)}body{margin:0;color:var(--washi);font:14px/1.7 -apple-system,'Hiragino Kaku Gothic ProN',sans-serif;background:var(--sumi);padding-bottom:calc(84px + env(safe-area-inset-bottom));word-break:break-word}
+main,.hero{max-width:620px;margin:auto}
+h1,h2,h3,.m{font-family:var(--m);font-weight:800;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{position:relative;height:430px;overflow:hidden;background:center 30%/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0b1200 45%,#0d0b12 97%)}
+.hero .drg{position:absolute;width:112%;left:-2%;top:104px;z-index:1;filter:drop-shadow(0 0 28px #ff5a1f88);animation:br 5s ease-in-out infinite alternate}
+@keyframes br{to{transform:translateY(-9px) scale(1.02)}}
+.hero .logo{position:absolute;width:72%;max-width:340px;left:50%;translate:-50% 0;top:8px;z-index:2}
+.hero h1{position:absolute;z-index:2;left:0;right:0;bottom:12px;text-align:center;font-size:30px;letter-spacing:.3em;text-indent:.3em;background:linear-gradient(#fff6d8,#e8b84a 55%,#9a6a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000)}
+.hero h1 small{display:block;font-size:12px;letter-spacing:.08em;-webkit-text-fill-color:#f4ecdc}
+.page{display:none;padding:0 14px}.page.on{display:block;animation:in .25s}@keyframes in{from{opacity:0}}
+.ttl{display:flex;align-items:center;gap:12px;font-size:21px;margin:28px 0 12px;text-align:center;justify-content:center}
+.ttl::before,.ttl::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--kin))}.ttl::after{scale:-1 1}
+.lead{color:var(--sub);font-size:13px;text-align:center;margin:-4px 0 14px}
+.frame{border:1px solid #8a6a2c;outline:1px solid #8a6a2c55;outline-offset:3px;background:linear-gradient(#221c2c,#16121e);border-radius:4px;padding:14px;margin:14px 3px}
+.step{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}
+.step i{flex:none;font:800 18px var(--m);font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--shu);box-shadow:inset 0 0 0 2px #fff3}
+.step b{color:var(--kin)}
+.el炎{--c:#ff6b3d}.el水{--c:#3fb6ff}.el自然{--c:#5fd068}.el光{--c:#ffd84d}.el闇{--c:#b07cff}
+.badge{display:inline-block;font:800 11px var(--m);color:var(--sumi);background:var(--c,var(--kin));border-radius:2px;padding:0 6px;margin-right:4px;line-height:1.7}
+.rk{background:none;border:1px solid var(--c,var(--kin));color:var(--c,var(--kin))}
+.podium{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.pod{position:relative;border:1px solid var(--c);border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 38%,#16121e),#16121e 72%);text-align:center;padding:8px 6px 10px}
+.pod img{width:100%;height:120px;object-fit:contain}.pod b{display:block;font:800 15px var(--m)}
+.pod em{position:absolute;left:8px;top:2px;font:800 30px var(--m);font-style:normal;color:var(--kin);text-shadow:0 2px 4px #000}
+.pod.first{grid-column:1/-1}.pod.first img{height:230px}.pod.first b{font-size:23px}.pod.first em{font-size:52px}
+.pct{font:800 22px var(--m);color:var(--kin)}.pct small{font-size:12px}
+.row{display:flex;width:100%;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.row .no{width:26px;text-align:center;font:800 16px var(--m);color:var(--sub)}
+.row img{width:56px;height:56px;object-fit:contain;flex:none}.row .g{flex:1;min-width:0}.row .g b{font:800 15px var(--m)}
+.bar{display:block;height:5px;background:#ffffff14;border-radius:3px;margin-top:4px;overflow:hidden}.bar s{display:block;height:100%;background:linear-gradient(90deg,#0000,var(--c,var(--kin)))}
+.chips{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.chips button{font:800 14px var(--m);min-width:46px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:3px;color:var(--c,var(--washi))}
+.chips button.on{background:var(--c,var(--washi));border-color:var(--c,var(--washi));color:var(--sumi)}
+.tier{display:flex;margin:8px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--tetsu)}
+.plate{flex:none;width:44px;display:grid;place-items:center;font:800 21px var(--m);background:var(--p);color:#fff;text-shadow:0 1px 3px #000a;box-shadow:inset 0 0 0 3px #ffffff22}
+.tSS{--p:linear-gradient(160deg,#ff6a3d,#8d0f18)}.tS{--p:linear-gradient(160deg,#f2c14e,#8a5a12)}.tA{--p:linear-gradient(160deg,#a56bff,#3d1f78)}.tB{--p:linear-gradient(160deg,#3f8fd8,#15355c)}.tC{--p:linear-gradient(160deg,#77727f,#35313d)}
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+.grid button{display:flex;flex-direction:column;align-items:center;padding:6px 0 3px;border-radius:4px;background:radial-gradient(circle at 50% 40%,#3b3350,#201a2a)}
+.grid span{font-size:10px;line-height:1.4;text-align:center}
+.blade{filter:drop-shadow(0 0 3px #9fd4ff88)}
+.combo{display:block;width:100%;margin:12px 0;border:1px solid var(--line);border-radius:6px;background:linear-gradient(105deg,color-mix(in srgb,var(--c) 25%,#16121e),#16121e 65%);padding:8px 12px}
+.combo .pair{display:flex;align-items:center;justify-content:space-between}.combo img{width:118px;height:96px;object-fit:contain}
+.combo .x{font:800 22px var(--m);color:var(--sub)}.combo .nm{font:800 15px var(--m)}
+.meter{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}.meter b{font-family:var(--m)}.meter .bar{grid-column:1/-1;height:8px}.meter small{color:var(--sub);grid-column:1/-1}
+.check{display:flex;gap:12px;align-items:center;width:100%;padding:11px 0;border-bottom:1px solid var(--line)}
+.check i{width:24px;height:24px;flex:none;border:2px solid var(--kin);border-radius:3px;display:grid;place-items:center;font:800 15px var(--m);font-style:normal}
+.check[aria-pressed=true]{color:var(--sub);text-decoration:line-through}.check[aria-pressed=true] i{background:var(--shu);border-color:var(--shu);color:#fff;rotate:-8deg}.check[aria-pressed=true] i::after{content:"済"}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font:800 15px var(--m)}details p{margin:8px 0 0;color:#d8d0e2}
+.chap{height:118px;margin:14px -14px 0;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 16px;background:linear-gradient(#0d0b1200,#0d0b12),var(--bg) center 38%/cover}
+.chap h3{font-size:25px;color:var(--c);text-shadow:0 2px 6px #000}
+.boss{display:flex;gap:12px;align-items:center;margin:8px 0;background:var(--tetsu);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.boss>img{width:96px;height:96px;object-fit:cover}.boss b{font:800 15px var(--m)}.boss .st{color:var(--kin);letter-spacing:2px}.boss .st i{color:#453c54;font-style:normal}
+.minis{display:flex;gap:10px;font-size:11px;color:var(--sub)}.minis button{display:flex;align-items:center;gap:2px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:#120f19f2;border-top:1px solid #8a6a2c;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{text-align:center;font-size:10px;color:var(--sub)}nav b{display:block;font:800 19px/1.5 var(--m);width:34px;margin:auto;border-radius:50%}
+nav button.on{color:var(--kin)}nav button.on b{background:var(--shu);color:#fff}
+dialog{width:min(100%,620px);max-width:100%;max-height:86vh;margin:auto auto 0;border:0;border-top:2px solid var(--kin);border-radius:16px 16px 0 0;background:#191422;color:var(--washi);padding:16px 18px calc(24px + env(safe-area-inset-bottom));text-align:center}
+dialog[open]{animation:up .25s ease-out}@keyframes up{from{translate:0 40%}}dialog::backdrop{background:#000b}
+dialog ul{text-align:left;padding-left:20px}dialog .close{display:block;width:100%;text-align:center;border:1px solid var(--kin);border-radius:4px;padding:10px;margin-top:14px;font:800 15px var(--m)}
+dialog .art{width:100%;height:240px;object-fit:contain}
+</style>
+<header class="hero" id="hero"><img class="logo" data-img="logo" alt="俺の一振り"><img class="drg" data-img="a50" alt="滅龍バハムート"><h1>攻略指南書<small>2026年12月25日版</small></h1></header>
+<main>
+<section class="page" id="top">
+  <div class="frame"><h2 style="text-align:center;font-size:19px">迷ったらコレ</h2>
+    <div class="step"><i>壱</i><div><b>はじまりのガチャ(無料)</b>で限定精霊をもらう</div></div>
+    <div class="step"><i>弐</i><div>鍛えは<b>88点以上</b>を狙う。S精霊が25%になる</div></div>
+    <div class="step"><i>参</i><div><b>本日の修行</b>は毎日。ダイヤが5個もらえる</div></div>
+  </div>
+  <h2 class="ttl">最強精霊 三傑</h2><div class="podium" id="pod3"></div>
+  <h2 class="ttl">序盤の進め方</h2>
+  <div class="frame">
+    <div class="step"><i>一</i><div>はじまりのガチャで限定精霊の勾玉を入手</div></div>
+    <div class="step"><i>二</i><div>精霊と同じ属性の刀を打つ<br><small style="color:var(--sub)">炎=バハムート　水=丁半河童　自然=ぽん吉<br>光=カノン　闇=ビン爺</small></div></div>
+    <div class="step"><i>三</i><div>本日の修行でダイヤを集め、勾玉を宿す(◇3)</div></div>
+    <div class="step"><i>四</i><div>その刀で剣豪番付に挑む</div></div>
+  </div>
+  <h2 class="ttl">よくある質問</h2>
+  <details><summary>形と精霊、どっちが大事？</summary><p>精霊です。調査では、形より精霊の差の方が大きく出ました。</p></details>
+  <details><summary>削らない鉄塊は？</summary><p>最下位でした。削りましょう。</p></details>
+  <details><summary>鍛え直しはアリ？</summary><p>◇3で鍛えの点が入れ替わります。下がることもあるので、強い精霊がいて点が低い刀向けです。</p></details>
+  <details><summary>鍛えのコツは？</summary><p>輪が重なる瞬間に叩く。早叩きはヒビと減点。焼き入れは内側の枠で水に入れると鍛え+4。10本以内にA以上、30本以内にSが確定する救済もあります。</p></details>
+  <details><summary>対戦の操作は？</summary><p>↑上段斬り　↓袈裟斬り　→突き　←飛び退く<br>斬られる直前にタップで弾き返し、長押しで防御。ゲージ満タンで必殺技。</p></details>
+  <details><summary>この順位はどう調べた？</summary><p>ゲーム本体の対戦プログラムで、CPU同士を20万戦以上戦わせました。弾き返しが上手い人が操作すると結果は変わります。形は見本の形での数値です。限定精霊はガチャや玉鋼でのみ入手できます。アップデートで順位は変わることがあります。</p></details>
+</section>
+<section class="page" id="spirit"><h2 class="ttl">精霊ランキング</h2><p class="lead">同じ形どうしで色々な精霊と戦った勝率。タップで詳細</p><div class="chips" id="elf"></div><div id="splist"></div></section>
+<section class="page" id="shape"><h2 class="ttl">形のTier表</h2><p class="lead">全75種の総当たり(精霊なし)。タップで削り方</p><div id="tiers"></div></section>
+<section class="page" id="combo"><h2 class="ttl">環境最強の組み合わせ</h2><p class="lead">精霊は抽選。狙うなら勾玉か継承で宿す</p><div id="best"></div><h2 class="ttl">低レアでも勝てる</h2><p class="lead">C・B精霊なら闇が当たり</p><div id="beg"></div></section>
+<section class="page" id="farm">
+  <h2 class="ttl">今日やること</h2><p class="lead">押すと印が付き、日付が変わると戻ります</p><div id="todo"></div>
+  <h2 class="ttl">ダイヤの集め方</h2><div id="dia"></div>
+  <div class="frame"><b class="m" style="color:var(--kin)">裏ワザ級テク</b><br>無料の5本は毎回ちがう形を削る。新しい形2つと新しい精霊で、1本から最大3個。</div>
+  <div class="frame"><b class="m" style="color:var(--kin)">ダイヤの使い道</b><br>1. 限定精霊の勾玉を宿す(◇3)<br>2. 型を買う(◇1)。その形を初めて打てば図鑑で◇1戻る<br>3. ダイヤガチャ(◇5、限定は15%)</div>
+  <h2 class="ttl">コインの集め方</h2><div id="coin"></div>
+  <div class="frame">手放し額は伝説8・大業物5・業物3・良品2・数打ち1。図鑑の登録は手放しても残ります。ダイヤ交換(◇1で20枚、1日3回)は急ぎの時だけ。</div>
+</section>
+<section class="page" id="boss"><h2 class="ttl">番付ボス攻略</h2><p class="lead">★が多いほど強敵。光・闇の章は鍛え95とS精霊を用意してから(★もその条件。他の章は鍛え70)</p><div id="bosses"></div></section>
+</main>
+<nav id="nav"></nav>
+<dialog id="dlg" aria-label="詳細"></dialog>
+<script src="img.js"></script>
+<script src="data.js"></script>
+<script>
+const D=window.DATA,IMG=window.IMG,$=s=>document.querySelector(s);
+document.querySelectorAll('[data-img]').forEach(e=>e.src=IMG[e.dataset.img]);$('#hero').style.backgroundImage=`url(${IMG.s_fire})`;
+const byShape=Object.fromEntries(D.shapes.map(s=>[s.k,s])),bySp=Object.fromEntries(D.spirits.map(s=>[s.n,s]));
+const COL={炎:'#ff6b3d',水:'#3fb6ff',自然:'#5fd068',光:'#ffd84d',闇:'#b07cff'};
+const blade=(s,w)=>`<svg class="blade" viewBox="0 0 96 160" width="${w}" height="${w*1.6}" aria-hidden="true"><path fill="url(#steel)" d="${s.d}"/></svg>`;
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute"><linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#8fa6c4"/><stop offset="1" stop-color="#eef6ff"/></linearGradient></svg>');
+const badge=s=>`<span class="badge">${s.e}</span><span class="badge rk">${s.r}</span>`;
+const pod=(s,i)=>`<button class="pod el${s.e} ${i?'':'first'}" data-sp="${s.n}"><em>${['壱','弐','参'][i]}</em><img src="${IMG['a'+s.a]}" alt=""><b>${s.n}</b>${badge(s)}<div class="pct">${s.v}<small>%</small></div></button>`;
+const row=(s,i)=>`<button class="row el${s.e}" data-sp="${s.n}"><span class="no">${i+1}</span><img loading="lazy" src="${IMG['t'+s.a]}" alt=""><span class="g"><b>${s.n}</b><br>${badge(s)}<span class="bar"><s style="width:${s.v}%"></s></span></span><span class="pct">${s.v}<small>%</small></span></button>`;
+$('#pod3').innerHTML=D.spirits.slice(0,3).map(pod).join('');
+let el='全';
+function spirits(){
+  $('#elf').innerHTML=['全','炎','水','自然','光','闇'].map(e=>`<button class="el${e} ${e===el?'on':''}" data-el="${e}">${e}</button>`).join('');
+  const l=D.spirits.filter(s=>el==='全'||s.e===el);
+  $('#splist').innerHTML=`<div class="podium">${l.slice(0,3).map(pod).join('')}</div>`+l.slice(3).map((s,i)=>row(s,i+3)).join('');
+}
+spirits();
+const tier=v=>v>=64?'SS':v>=60?'S':v>=55?'A':v>=44?'B':'C';
+$('#tiers').innerHTML=['SS','S','A','B','C'].map(t=>`<div class="tier t${t}"><div class="plate">${t}</div><div class="grid">${D.shapes.filter(s=>tier(s.v)===t).map(s=>`<button data-sh="${s.k}">${blade(s,30)}<span>${s.n}</span></button>`).join('')}</div></div>`).join('');
+const combo=c=>{const s=bySp[c.s],h=byShape[c.k];return `<div class="combo el${s.e}"><div class="pair"><button data-sh="${h.k}" aria-label="${h.n}">${blade(h,52)}</button><span class="x">×</span><button data-sp="${s.n}" aria-label="${s.n}"><img loading="lazy" src="${IMG['a'+s.a]}" alt=""></button><span class="pct">${c.v}<small>%</small></span></div><div class="nm">${h.n} × ${s.n}</div>${badge(s)}</div>`};
+$('#best').innerHTML=D.best.map(combo).join('');$('#beg').innerHTML=D.beg.map(combo).join('');
+const meter=(n,v,w,note)=>`<div class="meter"><b>${n}</b><b style="color:var(--kin)">${v}</b><span class="bar"><s style="width:${w}%"></s></span>${note?`<small>${note}</small>`:''}</div>`;
+$('#dia').innerHTML=meter('本日の修行','毎日 ◇5',100,'3連戦。有利な属性の刀で行くと楽')+meter('図鑑に新登録','各 ◇1',80,'形75種と精霊55体')+meter('番付の章を完全制覇','◇3 × 5章',48)+meter('1属性の通常精霊10体','◇2 × 5属性',34)+meter('7日連続ログイン','◇1',20)+meter('50勝・100勝、初の伝説の刀と精霊','各 ◇1',12);
+$('#coin').innerHTML=meter('無料の5本を打って手放す','毎日 約21〜25枚',100,'いらない刀は手放す')+meter('本日の修行','毎日 10枚',42)+meter('ログイン','毎日 5枚',21)+meter('番付ボスの初制覇','10〜15枚',55,'一度きり。全部で177枚');
+const TODO=['ログインする','無料ガチャを引く','無料で5本打つ(形を変える)','本日の修行をクリアする','いらない刀を手放す'];
+const day=new Date().toDateString();let done=[];try{const s=JSON.parse(localStorage.getItem('kouryaku_todo'));if(s&&s.day===day)done=s.done}catch(e){}
+function todo(){$('#todo').innerHTML=TODO.map((t,i)=>`<button class="check" data-todo="${i}" aria-pressed="${done.includes(i)}"><i></i>${t}</button>`).join('')}todo();
+const CH=[['炎','fire'],['水','water'],['自然','nature'],['光','light'],['闇','dark']];
+$('#bosses').innerHTML=CH.map(([e,f],c)=>{const u=D.boss[c*3].use;return `<div class="chap el${e}" style="--bg:url(${IMG['s_'+f]})"><h3>${e}の章</h3><span><span class="badge el${u}">${u}の刀</span>で挑む</span></div>`+D.boss.slice(c*3,c*3+3).map((b,j)=>`<div class="boss"><img loading="lazy" src="${IMG['b'+(c*3+j+1)]}" alt=""><div><b>${b.n}</b><div class="st" aria-label="強さ${b.star}">${'★'.repeat(b.star)}<i>${'★'.repeat(5-b.star)}</i></div><div class="minis">${b.top.map(k=>`<button data-sh="${k}">${blade(byShape[k],14)}${byShape[k].n}</button>`).join('')}</div></div></div>`).join('')}).join('');
+const TABS=[['top','城','トップ'],['spirit','霊','精霊'],['shape','刀','形Tier'],['combo','合','組合せ'],['farm','宝','集め方'],['boss','鬼','ボス']];
+$('#nav').innerHTML=TABS.map(([id,k,n])=>`<button data-tab="${id}"><b>${k}</b>${n}</button>`).join('');
+function show(){const id=TABS.some(t=>'#'+t[0]===location.hash)?location.hash.slice(1):'top';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});$('#hero').style.display=id==='top'?'':'none';scrollTo(0,0)}
+addEventListener('hashchange',show);show();
+const dlg=$('#dlg');
+function open(h){dlg.innerHTML=h+'<button class="close">閉じる</button>';dlg.showModal();dlg.scrollTop=0}
+document.addEventListener('click',e=>{
+  if(e.target===dlg||e.target.closest('.close'))return dlg.close();
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){location.hash=d.tab;show()}
+  else if(d.el){el=d.el;spirits()}
+  else if(d.todo){const i=+d.todo;done=done.includes(i)?done.filter(x=>x!==i):[...done,i];try{localStorage.setItem('kouryaku_todo',JSON.stringify({day,done}))}catch(x){}todo()}
+  else if(d.sp){const s=bySp[d.sp];open(`<div class="el${s.e}"><img class="art" src="${IMG['a'+s.a]}" alt=""><h2>${s.n}</h2>${badge(s)}<p>${s.d}</p><div class="pct">勝率 ${s.v}<small>%</small></div></div>`)}
+  else if(d.sh){const s=byShape[d.sh];open(`${blade(s,90)}<h2>${s.n}</h2><span class="badge">${tier(s.v)}ランク</span><div class="pct">勝率 ${s.v}<small>%</small></div><p><b class="m">必殺「${s.sk}」</b><br>${s.sd}</p><b class="m" style="color:var(--kin)">削り方のコツ</b><ul>${s.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`)}
+});
+</script></body></html>
