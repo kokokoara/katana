@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>俺の一振り テストプレイ</title></head>
+<body style="background:#0d0b12;color:#e9dcc0;font-family:sans-serif;text-align:center;padding:40px 16px"><p id="msg">読み込み中…</p>
+<script>
+/* 本体を読み込み、保存先を分けて(本編のセーブに触れない)、テスト用の画面を足して起動する。
+   本体が更新されれば、デモの戦いも自動で最新になる。 */
+(async () => {
+  try {
+    const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); });
+    let [game, demo] = await Promise.all([get('../index.html'), get('demo.js')]);
+    const swap = (from, to) => { if (!game.includes(from)) throw new Error('本体の作りが変わりました: ' + from); game = game.split(from).join(to); };
+    swap("'kezu.'", "'kezudemo.'");
+    swap("['kezu.vault', 'kezu.bank']", "['kezudemo.vault', 'kezudemo.bank']");
+    swap('const enabled = !/claude/.test(location.hostname);', 'const enabled = false;');
+    const end = game.lastIndexOf('<\/script>');
+    game = game.slice(0, end) + demo + '\n' + game.slice(end);
+    game = game.replace(/<head[^>]*>/, m => m + '<base href="../"><meta name="robots" content="noindex">');
+    document.open(); document.write(game); document.close();
+  } catch (e) { document.getElementById('msg').textContent = 'デモを読み込めませんでした。' + e.message; }
+})();
+</script></body></html>
