@@ -163,7 +163,7 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='48ba0401';
+const BUILD='ad498911';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -968,13 +968,14 @@ function emit(st, type, side, data) { st.ev.push({ type, side, ...data }); }
 
 /* 総当たりで勝率が高すぎた形は、与えるダメージを抑える */
 const BALANCE = { suna: .83, yukidaruma: .89, tanto: .84, art: .9, namiha: .93, d9: .96, heiban: .94, ie: .92, tate: .94 };
+const REVIVE_BACK = .5; // 鳳凰が復活した時の火柱だけ半分(強すぎたため)
 function damage(st, o, v, kind) {
   if (st.over) return 0;
   v *= BALANCE[st.f[1 - o.side].p.keys[0]] || 1;
   v = Math.max(1, Math.round(v));
   o.hp = Math.max(0, o.hp - v);
   emit(st, 'dmg', o.side, { v, kind });
-  if (o.hp <= 0 && o.revive) { o.revive = false; o.hp = 35; o.state = 'idle'; emit(st, 'revive', o.side); summon(st, o.side, 'blast', 3); }
+  if (o.hp <= 0 && o.revive) { o.revive = false; o.hp = 35; o.state = 'idle'; emit(st, 'revive', o.side); summon(st, o.side, 'blast', 3, REVIVE_BACK); }
   return v;
 }
 function wear(st, f, v) {
@@ -1302,9 +1303,9 @@ const ATK = {
   forest:{n:3,total:1,add:'lick'}, roar:{n:2,total:1.15,add:'stagger'}, tails:{n:9,total:.85,add:'lick'},
 };
 const RPOW = [.85, 1.2, 1.65, 2.1];
-function summon(st, from, style, rar) {
+function summon(st, from, style, rar, mult = 1) {
   const d = ATK[style];
-  for (let i = 0; i < d.n; i++) st.fam.push({ from, style, rar, t: 36 + i * 7, first: i === 0, last: i === d.n - 1 });
+  for (let i = 0; i < d.n; i++) st.fam.push({ from, style, rar, mult, t: 36 + i * 7, first: i === 0, last: i === d.n - 1 });
 }
 function famHit(st, h) {
   const a = st.f[h.from], o = st.f[1 - h.from], d = ATK[h.style];
@@ -1312,7 +1313,7 @@ function famHit(st, h) {
   emit(st, 'fam', o.side, { style: h.style, first: h.first, last: h.last, from: h.from });
   if (o.shield > 0) { if (h.last) { o.shield--; emit(st, 'block', o.side, { text: '完全防御' }); } return; }
   const guard = o.state === 'guard' ? .4 : 1;
-  const v = damage(st, o, (5 + a.p.atk * .035) * RPOW[h.rar] * d.total / d.n * guard, 'spirit');
+  const v = damage(st, o, (h.mult || 1) * (5 + a.p.atk * .035) * RPOW[h.rar] * d.total / d.n * guard, 'spirit');
   if (d.add === 'drain' || d.add === 'lick') a.hp = Math.min(100, a.hp + v * (d.add === 'lick' ? .5 : 1));
   if (!h.last || guard < 1) return;
   if (d.add === 'burn') o.buff.burning = 3 * TPS;
