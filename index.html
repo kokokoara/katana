@@ -746,8 +746,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
 'use strict';
 const BANK = (() => {
 const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, KATA_DIA: 1, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_TIER: [0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3], HILT_PRICE: [null, { coin: 150 }, { coin: 200 }, { dia: 5 }], GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2, CHALLENGE_DIA: 5, EXCHANGE_MAX: 3, TAKARA_COIN: 30, TAKARA_COIN10: 280, GACHA_COIN: 20, GACHA_COIN10: 150, GACHA_DIA: 5, TAMA_RATE: .03, TAMA_PITY: 40, S_PITY: 30, LIMITED_RATE: .15 };
-/* はじめの5日間ボーナス。全員 2026-12-26 が1日目。開かなかった日の分は、次に開いた時にまとめて渡す */
-const STARTER_FROM = '2026-12-26';
+/* はじめの5回のログインボーナス。ログインした日ごとに1日分ずつ進む(日が空いてもよい。前からの人も1日目から) */
 const STARTER = [{ dia: 50 }, { coin: 100 }, { tama: 10 }, { coin: 100 }, { dia: 50 }];
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]];
@@ -792,11 +791,11 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       return { coin: RULE.LOGIN_COIN, dia, streak: s.streak };
     }),
     starter: () => change(s => {
-      const n = s.firstN || 0, due = Math.min(STARTER.length, dayNo(dayKey(clock())) - dayNo(STARTER_FROM) + 1);
-      if (n >= due) return null;
-      for (const g of STARTER.slice(n, due)) { s.coin += g.coin || 0; s.dia += g.dia || 0; s.tama = (s.tama || 0) + (g.tama || 0); }
-      s.firstN = due;
-      return { from: n + 1, day: due };
+      const today = dayKey(clock()), n = s.firstN || 0; const last = s.firstDay || (n ? '2026-12-26' : ''); // まとめ渡しの版で受け取った人は日付が残っていない
+      if (n >= STARTER.length || last === today) return null;
+      const g = STARTER[n]; s.firstN = n + 1; s.firstDay = today;
+      s.coin += g.coin || 0; s.dia += g.dia || 0; s.tama = (s.tama || 0) + (g.tama || 0);
+      return { day: s.firstN, ...g };
     }),
     win: () => change(s => {
       s.wins++; let dia = 0;
@@ -2090,19 +2089,19 @@ function starterBonus(first, daily) {
   const art = g => g.dia ? diaIcon() : g.tama ? 'img/ui/orb_tama.webp' : 'img/ui/icon_shop.webp';
   const stamp = () => h('i', { class: 'ststamp' }, '済');
   const tiles = BANK.STARTER.map((g, i) => {
-    const day = i + 1, state = day < first.from ? ' done' : day <= first.day ? ' now' : '';
+    const day = i + 1, state = day < first.day ? ' done' : day === first.day ? ' now' : '';
     return h('div', { class: 'sttile' + state + (day === 5 ? ' last' : '') + (g.dia ? ' kdia' : g.tama ? ' ktama' : ' kcoin') },
       h('span', { class: 'stday' }, `${day}日目`), h('div', { class: 'start' }, h('img', { src: art(g), alt: '' })),
-      h('div', { class: 'stnum' }, h('small', {}, g.dia ? 'ダイヤ' : g.tama ? '玉鋼' : 'コイン'), h('b', {}, g.dia ? `${g.dia}個` : g.tama ? `${g.tama}個` : `${g.coin}枚`)), day < first.from ? stamp() : null);
+      h('div', { class: 'stnum' }, h('small', {}, g.dia ? 'ダイヤ' : g.tama ? '玉鋼' : 'コイン'), h('b', {}, g.dia ? `${g.dia}個` : g.tama ? `${g.tama}個` : `${g.coin}枚`)), day < first.day ? stamp() : null);
   });
   const btn = h('button', { class: 'main stbtn', onclick: () => {
-    btn.disabled = true; for (const now of tiles.slice(first.from - 1, first.day)) { now.append(stamp()); now.classList.add('got'); } SFX.hammer(true); vib(60);
+    btn.disabled = true; const now = tiles[first.day - 1]; now.append(stamp()); now.classList.add('got'); SFX.hammer(true); vib(60);
     setTimeout(() => box.remove(), 900);
   } }, '受け取る');
   const box = h('div', { class: 'stpop', role: 'dialog', 'aria-label': '初回ログイン特典' }, h('div', { class: 'stbox' },
-    h('div', { class: 'sthead' }, h('span', {}, '初回ログイン特典'), h('b', {}, '五日間の贈り物'), h('em', {}, first.from < first.day ? `${first.from}〜${first.day}日目をまとめてお届け` : first.day < 5 ? `本日は${first.day}日目` : '本日は最終日')),
+    h('div', { class: 'sthead' }, h('span', {}, '初回ログイン特典'), h('b', {}, '五日間の贈り物'), h('em', {}, first.day < 5 ? `本日は${first.day}日目` : '本日は最終日')),
     h('div', { class: 'stgrid' }, tiles),
-    h('div', { class: 'stnote' }, first.day < 5 ? ['日をあけても大丈夫です。', h('br'), '受け取っていない分は、次に開いた時にまとめて届きます。'] : 'これで五日分の特典がすべてそろいます。', daily ? h('div', { class: 'stdaily' }, daily) : null),
+    h('div', { class: 'stnote' }, first.day < 5 ? ['日をあけても大丈夫です。', h('br'), '次に遊んだ日に、続きを受け取れます。'] : 'これで五日分の特典がすべてそろいます。', daily ? h('div', { class: 'stdaily' }, daily) : null),
     btn));
   document.body.append(box);
 }
