@@ -127,6 +127,7 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 .gcell .gcoin{width:60px;height:60px;font-size:24px}
 .hiltbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px}.gcell .hilticon{max-height:64px}.gcell .gfx canvas{max-width:100%;max-height:70px}
 .diapop{position:fixed;inset:0;z-index:80;background:#05040ab8;display:flex;align-items:center;justify-content:center;padding:24px}.diabox{width:100%;max-width:290px;text-align:center;border:1px solid #ffffff26;border-radius:16px;background:#14111f;padding:12px 18px 16px;display:flex;flex-direction:column;gap:8px;animation:diain .25s ease}.diabox canvas{width:100%;height:100px}.diabox>b{font-size:14px;letter-spacing:.2em;color:#cfc9e8}@keyframes diain{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.dianum{font-size:26px;font-weight:900;color:#9fe8ff}.dialist{max-height:22vh;overflow:auto}.dialist div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#bdb8d6;border-top:1px solid #ffffff14;padding:5px 2px}.dialist b{color:#9fe8ff;font-weight:600}.diabox button{width:100%}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vtile{min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding:12px;border:1px solid #6a5a3a;border-radius:14px;background-size:cover;background-position:center;text-align:left}.vtile b{font-size:20px;text-shadow:0 1px 6px #000}.vtile span{font-size:12px;color:#d8d0ea}.vtile.big{grid-column:1/-1;min-height:230px;border-color:#e8b84a}.vtile.big b{font-size:34px}.vtile.orb{background-color:#000;background-repeat:no-repeat;background-size:100% 100%,auto 100%!important;background-position:center,right center!important}.vtile.wide{grid-column:1/-1;min-height:110px}
 .gcard.hot{border-color:#ff7ad9;box-shadow:0 0 18px #ff7ad955}.gcard .row button{flex:1}
 .ghero{width:100%;height:230px;flex:none;border-radius:14px;border:1px solid #3d3560;display:block}
 .gov{position:fixed;inset:0;z-index:60;background:#050409;overflow:hidden}.gcv{position:absolute;inset:0;width:100%;height:100%}
@@ -1986,7 +1987,7 @@ function expandVault(after) {
 /* 刀を打ち始められるか。だめなら理由を出す */
 function startForge() {
   const q = loadPending(); if (q) { work = q; show('forge'); return; }
-  if (vaultFull()) { modal(h('b', {}, '刀掛けがいっぱい'), h('div', { class: 'sub' }, '刀蔵で刀を手放すか、刀掛けを増やしてください。'), h('button', { class: 'on', onclick: () => expandVault(() => show('material')) }, '刀掛けを増やす'), h('button', { onclick: () => show('vault') }, '刀蔵へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
+  if (vaultFull()) { modal(h('b', {}, '刀掛けがいっぱい'), h('div', { class: 'sub' }, '刀蔵で刀を手放すか、刀掛けを増やしてください。'), h('button', { class: 'on', onclick: () => expandVault(() => show('material')) }, '刀掛けを増やす'), h('button', { onclick: () => show('swords') }, '刀蔵へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
   if (!bank.canForge()) { modal(h('b', {}, '今日の無料分は打ち終えた'), h('div', { class: 'sub' }, `6本目からはコイン${BANK.RULE.FORGE_COIN}枚。コインは本日の修行、剣豪番付、ログイン、刀の手放しでもらえます。`), h('button', { class: 'on', onclick: () => show('challenge') }, '本日の修行へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
   show('material');
 }
@@ -2105,12 +2106,13 @@ function show(name, ...args) {
   closeModal(); current = name;
   if (!['forge', 'grind', 'reveal', 'battle'].includes(name)) setTimeout(diaNotice, 0); // 演出中の画面では、見せ場が終わってから
   const el = h('div', { class: 'screen' }); app.replaceChildren(el);
-  if (SCREEN_BG[name]) el.style.backgroundImage = `linear-gradient(#0d0b1266,#0d0b12b8),url(img/ui/${SCREEN_BG[name]}.webp),radial-gradient(120% 70% at 50% 20%,#2a1d2e 0,#0d0b12 70%)`;
+  const tab = ['swords', 'tama', 'decor', 'scrolls'].includes(name) ? 'vault' : name; // 刀蔵の中の画面
+  if (SCREEN_BG[tab]) el.style.backgroundImage = `linear-gradient(#0d0b1266,#0d0b12b8),url(img/ui/${SCREEN_BG[tab]}.webp),radial-gradient(120% 70% at 50% 20%,#2a1d2e 0,#0d0b12 70%)`;
   cleanup = SCREENS[name](el, ...args) || null;
-  if (TABS.some(t => t[0] === name)) el.append(h('nav', {}, TABS.map(([k, n, mark, art]) => {
+  if (TABS.some(t => t[0] === tab)) el.append(h('nav', {}, TABS.map(([k, n, mark, art]) => {
     const im = h('img', { alt: '', src: `img/ui/${art}.webp` });
     im.addEventListener('error', () => im.replaceWith(h('i', {}, mark)), { once: true });
-    return h('button', { class: k === name ? 'on' : '', onclick: () => show(k) }, im, n);
+    return h('button', { class: k === tab ? 'on' : '', onclick: () => show(k) }, im, n);
   })));
 }
 const SCREEN_BG = { gacha: 'bg_gacha', material: 'bg_forge', dungeon: 'bg_road', vault: 'bg_vault', shop: 'bg_shop' };
@@ -2374,7 +2376,7 @@ SCREENS.forge = el => {
   const sparks = [], steam = [];
   const cv = h('canvas', { style: 'width:100%;flex:1;min-height:0' });
   const btn = h('button', { class: 'main', style: 'margin:10px 16px 16px;padding:26px' }, '鍛え始める');
-  el.append(head('鍛える', redo ? 'vault' : 'grind'), cv, btn);
+  el.append(head('鍛える', redo ? 'swords' : 'grind'), cv, btn);
   const now = () => performance.now() / 1000;
   const hit = q => { beat++; SFX.hammer(q > .5); vib(25); flash = .25; for (let i = 0; i < 8 + q * 22; i++) sparks.push({ x: 0, y: 0, vx: (Math.random() - .5) * 500, vy: -Math.random() * 350, l: .7 }); score += q; msg = q > .85 ? '会心！' : q > .5 ? 'よし' : q > 0 ? '甘い' : '空振り';
     lock(); if (beat >= BEATS_N) { phase = 'odds'; t0 = now(); btn.textContent = '炉に入れる'; msg = `鍛え ${work.forge}点`; } else target = now() + gaps[beat]; };
@@ -2400,7 +2402,7 @@ SCREENS.forge = el => {
     const d = Math.abs(work.quench - 50), perfect = d <= 6;
     if (perfect) work.forge = Math.min(100, work.forge + 4);
     result = commitForge();
-    if (!result) { toast('ダイヤが足りません'); show('vault'); return; }
+    if (!result) { toast('ダイヤが足りません'); show('swords'); return; }
     finSpr = sprite(result.sw, 14);
     const sp = K.power(result.sw).spirit; fullArt(sp.name); silArt(sp.name); // 次の演出のために読み込んでおく
     phase = 'steam'; t0 = now(); btn.style.visibility = 'hidden'; SFX.quench(); vib(perfect ? [90, 40, 180] : 160); flash = .35;
@@ -2478,7 +2480,7 @@ SCREENS.reveal = (el, sw, opts = {}) => {
   input.addEventListener('change', () => { rename(); toast('銘を刻んだ'); });
   const panel = h('div', { class: 'col', style: 'padding:6px 14px 14px;visibility:hidden' }, input,
     h('div', { class: 'row' }, h('button', { class: 'main', style: 'padding:12px', onclick: () => { rename(); show('setup', sw); } }, '斬り合う')),
-    h('div', { class: 'row' }, h('button', { onclick: () => back ? show('vault') : startForge() }, back ? '刀蔵へ' : 'もう一本'), h('button', { onclick: () => { rename(); sendChallenge(sw); } }, '友達に挑む'), back ? null : h('button', { onclick: () => confirmBox('この刀を手放しますか？ 元に戻せません。', '手放す', () => { const code = K.encode(sw), l = vault(), i = l.findIndex(x => K.encode(x) === code); if (i >= 0) { l.splice(i, 1); saveVault(l); } toast('手放した'); startForge(); }) }, '手放す'), h('button', { onclick: () => show('title') }, 'ホーム')));
+    h('div', { class: 'row' }, h('button', { onclick: () => back ? show('swords') : startForge() }, back ? '刀蔵へ' : 'もう一本'), h('button', { onclick: () => { rename(); sendChallenge(sw); } }, '友達に挑む'), back ? null : h('button', { onclick: () => confirmBox('この刀を手放しますか？ 元に戻せません。', '手放す', () => { const code = K.encode(sw), l = vault(), i = l.findIndex(x => K.encode(x) === code); if (i >= 0) { l.splice(i, 1); saveVault(l); } toast('手放した'); startForge(); }) }, '手放す'), h('button', { onclick: () => show('title') }, 'ホーム')));
   el.append(cv, panel);
   let t = back && !opts.anim ? 4.6 : 0, step = -1;
   const rar = p.spirit.rarity, RC = ['#ffffff', '#4aa8ff', '#b56bff', '#ffcc33'][rar];
@@ -3113,7 +3115,7 @@ function reroll(sw) {
   confirmBox(`ダイヤ${cost}個で精霊を引き直しますか？ 今の「${p.spirit.name}」はいなくなります。確率は S(伝説)${o[3]}%・A(秘)${o[2]}%・B(珍)${o[1]}%・C(並)${o[0]}% です。`, '引き直す', () => {
     const old = K.encode(sw); if (!bank.spendDia(cost)) return;
     const next = { ...sw, sp: sw.mat === K.NONE ? K.rollNone() : bank.roll(sw.forge, false).idx }; if (!replaceInVault(old, next)) addToVault(next);
-    show('reveal', next, { back: 'vault', anim: true, news: register(next) });
+    show('reveal', next, { back: 'swords', anim: true, news: register(next) });
   });
 }
 /* 譲る刀の精霊が、この刀で何番になるか。移せなければ null。属性の刀は同じ属性の精霊だけ、玉鋼はどれでも受け取る */
@@ -3150,7 +3152,7 @@ function doInherit(sw, donor) {
   closeModal();
   const gift = heirSpirit(sw, donor);
   const next = { ...l[i], sp: gift }; l[i] = next; l.splice(j, 1); saveVault(l);
-  show('reveal', next, { back: 'vault', anim: true, news: register(next) });
+  show('reveal', next, { back: 'swords', anim: true, news: register(next) });
 }
 function decorate(sw) {
   const draw = () => {
@@ -3164,7 +3166,7 @@ function decorate(sw) {
       h('div', { class: 'sub' }, '効果(持っているもの)'),
       h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px' }, FX_NAMES.map((n, i) => i && !bank.hasFx(i) ? '' : h('button', { class: (Number(sw.gl) || 0) === i ? 'on' : '', onclick: () => apply('gl', i) }, n))),
       h('button', { onclick: () => { closeModal(); shopTab = 'fx'; shopTop = 0; show('shop'); } }, '効果をショップで探す'),
-      h('button', { onclick: () => { closeModal(); show('vault'); } }, '閉じる'));
+      h('button', { onclick: () => { closeModal(); show('swords'); } }, '閉じる'));
   };
   draw();
 }
@@ -3172,20 +3174,59 @@ function decorate(sw) {
 const SORTS = [['new', '新しい順', () => 0], ['power', '強い順', p => p.value], ['spirit', '精霊順', p => p.spirit ? p.spirit.rarity : -1], ['el', '属性順', p => -['炎', '水', '自然', '光', '闇', '無'].indexOf(p.el)]];
 const sortedVault = () => { const key = (SORTS.find(s => s[0] === store.get('sort', 'new')) || SORTS[0])[2]; return vault().map(sw => [key(K.power(sw)), sw]).sort((x, y) => y[0] - x[0]).map(x => x[1]); };
 
-SCREENS.vault = el => {
+SCREENS.swords = el => {
   const list = sortedVault(), slots = bank.state.slots, sort = store.get('sort', 'new');
-  el.append(head(`刀蔵 ${list.length}/${slots}`, 'title', h('button', { onclick: () => importCode(sw => copySword(sw, () => show('vault'))) }, 'コード読込')), purse(),
-    h('div', { class: 'scroll col' }, list.length > 1 ? h('div', { class: 'row' }, SORTS.map(([k, n]) => h('button', { class: k === sort ? 'on' : '', style: 'padding:8px 2px;font-size:13px', onclick: () => { store.set('sort', k); show('vault'); } }, n))) : null, list.length ? h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, list.map((sw, i) => rackCard(sw, () => modal(
+  el.append(head(`刀 ${list.length}/${slots}`, 'vault', h('button', { onclick: () => importCode(sw => copySword(sw, () => show('swords'))) }, 'コード読込')), purse(),
+    h('div', { class: 'scroll col' }, list.length > 1 ? h('div', { class: 'row' }, SORTS.map(([k, n]) => h('button', { class: k === sort ? 'on' : '', style: 'padding:8px 2px;font-size:13px', onclick: () => { store.set('sort', k); show('swords'); } }, n))) : null, list.length ? h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, list.map((sw, i) => rackCard(sw, () => modal(
       h('b', {}, K.power(sw).name),
       h('button', { class: 'on', onclick: () => show('setup', sw) }, 'この刀で斬り合う'),
-      h('div', { class: 'row' }, h('button', { onclick: () => show('reveal', sw, { back: 'vault' }) }, '鑑定書'), h('button', { onclick: () => sendChallenge(sw) }, '挑戦状'), h('button', { onclick: () => shareCode(sw) }, '刀コード'), h('button', { onclick: () => decorate(sw) }, '飾り')),
+      h('div', { class: 'row' }, h('button', { onclick: () => show('reveal', sw, { back: 'swords' }) }, '鑑定書'), h('button', { onclick: () => sendChallenge(sw) }, '挑戦状'), h('button', { onclick: () => shareCode(sw) }, '刀コード'), h('button', { onclick: () => decorate(sw) }, '飾り')),
       h('button', { onclick: () => reforge(sw) }, `鍛え直す ◇${BANK.RULE.REDO_DIA}`),
       sw.mat === K.NONE ? null : h('button', { onclick: () => reroll(sw) }, `精霊を引き直す ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => useMaga(sw) }, `勾玉を宿す ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => inherit(sw) }, `精霊を継承する ◇${BANK.RULE.REDO_DIA}`),
-      h('button', { onclick: () => { const rank = K.power(sw).rank, n = bank.sellPrice(rank); confirmBox(`この刀(${rank})を手放して、コイン${n}枚を受け取りますか？ 刀は元に戻せません。`, '手放す', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); bank.sell(rank); SFX.fanfare(false); toast(`コイン +${n}`); } show('vault'); }); } }, `手放す(コイン+${bank.sellPrice(K.power(sw).rank)})`),
+      h('button', { onclick: () => { const rank = K.power(sw).rank, n = bank.sellPrice(rank); confirmBox(`この刀(${rank})を手放して、コイン${n}枚を受け取りますか？ 刀は元に戻せません。`, '手放す', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); bank.sell(rank); SFX.fanfare(false); toast(`コイン +${n}`); } show('swords'); }); } }, `手放す(コイン+${bank.sellPrice(K.power(sw).rank)})`),
       h('button', { onclick: closeModal }, '閉じる'))))) : h('div', { class: 'sub', style: 'text-align:center;padding:40px 0' }, 'まだ刀がない。「刀を打つ」で最初の一本を。'),
-      h('button', { onclick: () => expandVault(() => show('vault')) }, `刀掛けを5本増やす(コイン${bank.slotPrice()}枚)`), h('button', { onclick: backupBox }, 'バックアップ・復元')));
+      h('button', { onclick: () => expandVault(() => show('swords')) }, `刀掛けを5本増やす(コイン${bank.slotPrice()}枚)`), h('button', { onclick: backupBox }, 'バックアップ・復元')));
+};
+
+/* 刀蔵の入口。手に入れた物はすべてここから見られる */
+SCREENS.vault = el => {
+  const s = bank.state, fx = ownedFx().length, hc = s.hilts.length - 1, orbs = Object.values(s.maga).reduce((a, n) => a + n, 0);
+  const tile = (cls, img, title, sub, to) => h('button', { class: 'vtile ' + cls, style: `background-image:linear-gradient(180deg,#0b091200 30%,#0b0912ee),url(img/ui/${img}.webp)`, onclick: () => show(to) }, h('b', {}, title), h('span', {}, sub));
+  el.append(head('刀蔵', 'title'), purse(), h('div', { class: 'scroll col' }, h('div', { class: 'vgrid' },
+    tile('big', 'card_battle', '刀', `${vault().length}/${s.slots}本`, 'swords'),
+    tile('orb', 'orb_s', '宝玉', `勾玉${orbs}・玉鋼${s.tama}`, 'tama'),
+    tile('', 'card_takara', 'かざり', `効果${fx}・柄巻き${hc}`, 'decor'),
+    tile('wide', 'card_dungeon', '巻物', `${s.scrolls.length}/${SCROLLS.length}巻`, 'scrolls'))));
+};
+const ownedFx = () => FX.map((x, i) => i).filter(i => i && bank.hasFx(i));
+const toShop = tab => () => { shopTab = tab; shopTop = 0; show('shop'); };
+SCREENS.tama = el => {
+  const s = bank.state, owned = Object.keys(s.maga).map(Number).sort((a, b) => b - a);
+  el.append(head('宝玉', 'vault'), purse(), h('div', { class: 'scroll col' },
+    h('div', { class: 'heir', style: '--c:#e8e6ff' }, h('img', { class: 'gmini', src: 'img/ui/orb_tama.webp', alt: '' }), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, '限定素材'), h('b', {}, `玉鋼　×${s.tama}`), h('div', { class: 'sub' }, '「刀を打つ」の素材に出る。'))),
+    owned.length ? owned.map(id => { const m = magaInfo(id); return h('div', { class: 'heir', style: `--c:${magaColor(m)}` }, h('img', { class: 'gmini', src: `img/ui/orb_${gKey(m)}.webp`, alt: '' }), spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, `${magaLabel(m)}・${BANK.ELS[m.el]}　×${s.maga[id]}`), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))); })
+      : h('div', { class: 'sub' }, '勾玉はまだない。'),
+    h('div', { class: 'sub' }, '勾玉は、刀の「勾玉を宿す」で使う。同じ属性の刀か、玉鋼の刀に宿せる。'),
+    h('button', { onclick: () => show('gacha') }, 'ガチャへ')));
+};
+SCREENS.decor = el => {
+  const s = bank.state, fx = ownedFx(), hilts = [...s.hilts].sort((a, b) => a - b);
+  el.append(head('かざり', 'vault'), purse(), h('div', { class: 'scroll col' },
+    h('h3', {}, '効果'),
+    fx.length ? h('div', { class: 'fxgrid' }, fx.map((i, n) => h('button', { class: 'fxcard own', onclick: () => fxShop(i) }, thumb({ mask: SH.G.katana(), mat: n % 5, cracks: 0, gl: i }, 92, 138), h('b', {}, FX_NAMES[i])))) : h('div', { class: 'sub' }, '効果はまだない。'),
+    h('h3', {}, '柄巻き'),
+    h('div', { class: 'fxgrid' }, hilts.map(i => h('button', { class: 'fxcard own', onclick: () => i && hiltShop(i, () => {}) }, hiltIcon(i, 110), h('b', {}, HILT_COLORS[i][0])))),
+    h('div', { class: 'sub' }, '付けるには、刀を選んで「飾り」。'),
+    h('div', { class: 'row' }, h('button', { onclick: toShop('fx') }, 'ショップ'), h('button', { onclick: () => show('gacha', 'takara') }, '宝船ガチャ'))));
+};
+SCREENS.scrolls = el => {
+  const own = bank.state.scrolls;
+  el.append(head('巻物', 'vault'), purse(), h('div', { class: 'scroll col' },
+    SCROLLS.map((sc, i) => own.includes(i) ? h('button', { class: 'shopcard', onclick: () => openScroll(i) }, h('div', {}, h('b', {}, sc.name), h('div', { class: 'sub' }, `刀の形 ${sc.keys.length}種`)), h('span', {}, '読む ▶')) : null),
+    own.length ? null : h('div', { class: 'sub' }, '巻物はまだない。'),
+    h('button', { onclick: toShop('scroll') }, 'ショップで探す')));
 };
 
 function importCode(done) {
@@ -3822,13 +3863,8 @@ SCREENS.gacha = (el, page) => {
   requestAnimationFrame(loop);
   const banner = k => { const g = info[k]; return h('button', { class: 'gban', style: `background-image:linear-gradient(90deg,#070a1cf2 0,#070a1cb0 55%,#070a1c22),url(img/ui/${g.img}.webp)`, onclick: () => show('gacha', k) },
     orb(g.orb), h('b', {}, g.name), h('span', { class: 'sub' }, g.lead), h('span', { class: 'ggo' }, k === 'daily' ? (done ? '本日分は済み　▶' : '無料　▶') : k === 'start' ? '無料　▶' : k === 'takara' ? `コイン${R.TAKARA_COIN}　▶` : k === 'dia' ? `ダイヤ${R.GACHA_DIA}　▶` : `コイン${R.GACHA_COIN}　▶`)); };
-  const owned = Object.keys(s.maga).map(Number).sort((a, b) => b - a);
   el.append(head('勾玉ガチャ', 'title'), purse(), h('div', { class: 'scroll col gpage' },
-    hero, banner('daily'), s.started ? null : banner('start'), banner('dia'), banner('coin'), banner('takara'),
-    h('div', { class: 'ghead' }, h('h3', {}, '持っている勾玉'), h('div', { class: 'sub' }, `玉鋼　${s.tama}個`)),
-    owned.length ? owned.map(id => { const m = magaInfo(id); return h('div', { class: 'heir', style: `--c:${magaColor(m)}` }, h('img', { class: 'gmini', src: `img/ui/orb_${gKey(m)}.webp`, alt: '' }), spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, `${magaLabel(m)}・${BANK.ELS[m.el]}　×${s.maga[id]}`), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))); })
-      : h('div', { class: 'sub' }, '勾玉はまだない。'),
-    h('div', { class: 'sub' }, '勾玉は、刀蔵の刀の「勾玉を宿す」で使う。同じ属性の刀か、玉鋼の刀に宿せる。玉鋼は「刀を打つ」の素材に出る。')));
+    hero, banner('daily'), s.started ? null : banner('start'), banner('dia'), banner('coin'), banner('takara')));
 };
 
 /* 勾玉の舞台。背景の神社の上に勾玉の絵を浮かべて動かす。描画は経過秒 t だけで決まる */
@@ -3998,7 +4034,7 @@ function doMaga(sw, m) {
   if (i < 0 || !bank.state.maga[m.id] || !bank.spendDia(BANK.RULE.REDO_DIA)) return;
   bank.addMaga(m.id, -1);
   const next = { ...l[i], sp: m.limited ? m.id : sw.mat === K.NONE ? m.id : m.id % 10 };
-  replaceInVault(code, next); register(next); closeModal(); show('vault'); toast(`「${m.name}」が宿った！`); SFX.reveal(5);
+  replaceInVault(code, next); register(next); closeModal(); show('swords'); toast(`「${m.name}」が宿った！`); SFX.reveal(5);
 }
 
 </script>
