@@ -61,7 +61,7 @@ button.hero{flex:none;font-size:27px;padding:13px;border:2px solid var(--gold);b
 .menucard img.spare{width:42%;object-fit:contain;mix-blend-mode:screen}
 .menucard b,.menucard small{position:relative}.menucard b{font-size:20px}
 .menucard b i{font-style:normal;font-size:10.5px;background:#c0261c;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle}
-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#15101df2;border-top:1px solid #6b5a33}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#15101df2;border-top:1px solid #6b5a33}
 nav button{background:none;border:0;border-radius:0;padding:5px 0 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
 nav button.on{background:#3a2b17;color:#ffe3a0}
 nav img{width:38px;height:38px;mix-blend-mode:screen}
@@ -91,6 +91,56 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 .purse i{width:11px;height:11px;display:block}.coin{background:#f2c14a;border-radius:50%;box-shadow:inset 0 0 0 2px #a8741c}.gem{background:#7fe3ff;transform:rotate(45deg) scale(.85)}
 .gauge{flex:1;background:linear-gradient(90deg,#8a5a20 var(--v,0%),#1b1724 var(--v,0%))}
 .gauge.ready{background:linear-gradient(#e85a3a,#a02a20);border-color:#ffd45a;animation:ready .5s infinite alternate}
+.gcard{border:1px solid #5a4a78;border-radius:14px;padding:12px;background:#1a1525;display:flex;flex-direction:column;gap:8px}
+/*gpage*/
+.gpage>*{flex:none}
+.gban{position:relative;border:1px solid #4a4a86;border-radius:16px;background-size:cover;background-position:right center;padding:16px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:170px;justify-content:flex-end}
+.gban>b{font-size:22px;letter-spacing:.08em;text-shadow:0 0 12px #000}.gban>.sub{color:#e6e2ff;max-width:72%;text-shadow:0 0 6px #000}.gban .row button{flex:1}
+.gmini{width:44px;height:44px;flex:none;object-fit:contain}.gban .gmini{position:absolute;right:14px;top:12px;width:74px;height:74px;filter:drop-shadow(0 0 14px #cfd6ff)}
+.gmini.float{animation:gfloat 3.2s ease-in-out infinite}@keyframes gfloat{50%{transform:translateY(-8px) rotate(5deg)}}
+button.gpull{font-weight:800;border-color:#d9b45a;background:linear-gradient(#4a3513,#241a0c);color:#ffe7ad}
+button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708);box-shadow:0 0 14px #ffb83a66}button.gpull:disabled{opacity:.45;box-shadow:none}
+.ghead{text-align:center;padding:26px 0 4px}.ghead em{font-style:normal;font-size:12px;letter-spacing:.3em;color:#ffd45a}.ghead h3{margin:4px 0;font-size:28px;letter-spacing:.12em;text-shadow:0 0 18px #b9a5ff}
+.gstar{border:1px solid color-mix(in srgb,var(--c) 70%,#222);border-radius:18px;padding:0 12px 14px;background:linear-gradient(#0c0f24,color-mix(in srgb,var(--c) 14%,#0b0c18));box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent);display:flex;flex-direction:column;gap:8px;text-align:center;overflow:hidden}
+.gart{position:relative;margin:0 -12px;height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gart i{position:absolute;width:520px;height:520px;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 30%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);animation:gspin 30s linear infinite}
+@keyframes gspin{to{transform:rotate(360deg)}}
+.gart img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 20px color-mix(in srgb,var(--c) 60%,transparent));animation:gfloat 4s ease-in-out infinite}
+.gart span{position:absolute;top:10px;font-weight:800;border-radius:99px;padding:3px 12px;background:#000b;border:1px solid var(--c)}.gart .gel{left:10px;color:var(--c)}.gart .gtag{right:10px;color:#ffd45a;border-color:#ffd45a}
+.gstar>em{font-style:normal;color:var(--c);font-weight:700;letter-spacing:.2em;font-size:12px}.gstar h4{margin:0;font-size:25px;text-shadow:0 0 14px var(--c)}
+.gstar p{margin:0;font-size:14px;line-height:1.8;text-align:left;color:#ddd8ee}
+.gskill{text-align:left;font-size:13px;line-height:1.7;border-left:3px solid var(--c);background:#0008;border-radius:0 8px 8px 0;padding:8px 10px}.gskill b{display:block;color:var(--c);font-size:15px}
+.gstar .row button{flex:1}
+.ggrow{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--c)}.ggrow figure{margin:0;flex:1;font-size:12px}.ggrow img{width:100%;height:70px;object-fit:contain}
+.gdice{display:flex;justify-content:center;gap:8px;font-size:38px;line-height:1}.gdice span{animation:gdie 1.5s ease-in-out infinite}@keyframes gdie{20%{transform:translateY(-10px) rotate(20deg);color:var(--c)}40%{transform:none}}
+.gdaikon{height:110px;object-fit:contain;animation:gfloat 2.4s ease-in-out infinite}
+.gsub{display:flex;gap:8px;align-items:center;text-align:left;border-top:1px solid #ffffff1c;padding-top:8px}.gsub img{width:92px;height:74px;flex:none;object-fit:contain}.gsub p{font-size:12px;line-height:1.6}
+.gpage .ghero{height:165px}.gban{flex:none;text-align:left;align-items:flex-start}.gpage .gban{min-height:116px;padding:10px 12px;gap:4px}.gpage .gban>b{font-size:19px}.gpage .gban .gmini{width:54px;height:54px;top:8px}.gban>.ggo{align-self:flex-end;font-weight:800;color:#ffe7ad;border:1px solid #ffd45a;border-radius:99px;padding:4px 14px;background:#000a}
+.gcar{flex:1;min-height:0;display:flex;flex-direction:column}.gtrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.gtrack::-webkit-scrollbar{display:none}
+.gslide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:0 14px;text-align:center}
+.gslide .gart{flex:1 1 0;min-height:120px;height:auto;margin:0;border-radius:14px}.gslide .gart img{position:absolute;inset:0}
+.gtext{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px}.gtext>*{flex:none}.gtext>em{font-style:normal;color:var(--c);font-weight:700;letter-spacing:.2em;font-size:11px}.gtext h4{margin:0;font-size:23px;text-shadow:0 0 14px var(--c)}.gtext p{margin:0;font-size:12.5px;line-height:1.65;text-align:left;color:#ddd8ee}
+.gtext .gskill{font-size:12px;padding:6px 10px}.gart .gextra{position:absolute;left:0;right:0;bottom:2px}.gart .gextra .ggrow{justify-content:flex-end;gap:2px;padding-right:4px}.gart .gextra figure{flex:0 0 52px;color:#fff;background:#000c;border:1px solid var(--c);border-radius:8px}.gart .gextra .ggrow img{position:static;height:38px;animation:none}.gart .gextra .gdice{font-size:28px;text-shadow:0 0 6px #000}.gart .gextra .gdice span{background:none;border:0;padding:0;position:static}.gart .gextra img.gdaikon{position:static;display:block;margin-left:auto;width:70px;height:70px}
+.gnav{flex:none;display:flex;justify-content:center;align-items:center;gap:22px;padding:4px;font-size:13px}.gnav button{padding:2px 20px;font-size:20px;border-radius:99px}
+.gfoot{flex:none;border-top:1px solid #4a4a86;background-size:cover;background-position:right center;padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;text-align:center}.gfoot>b{font-size:20px;letter-spacing:.1em}.gfoot .row button{flex:1}.gnote{font-size:11px;color:#bdb6d8}
+.gcoin{position:relative;width:130px;height:130px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:900;color:#5a3c05;background:radial-gradient(circle at 35% 30%,#fff6c8,#f0b93a 55%,#8a5c0c);border:6px double #7a520a;box-shadow:0 0 30px #ffcf5a88}.gfx{position:relative;display:flex;justify-content:center}
+.gcell .gcoin{width:60px;height:60px;font-size:24px}
+.hiltbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px}.gcell .hilticon{max-height:64px}.gcell .gfx canvas{max-width:100%;max-height:70px}
+.gcard.hot{border-color:#ff7ad9;box-shadow:0 0 18px #ff7ad955}.gcard .row button{flex:1}
+.ghero{width:100%;height:230px;flex:none;border-radius:14px;border:1px solid #3d3560;display:block}
+.gov{position:fixed;inset:0;z-index:60;background:#050409;overflow:hidden}.gcv{position:absolute;inset:0;width:100%;height:100%}
+.gbody{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.gov.shown .gbody{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 30%,#08060ecc),#050409e8 75%)}
+.gtip{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 0 8px #000;pointer-events:none}
+.tamaimg{object-fit:contain}.gcell{animation:gpop .45s cubic-bezier(.2,1.6,.4,1) backwards}
+.elpick button{flex:1;font-weight:800}
+.gbig{display:flex;flex-direction:column;align-items:center;gap:6px;animation:gpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.gbig img,.gbig .tamaimg{width:min(88vw,360px);aspect-ratio:4/3;object-fit:contain}
+.gbig em,.gcell em{font-style:normal;font-weight:800;color:var(--c)}.gbig b{font-size:30px;text-shadow:0 0 16px var(--c)}
+.tama{display:grid;place-items:center;font-size:90px;font-weight:900;color:#2a2838;background:radial-gradient(circle,#fff,#aaa6c0 40%,transparent 68%)}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px}
+.gcell{border:1px solid var(--c);border-radius:10px;padding:4px;background:#000a;display:flex;flex-direction:column;align-items:center;font-size:12px;animation:gpop .35s}
+.gcell img,.gcell .tama{width:100%;height:72px;object-fit:contain}.gcell .tama{font-size:36px}
 .heir{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:8px;border:1px solid var(--c);border-radius:12px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--c) 22%,transparent);flex:none}
 .heir img{width:104px;height:104px;object-fit:cover;border-radius:10px;background:#000;flex:none}
 .heir em,.heirshow em{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--c)}
@@ -110,7 +160,7 @@ button.daily{background:linear-gradient(#2a2038,#171221);border-width:2px;paddin
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='dba06082';
+const BUILD='cdcf0deb';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -125,6 +175,7 @@ const MATERIALS = [
   { id:2, name:'古木鋼', el:'自然', color:'#5fd068', metal:['#2f4630','#cfe3b8','#56704a'], den:1.18, pow:2, dur:16, spd:-5, note:'折れにくい。重め' },
   { id:3, name:'白光銀', el:'光', color:'#ffe27a', metal:['#8d8b7c','#ffffff','#b9b39a'], den:.95, pow:6, dur:4, spd:4, note:'どれも平均以上の万能型' },
   { id:4, name:'黒曜鉄', el:'闇', color:'#a56bff', metal:['#1b1626','#8f82b5','#322a47'], den:1.0, pow:18, dur:-14, spd:2, note:'威力最大。かなり脆い' },
+  { id:5, name:'玉鋼', el:'無', color:'#d8d4dc', metal:['#4a484f','#e8e6ec','#6b6872'], den:1.0, pow:0, dur:0, spd:0, note:'属性なし。数値は控えめだが、どの精霊も宿る' },
 ];
 
 /* 精霊50体: [名前, 技の説明, 効果キー, 姿]。atk: は自分で襲いかかる。並びは 並×3・珍×2・秘×2・伝説 */
@@ -138,7 +189,23 @@ const SPIRITS = [
 const RARITY = ['並','珍','秘','伝説'];
 const GRADE = ['C','B','A','S'];
 const rankLabel = r => GRADE[r] + '・' + RARITY[r];
-const rarityOf = i => i < 3 ? 0 : i < 5 ? 1 : i < 7 ? 2 : 3;
+const rarityOf = i => i >= 50 ? 3 : (i %= 10) < 3 ? 0 : i < 5 ? 1 : i < 7 ? 2 : 3;
+/* 限定精霊(玉鋼から生まれる)。番号は 50＋属性。継承先はその属性の刀か玉鋼 */
+const LIMITED = [
+  ['滅龍バハムート','卵から育ち、成龍は連撃とブレス','lim_dragon','🐲'],
+  ['丁半河童','サイコロの目の数だけ斬る','lim_dice','🎲'],
+  ['化け狸ぽん吉','相手の刀を大根にする','lim_daikon','🦝'],
+  ['召喚士カノン','C級の精霊を2体呼ぶ','lim_summon','🪄'],
+  ['貧乏神ビン爺','憑かれた側は弱り、精霊も止まる。斬って移す','lim_poor','🧓'],
+];
+/* 無属性(素材5)の精霊は全属性から。番号は 属性×10＋属性内の番号 */
+const NONE = 5;
+const spiritOf = (mat, i) => i >= 50 ? LIMITED[i - 50] : mat === NONE ? SPIRITS[i / 10 | 0][i % 10] : SPIRITS[mat][i];
+/* 玉鋼で打つと宿るのは: 限定5割、残りはS3：A5 */
+function rollNone(rand = Math.random) {
+  const r = rand(); if (r < .5) return 50 + (rand() * 5 | 0);
+  const el = rand() * 5 | 0; return el * 10 + (r < .6875 ? 7 + (rand() * 3 | 0) : 5 + (rand() * 2 | 0));
+}
 /* 鍛えがよいほど珍しい精霊が来る。どんな刀にも必ず宿る */
 function spiritIndex(forge, h) {
   const w = forge >= 88 ? [0, 30, 45, 25] : forge >= 55 ? [40, 35, 25, 0] : forge >= 25 ? [80, 20, 0, 0] : [100, 0, 0, 0];
@@ -581,12 +648,13 @@ function power(sw) {
   if (has('emoto')) { atk = 18; dur = 99; spd = 99; }
   if (has('muku')) { spd -= 8; atk *= .75; dur *= .8; } // 削っていない塊は弱い
   if (c.special) { atk += 6; dur += 8; }
+  if (mt.id === NONE) { atk *= .9; dur *= .9; spd *= .9; } // 属性なしは数値が伸びにくい
   const stats = { atk: Math.round(clamp(atk, 5, 99)), dur: Math.round(clamp(dur, 5, 99)), spd: Math.round(clamp(spd, 8, 99)) };
   const reach = Math.round(clamp(f.L, 0, 140));
   // 精霊(必ず宿る)
-  const idx = sw.sp != null ? sw.sp : spiritIndex(sw.forge, h), sp = SPIRITS[sw.mat][idx], rarity = rarityOf(idx);
+  const idx = sw.sp != null ? sw.sp : (sw.mat === NONE ? 10 * ((h >>> 17) % 5) + 5 + (h >>> 10) % 5 : spiritIndex(sw.forge, h)), sp = spiritOf(sw.mat, idx), rarity = rarityOf(idx);
   const nature = has('hari') || (f.medW < 9) ? 'せっかち' : f.thick >= 18 ? '寡黙' : f.spikes >= 5 || f.teeth >= 9 ? 'けんかっ早い' : ['冷静', '陽気', '気まぐれ', '忠義者'][(h >>> 7) % 4];
-  const spirit = { name: sp[0], desc: sp[1], fx: sp[2], emoji: sp[3], rarity, legend: rarity === 3, idx, sleepy: sw.forge < 25, nature };
+  const spirit = { name: sp[0], desc: sp[1], fx: sp[2], emoji: sp[3], rarity, legend: rarity === 3, idx, limited: idx >= 50, sleepy: sw.forge < 25 && idx < 50, nature };
   const t = TYPES[c.keys[0]];
   const epithet = t[2][(h >>> 11) % t[2].length];
   const prefix = c.special ? '' : sw.cracks >= 4 ? 'ひび割れの' : forge >= .9 ? '名匠の' : forge < .25 ? 'やっつけの' : ['', '無銘の', '秘伝の', ''][(h >>> 5) % 4];
@@ -620,7 +688,7 @@ function decode(text) {
     const b = fromB64(mm[1]); if (!b || b.length < 7) return null;
     const sum = b.pop(); if (b.reduce((s, v) => (s * 31 + v) & 255, 7) !== sum) return null;
     const [mat, forge, cracks, quench, nl] = b;
-    if (mat > 4 || forge > 100 || cracks > 9 || quench > 100 || nl > 48 || 5 + nl > b.length) return null;
+    if (mat > NONE || forge > 100 || cracks > 9 || quench > 100 || nl > 48 || 5 + nl > b.length) return null;
     const name = new TextDecoder().decode(new Uint8Array(b.slice(5, 5 + nl))).replace(/[\u0000-\u001f]/g, '').slice(0, 12);
     const mask = new Uint8Array(W * H); let i = 5 + nl, pos = 0, val = 0;
     while (i < b.length && pos < PLATE) {
@@ -632,13 +700,13 @@ function decode(text) {
     if (pos !== PLATE) return null;
     dropLoose(mask);
     const sw = { mask, mat, forge, cracks, quench, name };
-    if (b[i] === 0xA1 && i + 3 < b.length) { if (b[i + 1] < SPIRITS[0].length) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 5) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 39) sw.gl = b[i + 3]; }
+    if (b[i] === 0xA1 && i + 3 < b.length) { if (mat === NONE ? b[i + 1] < 55 : b[i + 1] < 10 || b[i + 1] === 50 + mat) sw.sp = b[i + 1]; if (b[i + 2] > 0 && b[i + 2] < 15) sw.hc = b[i + 2]; if (b[i + 3] > 0 && b[i + 3] <= 39) sw.gl = b[i + 3]; }
     return sw;
   } catch (e) { return null; }
 }
 
 return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_KEYS, BEATS, STROKES, SOLIDS, clamp, isTang,
-  MORE, SKILL, PASSIVE, RARITY, GRADE, rankLabel, rarityOf, spiritIndex, newPlate, carve, carvePoly, dropLoose, analyze, classify, power, loops, smooth, area2, matchSpecial, encode, decode, hash };
+  MORE, SKILL, PASSIVE, RARITY, GRADE, rankLabel, rarityOf, spiritIndex, spiritOf, rollNone, LIMITED, NONE, newPlate, carve, carvePoly, dropLoose, analyze, classify, power, loops, smooth, area2, matchSpecial, encode, decode, hash };
 })();
 
 
@@ -646,7 +714,7 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
    出し入れは必ずここを通す。将来サーバーに替える時はこのファイルだけを差し替える。 */
 'use strict';
 const BANK = (() => {
-const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_COIN: 50, GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2 };
+const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_TIER: [0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3], HILT_PRICE: [null, { coin: 150 }, { coin: 200 }, { dia: 5 }], GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2, CHALLENGE_DIA: 5, EXCHANGE_MAX: 3, TAKARA_COIN: 30, TAKARA_COIN10: 280, GACHA_COIN: 20, GACHA_COIN10: 150, GACHA_DIA: 5, TAMA_RATE: .03, TAMA_PITY: 40, S_PITY: 30, LIMITED_RATE: .15 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
@@ -654,11 +722,26 @@ const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,
 const dayNo = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 
 function make(store, clock = () => new Date(), rand = Math.random) {
-  const fresh = () => ({ coin: 0, dia: 0, day: '', freeUsed: 0, winsToday: 0, wins: 0, login: '', streak: 0, chDay: '', chStreak: 0, slots: RULE.SLOT0, dry2: 0, dry3: 0, hilts: [0], glitter: false, fx: [], scrolls: [], ach: {}, comp: {} });
+  const fresh = () => ({ freeDay: '', maga: {}, pityT: 0, pityS: 0, started: false, exDay: '', exN: 0, tama: 0, coin: 0, dia: 0, day: '', freeUsed: 0, winsToday: 0, wins: 0, login: '', streak: 0, chDay: '', chStreak: 0, slots: RULE.SLOT0, dry2: 0, dry3: 0, hilts: [0], glitter: false, fx: [], scrolls: [], ach: {}, comp: {} });
   const load = () => { const s = Object.assign(fresh(), store.get('bank', {})); const today = dayKey(clock()); if (s.day !== today) { s.day = today; s.freeUsed = 0; s.winsToday = 0; } return s; };
   const save = s => (store.set('bank', s), s);
   const change = fn => { const s = load(); const r = fn(s); save(s); return r; };
   const once = (s, key) => { if (s.ach[key]) return 0; s.ach[key] = 1; s.dia++; return 1; };
+  /* 無料ガチャと宝船ガチャの中身: 玉鋼1%、飾り79%、残り(20%)はコイン */
+  const takara = (s, count) => {
+    const x = rand() * 100;
+    if (x < 1) { s.tama++; return { tama: true }; }
+    if (x < 80) { // 飾り(効果と柄巻き)。並61%・珍しい16%・伝説2%。持っていないものから
+      const fxTier = i => i >= 13 && i <= 23 ? 3 : i >= 8 ? 2 : 1, want = x < 62 ? 1 : x < 78 ? 2 : 3;
+      const left = []; for (let i = 1; i < count; i++) if (!s.fx.includes(i) && !(i === 1 && s.glitter)) left.push({ fx: i, tier: fxTier(i) });
+      RULE.HILT_TIER.forEach((tier, i) => { if (tier && !s.hilts.includes(i)) left.push({ hc: i, tier }); });
+      const pool = left.filter(p => p.tier === want), low = left.filter(p => p.tier <= want), up = Math.min(...left.map(p => p.tier)); // その段が揃ったら、下の段、無ければ次の段
+          const from = pool.length ? pool : low.length ? low : left.filter(p => p.tier === up);
+      if (from.length) { const p = from[Math.floor(rand() * from.length) % from.length]; if (p.hc) s.hilts.push(p.hc); else { s.fx.push(p.fx); if (p.fx === 1) s.glitter = true; } return p; }
+    }
+    const y = rand() * 90, coin = y < 55 ? 3 : y < 80 ? 5 : y < 89 ? 10 : 30;
+    s.coin += coin; return { coin };
+  };
   return {
     get state() { return load(); },
     today: () => dayKey(clock()),
@@ -680,11 +763,13 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     challengeClear: () => change(s => {
       const today = dayKey(clock()); if (s.chDay === today) return null;
       s.chStreak = s.chDay && dayNo(today) - dayNo(s.chDay) === 1 ? s.chStreak + 1 : 1; s.chDay = today;
-      s.coin += RULE.CHALLENGE_COIN; const dia = s.chStreak % 7 === 0 ? 1 : 0; s.dia += dia;
+      s.coin += RULE.CHALLENGE_COIN; const dia = RULE.CHALLENGE_DIA; s.dia += dia;
       return { coin: RULE.CHALLENGE_COIN, dia };
     }),
     challengeDone: () => load().chDay === dayKey(clock()),
     challengeStreak: () => { const s = load(); return s.chDay && dayNo(dayKey(clock())) - dayNo(s.chDay) <= 1 ? s.chStreak : 0; },
+    /* 玉鋼(無属性の限定素材)の在庫。入手手段ができるまで増えない */
+    addTama: n => change(s => { s.tama = Math.max(0, (s.tama || 0) + n); return s.tama; }),
     spendDia: n => change(s => { if (s.dia < n) return false; s.dia -= n; return true; }),
     gain: n => change(s => { s.coin += n; return n; }),
     secret: () => change(s => { s.dia += 1; return s.dia; }),
@@ -695,14 +780,57 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     slotPrice: () => RULE.SLOT_PRICE + RULE.SLOT_UP * Math.round((load().slots - RULE.SLOT0) / RULE.SLOT_STEP),
     buySlots() { const price = this.slotPrice(); return change(s => { if (s.coin < price) return false; s.coin -= price; s.slots += RULE.SLOT_STEP; return true; }); },
     fitSlots: n => change(s => { const need = Math.ceil(n / RULE.SLOT_STEP) * RULE.SLOT_STEP; if (!s.fitted) { s.fitted = 1; s.slots = Math.max(s.slots, need); } }),
-    buyHilt: i => change(s => { if (s.hilts.includes(i)) return true; if (s.coin < RULE.HILT_COIN) return false; s.coin -= RULE.HILT_COIN; s.hilts.push(i); return true; }),
+    hiltPrice: i => RULE.HILT_PRICE[RULE.HILT_TIER[i]],
+    buyHilt(i) { const p = this.hiltPrice(i); return change(s => { if (s.hilts.includes(i)) return true; if (!p || s.coin < (p.coin || 0) || s.dia < (p.dia || 0)) return false; s.coin -= p.coin || 0; s.dia -= p.dia || 0; s.hilts.push(i); return true; }); },
     buyGlitter: () => change(s => { if (s.glitter) return true; if (s.coin < RULE.GLITTER_COIN) return false; s.coin -= RULE.GLITTER_COIN; s.glitter = true; return true; }),
     /* かざりの効果。1は光の粉(以前に買った分を引き継ぐ) */
     /* 一度だけのごほうび(剣豪番付)。受け取り済みなら false */
     reward: (key, coin, dia, fx) => change(s => { if (s.ach[key]) return false; s.ach[key] = 1; s.coin += coin; s.dia += dia; if (fx && !s.fx.includes(fx)) s.fx.push(fx); return true; }),
     sellPrice: rank => RULE.SELL[rank] || 1,
     sell(rank) { const n = this.sellPrice(rank); change(s => { s.coin += n; return true; }); return n; },
-    exchangeDia: () => change(s => { if (s.dia < 1) return false; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
+    exchangeDia: () => change(s => { const today = dayKey(clock()); if (s.exDay !== today) { s.exDay = today; s.exN = 0; } if (s.dia < 1 || s.exN >= RULE.EXCHANGE_MAX) return false; s.exN++; s.dia--; s.coin += RULE.DIA_COIN; return true; }),
+    exchangeLeft: () => { const s = load(); return s.exDay === dayKey(clock()) ? Math.max(0, RULE.EXCHANGE_MAX - s.exN) : RULE.EXCHANGE_MAX; },
+    /* 勾玉: 精霊の番号は 属性×10＋属性内の番号、限定は 50＋属性 */
+    addMaga: (id, n = 1) => change(s => { const left = (s.maga[id] || 0) + n; if (left < 0) return false; if (left) s.maga[id] = left; else delete s.maga[id]; return true; }),
+    /* コインガチャ。1回か10連。引いた時点で保存する(演出中に閉じても引き直せない) */
+    gachaCoin(n) {
+      const cost = n === 10 ? RULE.GACHA_COIN10 : RULE.GACHA_COIN * n;
+      return change(s => {
+        if (s.coin < cost) return null; s.coin -= cost;
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          s.pityT++; s.pityS++;
+          if (s.pityT >= RULE.TAMA_PITY || (s.pityS < RULE.S_PITY && rand() < RULE.TAMA_RATE)) { s.pityT = 0; s.tama++; out.push({ tama: true }); continue; }
+          const x = rand(), rarity = s.pityS >= RULE.S_PITY ? 3 : x < .05 ? 3 : x < .2 ? 2 : x < .5 ? 1 : 0;
+          if (rarity === 3) s.pityS = 0;
+          const pool = POOL[rarity], id = Math.floor(rand() * 5) % 5 * 10 + pool[Math.floor(rand() * pool.length) % pool.length];
+          s.maga[id] = (s.maga[id] || 0) + 1; out.push({ id });
+        }
+        return out;
+      });
+    },
+    gachaDia() {
+      return change(s => {
+        if (s.dia < RULE.GACHA_DIA) return null; s.dia -= RULE.GACHA_DIA;
+        let id;
+        const el = Math.floor(rand() * 5) % 5; // 属性は選べない
+        if (rand() < RULE.LIMITED_RATE) id = 50 + el;
+        else { const pool = POOL[rand() < .3 ? 3 : 2]; id = el * 10 + pool[Math.floor(rand() * pool.length) % pool.length]; }
+        s.maga[id] = (s.maga[id] || 0) + 1; return [{ id }];
+      });
+    },
+    /* 毎日の無料ガチャ: 玉鋼1%、飾り79%、残り(20%)はコイン。count は飾りの種類の数(0番の「なし」を含む) */
+    dailyDone: () => load().freeDay === dayKey(clock()),
+    gachaDaily(count) {
+      return change(s => { const today = dayKey(clock()); if (s.freeDay === today) return null; s.freeDay = today; return [takara(s, count)]; });
+    },
+    /* 宝船ガチャ: 中身は毎日の無料ガチャと同じ。コインで何度でも */
+    gachaTakara(count, n) {
+      const cost = n === 10 ? RULE.TAKARA_COIN10 : RULE.TAKARA_COIN * n;
+      return change(s => { if (s.coin < cost) return null; s.coin -= cost; return Array.from({ length: n }, () => takara(s, count)); });
+    },
+    /* はじまりのガチャ: 無料で一度きり、限定精霊が必ず出る */
+    gachaStart: () => change(s => { if (s.started) return null; s.started = true; const id = 50 + Math.floor(rand() * 5) % 5; s.maga[id] = (s.maga[id] || 0) + 1; return [{ id }]; }),
     fxPrice: i => i >= 13 && i <= 23 ? RULE.LEGEND_FX_COIN : i >= 8 ? RULE.RARE_FX_COIN : RULE.GLITTER_COIN,
     hasFx: i => { const s = load(); return i === 1 ? s.glitter || s.fx.includes(1) : s.fx.includes(i); },
     buyFx(i) { const price = this.fxPrice(i); return change(s => { if (s.fx.includes(i) || (i === 1 && s.glitter)) return true; if (s.coin < price) return false; s.coin -= price; s.fx.push(i); if (i === 1) s.glitter = true; return true; }); },
@@ -981,6 +1109,8 @@ function strike(st, a, mv, opt = {}) {
   if (st.over) return;
   let base = (a.p.atk * .065 + 1.6) * (1.1 + Math.min(a.p.weight, 6.5) * 0) * (.55 + Math.min(reach(a), 118) / 190) * MOVES[mv].dmg * (opt.mult || 1);
   if (a.broken) base *= .75;
+  if (on(a, 'daikon')) base *= .35;
+  if (st.poor?.on === a.side) base *= .75;
   if (C.BEATS[a.p.el] === o.p.el) base *= 1.3;
   if (on(a, 'zenith')) base *= 1.25;
   if (on(a, 'yasha')) base *= 2;
@@ -1032,6 +1162,7 @@ function strike(st, a, mv, opt = {}) {
   if (on(a, 'one')) { base *= 2.3; a.buff.one = 0; }
   const dealt = damage(st, o, base, crit ? 'crit' : opt.kind || mv);
   emit(st, 'hit', o.side, { move: mv, crit });
+  if (st.poor?.on === a.side && st.tick >= st.poor.wait) { st.poor = { ...st.poor, on: o.side, wait: st.tick + (o.side === st.poor.home ? 1.5 : 4) * TPS }; emit(st, 'text', o.side, { text: '貧乏神が移った！' }); }
   wear(st, o, durHit * .5); wear(st, a, .8);
   a.count++;
   if (!opt.echo) { a.sp = Math.min(100, a.sp + 6); o.sp = Math.min(100, o.sp + 7); }
@@ -1153,6 +1284,7 @@ const ATK = {
   scratch:{n:5,total:1.05}, kick:{n:1,total:.9,add:'launch'}, thunder:{n:1,total:.9,add:'zap'}, pecks:{n:7,total:1}, master:{n:1,total:1.1,add:'zenith'},
   suck:{n:3,total:.85,add:'drain'}, wrap:{n:4,total:.8,add:'root'}, slash:{n:1,total:1.35,add:'stagger'}, void:{n:2,total:1.1,add:'push'},
   fireball:{n:1,total:1.4,add:'burn'}, onibi:{n:3,total:1,add:'zenith'}, genbu:{n:2,total:.8,add:'guard'}, horn:{n:1,total:1,add:'launch'},
+  dice:{n:6,total:1}, jackpot:{n:6,total:2.95}, claws:{n:6,total:1.155}, inferno:{n:4,total:1.43,add:'burn'}, puff:{n:1,total:.8,add:'burn'},
   forest:{n:3,total:1,add:'lick'}, roar:{n:2,total:1.15,add:'stagger'}, tails:{n:9,total:.85,add:'lick'},
 };
 const RPOW = [.85, 1.2, 1.65, 2.1];
@@ -1184,7 +1316,35 @@ function famHit(st, h) {
   else if (d.add === 'stagger' && cc(o)) { hold(o, 36); push(st, o, 30); }
 }
 /* 精霊は自分で判断して出てくる。cd は次に出るまでの秒数 */
-const SPIRIT_CD = { armor: 40, counter: 32, freeze: 28, quake: 28, wave: 26, reflect: 22, triple: 24, abyss: 24, after: 24, burn: 22, poison: 26, mend: 22, drain: 22, foresee: 20, flow: 10, regrow: 12, seal: 20, siphon: 15, timestop: 22, reap: 17 };
+/* 限定精霊 */
+const HATCH = 4 * TPS, GROWN = 9 * TPS;
+const dragonStage = tick => tick < HATCH ? 0 : tick < GROWN ? 1 : 2;
+const C_SPIRITS = C.SPIRITS.flatMap(l => l.slice(0, 3));
+function limited(st, a, o, fx) {
+  const say = (t, side = a.side) => emit(st, 'text', side, { text: t });
+  if (fx === 'lim_dragon') {
+    const s = dragonStage(st.tick);
+    if (s === 0) say('卵が温まっている…');
+    else if (s === 1) summon(st, a.side, 'puff', 3);
+    else { a.breath = !a.breath; say(a.breath ? 'ブレス！' : '連撃！'); summon(st, a.side, a.breath ? 'inferno' : 'claws', 3); }
+  } else if (fx === 'lim_dice') {
+    const n = 1 + (rand(st) * 6 | 0);
+    emit(st, 'dice', a.side, { n });
+    if (n === 6) say('大当たり！');
+    for (let i = 0; i < n; i++) st.fam.push({ from: a.side, style: n === 6 ? 'jackpot' : 'dice', rar: 3, t: 40 + i * 7, first: i === 0, last: i === n - 1 });
+  } else if (fx === 'lim_daikon') {
+    o.buff.daikon = 4 * TPS; damage(st, o, (8 + a.p.atk * .1) * .5, 'special'); say('大根に化けた！', o.side);
+  } else if (fx === 'lim_summon') {
+    const i = rand(st) * C_SPIRITS.length | 0, j = (i + 1 + (rand(st) * (C_SPIRITS.length - 1) | 0)) % C_SPIRITS.length;
+    [C_SPIRITS[i], C_SPIRITS[j]].forEach((s, n) => {
+      say(`召喚：${s[0]}`, n ? o.side : a.side);
+      if (s[2].startsWith('atk:')) summon(st, a.side, s[2].slice(4), 1); else spiritEffect(st, a, o, s[2]);
+    });
+  } else if (fx === 'lim_poor') {
+    if (st.poor?.on !== o.side) { st.poor = { on: o.side, wait: st.tick + 4 * TPS, home: a.side }; emit(st, 'poor', o.side, { from: a.side }); }
+  }
+}
+const SPIRIT_CD = { lim_dragon: 5.5, lim_dice: 6.8, lim_daikon: 12, lim_summon: 9.5, lim_poor: 7, armor: 40, counter: 32, freeze: 28, quake: 28, wave: 26, reflect: 22, triple: 24, abyss: 24, after: 24, burn: 22, poison: 26, mend: 22, drain: 22, foresee: 20, flow: 10, regrow: 12, seal: 20, siphon: 15, timestop: 22, reap: 17 };
 function spiritReady(st, a, o, fx) {
   if (fx === 'revive') return !a.revived;
   if (fx === 'mend') return a.hp < 70 || a.dur < a.maxDur * .5;
@@ -1196,7 +1356,9 @@ function spiritReady(st, a, o, fx) {
 }
 function spiritStep(st, a) {
   const sp = a.p.spirit, o = st.f[1 - a.side];
-  if (!sp || st.over || on(a, 'spseal') || --a.spT > 0) return;
+  if (st.poor?.on === a.side && st.poor.home !== a.side && !st.over && st.tick % TPS === 0) damage(st, a, 1.4, 'special');
+  if (sp && sp.limited && st.tick === 1) a.spT = sp.fx === 'lim_poor' ? Math.round(TPS * .5) : 2 * TPS; // 限定は早めに現れる
+  if (!sp || st.over || on(a, 'spseal') || st.poor?.on === a.side || --a.spT > 0) return;
   if (a.state === 'stun' || !spiritReady(st, a, o, sp.fx)) { a.spT = 30; return; }
   a.spT = Math.round((sp.fx.startsWith('atk:') ? 9.5 : (SPIRIT_CD[sp.fx] || 17) * (1 - (sp.rarity || 0) * .08)) * (.85 + rand(st) * .3) * TPS);
   if (sp.sleepy && rand(st) < .4) { emit(st, 'text', a.side, { text: '精霊は居眠りしている…' }); return; }
@@ -1206,6 +1368,7 @@ function spiritStep(st, a) {
   let user = a, target = o;
   if (on(o, 'reflect')) { o.buff.reflect = 0; user = o; target = a; emit(st, 'text', o.side, { text: '跳ね返した' }); }
   if (style) { summon(st, user.side, style, rar); return; }
+  if (sp.fx.startsWith('lim_')) { limited(st, user, target, sp.fx); return; }
   spiritEffect(st, user, target, sp.fx);
   // 特殊型のおまけ
   const u = user, v = target;
@@ -1231,7 +1394,7 @@ function skillOf(p) { // 必殺技は刀の形から
 }
 function useSkill(st, a) {
   const s = skillOf(a.p), o = st.f[1 - a.side];
-  if (a.sp < 100 || on(a, 'seal') || a.state === 'stun') return false;
+  if (a.sp < 100 || on(a, 'seal') || on(a, 'daikon') || a.state === 'stun') return false;
   a.sp = 0;
   emit(st, 'special', a.side, { name: s.name, desc: s.desc });
   let user = a, target = o;
@@ -1368,7 +1531,7 @@ function cpu(level, seed = 9) {
     return out;
   };
 }
-return { BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
+return { dragonStage, HATCH, BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
 })();
 
 
@@ -1472,10 +1635,16 @@ const ART_P = {};
 const artPath = n => SPIRIT_ART[n] ? (ART_P[n] || (ART_P[n] = new Path2D(SPIRIT_ART[n]))) : null;
 /* 新しい10体の影絵は、当面は近い姿のものを使う */
 for (const [n, like] of [['灼熱獅子','聖盾獅子'],['不知火巫女','呪縛人形'],['海月姫','渦潮蛸'],['玄武','熔鉄亀'],['甲虫王','毒棘蠍'],['森狼','氷牙狼'],['白虎','爆炎虎'],['時の天使','光輪鶴'],['死神','落武者'],['黒九尾','紅蓮狐']]) SPIRIT_ART[n] = SPIRIT_ART[like];
-const EL_DEEP = { 炎: '#8a1505', 水: '#063d8a', 自然: '#0d5a22', 光: '#a86a00', 闇: '#35106e' };
+const EL_DEEP = { 炎: '#8a1505', 水: '#063d8a', 自然: '#0d5a22', 光: '#a86a00', 闇: '#35106e', 無: '#55525c' };
 
 /* 画像の番号: 元の40体は00〜39、後から足した10体は40〜49 */
 const SPIRIT_NAMES = [...K.SPIRITS.flatMap(l => l.slice(0, 8)), ...K.SPIRITS.flatMap(l => l.slice(8))].map(x => x[0]);
+/* 限定精霊と龍の卵・幼体の絵の番号(50〜54が限定、55〜57が龍の育つ途中) */
+const EXTRA = { '滅龍バハムート': 50, '丁半河童': 51, '化け狸ぽん吉': 52, '召喚士カノン': 53, '貧乏神ビン爺': 54, '滅龍の卵': 55, '滅龍の卵(ひび)': 56, '滅龍の幼体': 57 }, XF = [];
+const artNo = name => name in EXTRA ? EXTRA[name] : SPIRIT_NAMES.indexOf(name);
+const spiritSrc = name => 'img/' + String(artNo(name)).padStart(2, '0') + '.webp';
+const extraFace = n => { const i = XF[n] || (XF[n] = Object.assign(new Image(), { src: `img/f${n}.webp` })); return ok(i) ? i : null; };
+const DAIKON = Object.assign(new Image(), { src: 'img/daikon.webp' });
 const BG = new Image(); BG.src = BG_DATA;
 const FACES = FACE_DATA.map(d => { const i = new Image(); i.src = d; return i; });
 const imagesReady = Promise.race([Promise.all([BG, ...FACES].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
@@ -1483,12 +1652,13 @@ const FULL = {};
 const ok = i => i && i.complete && i.naturalWidth > 0;
 /* 全身の絵は、使う時に読み込む(読めるまでは紋の絵で代用) */
 const SIL = [];
-function silArt(name) { const n = SPIRIT_NAMES.indexOf(name); if (n < 0) return null; if (!SIL[n]) { SIL[n] = new Image(); SIL[n].src = 'img/s' + String(n).padStart(2, '0') + '.webp'; } return ok(SIL[n]) ? SIL[n] : null; }
-function fullArt(name) { const n = SPIRIT_NAMES.indexOf(name); if (n < 0) return null; if (!FULL[n]) { FULL[n] = new Image(); FULL[n].src = 'img/' + String(n).padStart(2, '0') + '.webp'; } return ok(FULL[n]) ? FULL[n] : null; }
-const faceArt = name => { const i = FACES[SPIRIT_NAMES.indexOf(name)]; return ok(i) ? i : null; };
+function silArt(name) { const n = artNo(name); if (n < 0) return null; if (!SIL[n]) { SIL[n] = new Image(); SIL[n].src = 'img/s' + String(n).padStart(2, '0') + '.webp'; } return ok(SIL[n]) ? SIL[n] : null; }
+function fullArt(name) { const n = artNo(name); if (n < 0) return null; if (!FULL[n]) { FULL[n] = new Image(); FULL[n].src = 'img/' + String(n).padStart(2, '0') + '.webp'; } return ok(FULL[n]) ? FULL[n] : null; }
+const faceArt = name => { if (name in EXTRA) return extraFace(EXTRA[name]); const i = FACES[SPIRIT_NAMES.indexOf(name)]; return ok(i) ? i : null; };
+setTimeout(() => Object.values(EXTRA).forEach(extraFace));
 /* 背景。画像の高さ anchor の位置を画面の gy に合わせて、画面いっぱいに敷く */
 /* 属性ごとの舞台。読み込めていなければ元の背景 */
-const STAGE = {}, STAGE_FILE = { 炎: 'fire', 水: 'water', 自然: 'nature', 光: 'light', 闇: 'dark' };
+const STAGE = {}, STAGE_FILE = { 炎: 'fire', 水: 'water', 自然: 'nature', 光: 'light', 闇: 'dark', 無: 'dark' };
 function stageArt(el) { if (!STAGE[el]) { STAGE[el] = new Image(); STAGE[el].src = `img/stage/${STAGE_FILE[el]}.webp`; } return STAGE[el]; }
 function drawBackdrop(g, w, H, gy, shift = 0, dim = 0, el = null) {
   let st = el ? stageArt(el) : null; if (st && !ok(st)) st = null;
@@ -1563,7 +1733,7 @@ function bladeTexture(g, path, sw) {
   } else if (sw.mat === 3) { // 白光銀: きらめき
     g.fillStyle = '#fffbe8'; g.shadowColor = '#fff2b0'; g.shadowBlur = 8;
     for (let i = 0; i < 16; i++) { const x = x0 + rnd() * w, y = y0 + rnd() * hh, r = .7 + rnd() * 2.2; g.beginPath(); g.moveTo(x, y - r * 2); g.quadraticCurveTo(x, y, x + r * 2, y); g.quadraticCurveTo(x, y, x, y + r * 2); g.quadraticCurveTo(x, y, x - r * 2, y); g.quadraticCurveTo(x, y, x, y - r * 2); g.fill(); }
-  } else { // 黒曜鉄: 割れ肌の反射
+  } else if (sw.mat === 4) { // 黒曜鉄: 割れ肌の反射
     for (let i = 0; i < 26; i++) { const x = x0 + rnd() * w, y = y0 + rnd() * hh; g.fillStyle = i % 3 ? '#b98cff24' : '#00000045'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4 + rnd() * 9, y + rnd() * 6 - 3); g.lineTo(x + rnd() * 6 - 3, y + 5 + rnd() * 12); g.fill(); }
   }
   g.shadowBlur = 0;
@@ -1750,7 +1920,7 @@ const app = $('#app');
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v === false || v == null) continue; else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c); return e; };
 const FONT = "800 {s}px 'Shippori Mincho B1','Hiragino Mincho ProN',serif";
 const font = s => FONT.replace('{s}', s);
-const EL_COLOR = { 炎: '#ff5a2a', 水: '#3fb6ff', 自然: '#5fd068', 光: '#ffe27a', 闇: '#a56bff' };
+const EL_COLOR = { 炎: '#ff5a2a', 水: '#3fb6ff', 自然: '#5fd068', 光: '#ffe27a', 闇: '#a56bff', 無: '#d8d4dc' };
 
 /* 保存(使えない環境ではメモリだけ) */
 const store = {
@@ -1874,8 +2044,8 @@ function show(name, ...args) {
     return h('button', { class: k === name ? 'on' : '', onclick: () => show(k) }, im, n);
   })));
 }
-const SCREEN_BG = { material: 'bg_forge', dungeon: 'bg_road', vault: 'bg_vault', shop: 'bg_shop' };
-const TABS = [['title', 'ホーム', '城', 'icon_home'], ['vault', '刀蔵', '刀', 'icon_vault'], ['shop', 'ショップ', '商', 'icon_shop'], ['zukan', '図鑑', '書', 'icon_book']];
+const SCREEN_BG = { gacha: 'bg_gacha', material: 'bg_forge', dungeon: 'bg_road', vault: 'bg_vault', shop: 'bg_shop' };
+const TABS = [['title', 'ホーム', '城', 'icon_home'], ['vault', '刀蔵', '刀', 'icon_vault'], ['shop', 'ショップ', '商', 'icon_shop'], ['gacha', 'ガチャ', '玉', 'icon_gacha'], ['zukan', '図鑑', '書', 'icon_book']];
 const help = text => h('button', { class: 'help', 'aria-label': '遊び方', onclick: () => modal(h('b', {}, '遊び方'), h('div', { class: 'sub', style: 'white-space:pre-line' }, text), h('button', { class: 'on', onclick: closeModal }, '閉じる')) }, '？');
 const head = (title, back = 'title', right) => h('header', {}, h('button', { onclick: () => show(back), 'aria-label': '戻る' }, '←'), h('h2', {}, title), right);
 function loop(fn) { let id, last = performance.now(), dead = false; const f = now => { if (dead) return; const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; fn(dt, now / 1000); if (!dead) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { dead = true; cancelAnimationFrame(id); }; }
@@ -1897,16 +2067,35 @@ function paintBlade(g, path, sw, glow, detail) {
   g.lineJoin = 'round'; g.strokeStyle = '#0a0710'; g.lineWidth = 1.5; g.stroke(path); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = .55; g.stroke(path);
   if (sw.cracks) { g.save(); g.clip(path); g.strokeStyle = '#000c'; g.lineWidth = .7; let s = K.hash(sw.mask, 5); const r = () => (s = (Math.imul(s, 48271) + 1) >>> 0) / 4294967296; for (let i = 0; i < sw.cracks; i++) { let x = 20 + r() * 56, y = 20 + r() * 115; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - .5) * 18; y += (r() - .2) * 9; g.lineTo(x, y); } g.stroke(); } g.restore(); }
 }
-const HILT_COLORS = [['素材の色', null], ['紅', '#e0303a'], ['藍', '#3a7cf0'], ['金', '#ffcc33'], ['白', '#f4f0e6']];
+/* 柄巻き。[名前, 色(配列は順に繰り返す), 模様]。並び順は刀コードに入るので、足すときは後ろに。値段の段は bank.js の HILT_TIER */
+const HILT_COLORS = [['素材の色', null], ['紅', '#e0303a'], ['藍', '#3a7cf0'], ['金', '#ffcc33'], ['白', '#f4f0e6'],
+  ['漆黒', '#4a4652'], ['若草', '#7ac943'], ['藤紫', '#a46ee0'], ['桜', '#ff9dbb'],
+  ['市松', ['#f4f0e6', '#2b2933'], 'check'], ['紅白段だら', ['#e0303a', '#f4f0e6']], ['浅葱の鱗', ['#46d0d0', '#1d5f7a'], 'scale'],
+  ['虹', ['#ff4d4d', '#ffb23e', '#ffee55', '#55dd66', '#44aaff', '#aa66ff'], 'full'], ['紅蓮炎', ['#fff2a0', '#ffae2a', '#ff4a1a', '#a80c0c'], 'full'], ['星空', ['#101a4a', '#3b2378', '#0b1030'], 'star']];
 function paintHilt(g, sw) {
-  const mt = K.MATERIALS[sw.mat], hilt = (HILT_COLORS[sw.hc || 0] || HILT_COLORS[0])[1] || mt.color;
+  const mt = K.MATERIALS[sw.mat], [, tone, style] = HILT_COLORS[sw.hc || 0] || HILT_COLORS[0], tones = [].concat(tone || mt.color), hilt = tones[0];
   const gold = g.createLinearGradient(36, 0, 60, 0); gold.addColorStop(0, '#6a4a12'); gold.addColorStop(.35, '#ffe6a0'); gold.addColorStop(.6, '#c99a3e'); gold.addColorStop(1, '#5a3c0c');
   const wrap = g.createLinearGradient(43, 0, 53, 0); wrap.addColorStop(0, '#0c080e'); wrap.addColorStop(.45, '#3a2c38'); wrap.addColorStop(1, '#0c080e');
   g.fillStyle = gold; g.beginPath(); g.ellipse(48, 147, 14, 3.4, 0, 0, 7); g.fill(); g.strokeStyle = '#1c1204'; g.lineWidth = .7; g.stroke();
   g.fillStyle = gold; g.fillRect(43, 150, 10, 3.5);
   g.fillStyle = wrap; g.fillRect(43.5, 153.5, 9, 25);
-  for (let y = 154; y < 176; y += 5.5) { g.fillStyle = hilt; g.beginPath(); g.moveTo(43.5, y); g.lineTo(48, y + 1.8); g.lineTo(52.5, y); g.lineTo(52.5, y + 1.6); g.lineTo(48, y + 4.2); g.lineTo(43.5, y + 1.6); g.fill(); g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(48, y + 4.2); g.lineTo(49.2, y + 5.1); g.lineTo(48, y + 6); g.lineTo(46.8, y + 5.1); g.fill(); }
+  if (style === 'full' || style === 'star') { // 伝説: 柄全体が色づいて光る
+    const grd = g.createLinearGradient(0, 153.5, 0, 178.5); tones.forEach((c, k) => grd.addColorStop(k / (tones.length - 1), c));
+    g.save(); g.shadowColor = style === 'star' ? '#9fb4ff' : tones[1]; g.shadowBlur = 14; g.fillStyle = grd; g.fillRect(43.5, 153.5, 9, 25); g.restore();
+    for (let y = 154; y < 176; y += 5.5) { g.fillStyle = '#0c080ecc'; g.beginPath(); g.moveTo(48, y + 1); g.lineTo(50.2, y + 3); g.lineTo(48, y + 5); g.lineTo(45.8, y + 3); g.fill(); }
+    if (style === 'star') for (const [sx, sy, sr] of [[45.2, 156, .8], [50.5, 159, .5], [46.5, 165, .6], [50, 168, .9], [45, 172, .5], [49, 176, .7]]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill(); }
+  } else for (let y = 154, k = 0; y < 176; y += 5.5, k++) {
+    const band = (color, x0, x1) => { g.save(); g.beginPath(); g.rect(x0, y - 1, x1 - x0, 8); g.clip(); g.fillStyle = color; g.beginPath(); g.moveTo(43.5, y); g.lineTo(48, y + 1.8); g.lineTo(52.5, y); g.lineTo(52.5, y + 1.6); g.lineTo(48, y + 4.2); g.lineTo(43.5, y + 1.6); g.fill(); g.restore(); };
+    if (style === 'check') { band(tones[k % 2], 43.5, 48); band(tones[(k + 1) % 2], 48, 52.5); }
+    else if (style === 'scale') { for (const [sx, sy, c] of [[45.7, y + 1.4, 0], [50.3, y + 1.4, 0], [48, y + 4, 1]]) { g.fillStyle = tones[c]; g.beginPath(); g.arc(sx, sy, 2.3, 0, 3.15); g.fill(); } }
+    else band(tones[k % tones.length], 43.5, 52.5);
+    g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(48, y + 4.2); g.lineTo(49.2, y + 5.1); g.lineTo(48, y + 6); g.lineTo(46.8, y + 5.1); g.fill();
+  }
   g.fillStyle = gold; g.beginPath(); g.moveTo(43, 178.5); g.lineTo(53, 178.5); g.lineTo(52, 182.5); g.quadraticCurveTo(48, 184, 44, 182.5); g.fill();
+}
+function hiltIcon(i, hh = 44) {
+  const w = Math.round(hh * .8), c = h('canvas', { class: 'hilticon' }); c.width = w * 2; c.height = hh * 2; c.style.cssText = `width:${w}px;height:${hh}px;flex:none`;
+  const g = c.getContext('2d'), s = hh * 2 / 42; g.translate(w - 48 * s, -144 * s); g.scale(s, s); paintHilt(g, { mat: 0, hc: i }); return c;
 }
 /* かざりの効果。刀の下絵と同じ座標(96×184)に描く。tを進めると動く */
 const fxCache = new WeakMap();
@@ -1982,7 +2171,7 @@ SCREENS.title = el => {
     h('button', { class: 'main hero', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
     card('gold', 'card_dungeon', '36', '剣豪番付', `★${n}/45　称号「${DG.title(n)}」`, 'dungeon'),
     card('red', 'card_battle', '05', '対戦', '友達と修練・博打／CPU', 'setup', '博打あり'),
-    card('blue', 'card_daily', '14', '本日の修行', `${elm}の3連戦　${done ? '達成済み' : `コイン${BANK.RULE.CHALLENGE_COIN}枚`}`, 'challenge')));
+    card('blue', 'card_daily', '14', '本日の修行', `${elm}の3連戦　${done ? '達成済み' : `コイン${BANK.RULE.CHALLENGE_COIN}枚・ダイヤ${BANK.RULE.CHALLENGE_DIA}個`}`, 'challenge')));
   if (!CLOUD.checking) mark();
   const got = CLOUD.checking ? null : bank.login();
   if (got) { el.querySelector('.purse').replaceWith(purse()); modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る')); SFX.fanfare(!!got.dia); }
@@ -2035,10 +2224,10 @@ let work = null; // 作りかけの刀
 SCREENS.material = el => {
   const pt = bank.pity(), free = bank.freeLeft();
   el.append(head('素材を選ぶ'), purse(), h('div', { class: 'scroll col' },
-    h('div', { class: 'card', style: 'display:block' }, h('b', {}, free ? `今日の無料 あと${free}本` : `この1本はコイン${BANK.RULE.FORGE_COIN}枚`), h('div', { class: 'sub' }, `秘以上の精霊が確定するまで：${pt.rare}本以内`), h('div', { class: 'sub', style: 'color:#ffd45a' }, `伝説の精霊が確定するまで：${pt.legend}本以内`)), K.MATERIALS.map(m =>
+    h('div', { class: 'card', style: 'display:block' }, h('b', {}, free ? `今日の無料 あと${free}本` : `この1本はコイン${BANK.RULE.FORGE_COIN}枚`), h('div', { class: 'sub' }, `秘以上の精霊が確定するまで：${pt.rare}本以内`), h('div', { class: 'sub', style: 'color:#ffd45a' }, `伝説の精霊が確定するまで：${pt.legend}本以内`)), K.MATERIALS.filter(m => m.id !== K.NONE || bank.state.tama > 0).map(m =>
     h('button', { class: 'card', onclick: () => { work = { mask: K.newPlate(), mat: m.id, forge: 0, cracks: 0, quench: 50, name: '' }; show('grind'); } },
       h('div', { style: `width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:${m.el.length > 1 ? 15 : 22}px;background:radial-gradient(${m.color},#1a1622 75%)` }, m.el),
-      h('div', {}, h('b', {}, m.name), h('div', { class: 'sub' }, m.note)))),
+      h('div', {}, h('b', {}, m.name), h('div', { class: 'sub' }, m.id === K.NONE ? `限定素材　残り${bank.state.tama}個。${m.note}` : m.note)))),
     h('div', { class: 'sub' }, '属性の相性：炎は自然に、自然は水に、水は炎に強い。光と闇はお互いに強い。')));
 };
 
@@ -2102,7 +2291,8 @@ function commitForge() {
   if (work.redoOf) {
     sw.sp = work.sp; if (!replaceInVault(work.redoOf, sw)) addToVault(sw);
   } else {
-    sw.sp = bank.roll(sw.forge).idx; addToVault(sw);
+    if (sw.mat === K.NONE) bank.addTama(-1);
+    sw.sp = sw.mat === K.NONE ? K.rollNone() : bank.roll(sw.forge).idx; addToVault(sw);
   }
   mark(1); const news = register(sw); work = null; store.set('pending', null); return { sw, news };
 }
@@ -2361,7 +2551,7 @@ let peek = async code => { const db = await soon(database()); return (await soon
 const other = s => s === 0 ? 1 : s === 1 ? 0 : s;
 function mirror(st) {
   const f = x => ({ ...x, side: 1 - x.side, x: B.ARENA - x.x });
-  return { ...st, f: [f(st.f[1]), f(st.f[0])], shots: st.shots.map(s => ({ ...s, from: 1 - s.from })), fam: st.fam.map(s => ({ ...s, from: 1 - s.from })), over: st.over && { ...st.over, winner: other(st.over.winner) } };
+  return { ...st, f: [f(st.f[1]), f(st.f[0])], shots: st.shots.map(s => ({ ...s, from: 1 - s.from })), fam: st.fam.map(s => ({ ...s, from: 1 - s.from })), poor: st.poor && { ...st.poor, on: other(st.poor.on), home: other(st.poor.home) }, over: st.over && { ...st.over, winner: other(st.over.winner) } };
 }
 const mirrorEvent = e => { const o = { ...e, side: other(e.side) }; if ('from' in e) o.from = other(e.from); return o; };
 
@@ -2804,7 +2994,7 @@ function shapeTile(k, z) {
 
 /* arena.js — 刀蔵・図鑑・対戦 */
 'use strict';
-const VIS = { fireball: 'foxfire', onibi: 'foxfire', genbu: 'breath', horn: 'ram', forest: 'bite', roar: 'void', tails: 'wrap' };
+const VIS = { dice: 'slash', jackpot: 'slash', claws: 'scratch', inferno: 'breath', puff: 'foxfire', fireball: 'foxfire', onibi: 'foxfire', genbu: 'breath', horn: 'ram', forest: 'bite', roar: 'void', tails: 'wrap' };
 const cardFor = (sw, onclick, extra) => { const p = K.power(sw); return h('button', { class: 'card', onclick }, thumb(sw), h('div', { style: 'min-width:0;flex:1' }, h('b', {}, p.name), h('div', { class: 'sub' }, `${p.typeName}・${p.el}・${p.rank}`), h('div', { class: 'sub' }, `威${p.atk} 耐${p.dur} 速${p.spd}${p.spirit ? '・' + p.spirit.name : ''}`)), extra); };
 
 const RANK_COL = v => v >= 6800 ? '#ff4a3a' : v >= 5200 ? '#ff9a2a' : v >= 3800 ? '#c57bff' : v >= 2600 ? '#54c3ff' : '#9a96a8';
@@ -2853,24 +3043,30 @@ function reroll(sw) {
   const p = K.power(sw), o = BANK.odds(sw.forge);
   confirmBox(`ダイヤ${cost}個で精霊を引き直しますか？ 今の「${p.spirit.name}」はいなくなります。確率は S(伝説)${o[3]}%・A(秘)${o[2]}%・B(珍)${o[1]}%・C(並)${o[0]}% です。`, '引き直す', () => {
     const old = K.encode(sw); if (!bank.spendDia(cost)) return;
-    const next = { ...sw, sp: bank.roll(sw.forge, false).idx }; if (!replaceInVault(old, next)) addToVault(next);
+    const next = { ...sw, sp: sw.mat === K.NONE ? K.rollNone() : bank.roll(sw.forge, false).idx }; if (!replaceInVault(old, next)) addToVault(next);
     show('reveal', next, { back: 'vault', anim: true, news: register(next) });
   });
+}
+/* 譲る刀の精霊が、この刀で何番になるか。移せなければ null。属性の刀は同じ属性の精霊だけ、玉鋼はどれでも受け取る */
+function heirSpirit(sw, donor) {
+  const i = K.power(donor).spirit.idx, el = i >= 50 ? i - 50 : donor.mat === K.NONE ? i / 10 | 0 : donor.mat;
+  if (sw.mat === K.NONE) return i >= 50 || donor.mat === K.NONE ? i : donor.mat * 10 + i;
+  return el !== sw.mat ? null : i >= 50 ? i : i % 10;
 }
 /* 精霊の継承。同じ素材の刀(譲る側)の精霊を、この刀に移す。譲った刀はなくなる */
 function inherit(sw) {
   const cost = BANK.RULE.REDO_DIA;
   if (loadPending()) { toast('先に打ちかけの刀を仕上げます'); startForge(); return; }
   const me = K.encode(sw), mine = K.power(sw).spirit;
-  const donors = sortedVault().filter(x => x.mat === sw.mat && K.encode(x) !== me && K.power(x).spirit.idx !== mine.idx);
-  if (!donors.length) { toast('同じ素材で、違う精霊が宿る刀がありません'); return; }
+  const donors = sortedVault().filter(x => K.encode(x) !== me && heirSpirit(sw, x) != null && K.power(x).spirit.name !== mine.name);
+  if (!donors.length) { toast(sw.mat === K.NONE ? '違う精霊が宿る刀がありません' : '移せる精霊の刀がありません(同じ属性か、玉鋼の同属性の精霊)'); return; }
   if (bank.state.dia < cost) { toast(`ダイヤが足りません(◇${cost})`); return; }
   modal(h('b', {}, 'どの精霊を継承する？'), h('div', { class: 'sub' }, `今の精霊は「${mine.name}」(${K.rankLabel(mine.rarity)})。選んだ精霊の刀はなくなります。`),
     h('div', { class: 'col', style: 'max-height:54vh;overflow-y:auto;padding:4px' }, donors.map(x => { const p = K.power(x), s = p.spirit; return h('button', { class: 'heir', style: `--c:${RAR_COL[s.rarity]}`, onclick: () => confirmInherit(sw, x) },
       spiritImg(s.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, K.rankLabel(s.rarity)), h('b', {}, s.name), h('div', { class: 'sub' }, s.desc), h('small', {}, `譲る刀：${p.name}`))); })),
     h('button', { onclick: closeModal }, 'やめる'));
 }
-const spiritImg = name => h('img', { src: 'img/' + String(SPIRIT_NAMES.indexOf(name)).padStart(2, '0') + '.webp', alt: name });
+const spiritImg = name => h('img', { src: spiritSrc(name), alt: name });
 function confirmInherit(sw, donor) {
   const cost = BANK.RULE.REDO_DIA, a = K.power(sw), b = K.power(donor), s = b.spirit;
   modal(h('div', { class: 'heirshow', style: `--c:${RAR_COL[s.rarity]}` },
@@ -2883,25 +3079,28 @@ function doInherit(sw, donor) {
   const l = vault(), from = K.encode(donor), i = l.findIndex(x => K.encode(x) === K.encode(sw)), j = l.findIndex(x => K.encode(x) === from);
   if (i < 0 || j < 0 || !bank.spendDia(BANK.RULE.REDO_DIA)) return;
   closeModal();
-  const next = { ...l[i], sp: K.power(donor).spirit.idx }; l[i] = next; l.splice(j, 1); saveVault(l);
+  const gift = heirSpirit(sw, donor);
+  const next = { ...l[i], sp: gift }; l[i] = next; l.splice(j, 1); saveVault(l);
   show('reveal', next, { back: 'vault', anim: true, news: register(next) });
 }
 function decorate(sw) {
   const draw = () => {
     const s = bank.state;
     const apply = (k, v) => { const old = K.encode(sw); sw[k] = v; replaceInVault(old, sw); draw(); };
-    modal(h('b', {}, '飾り(見た目だけ)'), h('div', { style: 'display:flex;justify-content:center' }, liveSword(sw, 90, 170)), h('div', { class: 'sub' }, `持っているコイン ${s.coin}枚`),
+    modal(h('b', {}, '飾り(見た目だけ)'), h('div', { style: 'display:flex;justify-content:center' }, liveSword(sw, 90, 170)), h('div', { class: 'sub' }, `コイン ${s.coin}枚・ダイヤ ${s.dia}個`),
       h('div', { class: 'sub' }, '柄巻きの色'),
-      h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px' }, HILT_COLORS.map(([n], i) => { const own = s.hilts.includes(i); return h('button', { class: (sw.hc || 0) === i ? 'on' : '', onclick: () => { if (!bank.buyHilt(i)) { toast('コインが足りません'); return; } apply('hc', i); } }, n, h('small', {}, own ? '持っている' : BANK.RULE.HILT_COIN + '枚')); })),
+      h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:205px;flex:none;overflow:auto' }, HILT_COLORS.map(([n], i) => !s.hilts.includes(i) ? '' :
+        h('button', { class: 'hiltbtn' + ((sw.hc || 0) === i ? ' on' : ''), onclick: () => apply('hc', i) }, hiltIcon(i), h('span', {}, n)))),
+      h('div', { class: 'row' }, h('button', { style: 'flex:1', onclick: () => { closeModal(); show('gacha', 'takara'); } }, 'ガチャで当てる'), h('button', { style: 'flex:1', onclick: () => { closeModal(); shopTab = 'hilt'; shopTop = 0; show('shop'); } }, 'ショップで買う')),
       h('div', { class: 'sub' }, '効果(持っているもの)'),
       h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px' }, FX_NAMES.map((n, i) => i && !bank.hasFx(i) ? '' : h('button', { class: (Number(sw.gl) || 0) === i ? 'on' : '', onclick: () => apply('gl', i) }, n))),
-      h('button', { onclick: () => { closeModal(); show('shop'); } }, '効果をショップで探す'),
+      h('button', { onclick: () => { closeModal(); shopTab = 'fx'; shopTop = 0; show('shop'); } }, '効果をショップで探す'),
       h('button', { onclick: () => { closeModal(); show('vault'); } }, '閉じる'));
   };
   draw();
 }
 /* 刀蔵の並び順。表示だけ並べ替え、保存の順は変えない(同じ値は新しい順のまま) */
-const SORTS = [['new', '新しい順', () => 0], ['power', '強い順', p => p.value], ['spirit', '精霊順', p => p.spirit ? p.spirit.rarity : -1], ['el', '属性順', p => -['炎', '水', '自然', '光', '闇'].indexOf(p.el)]];
+const SORTS = [['new', '新しい順', () => 0], ['power', '強い順', p => p.value], ['spirit', '精霊順', p => p.spirit ? p.spirit.rarity : -1], ['el', '属性順', p => -['炎', '水', '自然', '光', '闇', '無'].indexOf(p.el)]];
 const sortedVault = () => { const key = (SORTS.find(s => s[0] === store.get('sort', 'new')) || SORTS[0])[2]; return vault().map(sw => [key(K.power(sw)), sw]).sort((x, y) => y[0] - x[0]).map(x => x[1]); };
 
 SCREENS.vault = el => {
@@ -2912,7 +3111,8 @@ SCREENS.vault = el => {
       h('button', { class: 'on', onclick: () => show('setup', sw) }, 'この刀で斬り合う'),
       h('div', { class: 'row' }, h('button', { onclick: () => show('reveal', sw, { back: 'vault' }) }, '鑑定書'), h('button', { onclick: () => sendChallenge(sw) }, '挑戦状'), h('button', { onclick: () => shareCode(sw) }, '刀コード'), h('button', { onclick: () => decorate(sw) }, '飾り')),
       h('button', { onclick: () => reforge(sw) }, `鍛え直す ◇${BANK.RULE.REDO_DIA}`),
-      h('button', { onclick: () => reroll(sw) }, `精霊を引き直す ◇${BANK.RULE.REDO_DIA}`),
+      sw.mat === K.NONE ? null : h('button', { onclick: () => reroll(sw) }, `精霊を引き直す ◇${BANK.RULE.REDO_DIA}`),
+      h('button', { onclick: () => useMaga(sw) }, `勾玉を宿す ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => inherit(sw) }, `精霊を継承する ◇${BANK.RULE.REDO_DIA}`),
       h('button', { onclick: () => { const rank = K.power(sw).rank, n = bank.sellPrice(rank); confirmBox(`この刀(${rank})を手放して、コイン${n}枚を受け取りますか？ 刀は元に戻せません。`, '手放す', () => { const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j >= 0) { l.splice(j, 1); saveVault(l); bank.sell(rank); SFX.fanfare(false); toast(`コイン +${n}`); } show('vault'); }); } }, `手放す(コイン+${bank.sellPrice(K.power(sw).rank)})`),
       h('button', { onclick: closeModal }, '閉じる'))))) : h('div', { class: 'sub', style: 'text-align:center;padding:40px 0' }, 'まだ刀がない。「刀を打つ」で最初の一本を。'),
@@ -2932,7 +3132,7 @@ function spiritChip(on, name, el, rarity) {
   const open = () => {
     const desc = K.SPIRITS.flat().find(s => s[0] === name)[1];
     fullArt(name);
-    modal(h('img', { src: 'img/' + String(SPIRIT_NAMES.indexOf(name)).padStart(2, '0') + '.webp', alt: name, style: 'width:100%;background:#000;border-radius:10px' }), h('b', {}, '【' + K.rankLabel(rarity) + '】' + name), h('div', { class: 'sub' }, desc), h('button', { onclick: closeModal }, '閉じる'));
+    modal(h('img', { src: spiritSrc(name), alt: name, style: 'width:100%;background:#000;border-radius:10px' }), h('b', {}, '【' + K.rankLabel(rarity) + '】' + name), h('div', { class: 'sub' }, desc), h('button', { onclick: closeModal }, '閉じる'));
   };
   return h('div', { onclick: on ? open : () => {}, style: `text-align:center;font-size:12px;color:${on ? '#f4ecdc' : '#5d536b'}` }, cv, on ? name : '？？？', h('div', { style: `font-size:11px;color:${RAR_COL[rarity]}` }, K.rankLabel(rarity)));
 }
@@ -2960,6 +3160,7 @@ SCREENS.zukan = el => {
       ? K.SPIRITS.map((list, m) => ({ title: K.MATERIALS[m].el, color: K.MATERIALS[m].color, items: list.map((s, i) => ({ name: s[0], m, r: K.rarityOf(i) })) }))
       : [3, 2, 1, 0].map(r => ({ title: K.rankLabel(r), color: RAR_COL[r], items: K.SPIRITS.flatMap((list, m) => list.map((s, i) => ({ name: s[0], m, r: K.rarityOf(i) })).filter(x => x.r === r)) }))
     ).flatMap(sec => { const n = sec.items.filter(x => z.s[x.name]).length; return [h('div', { style: `color:${sec.color};font-weight:800` }, `${sec.title}　${n}/${sec.items.length}` + (n < sec.items.length ? `　あと${sec.items.length - n}体` : '　そろった！')), grid(sec.items.map(x => spiritChip(z.s[x.name], x.name, K.MATERIALS[x.m].el, x.r)))]; }),
+    h('div', { style: 'color:#d8d4dc;font-weight:800' }, `限定精霊　${K.LIMITED.filter(s => z.s[s[0]]).length}/${K.LIMITED.length}`), grid(K.LIMITED.map((s, i) => spiritChip(z.s[s[0]], s[0], K.MATERIALS[i].el, 3))),
     h('div', { class: 'sub' }, '出会った精霊はタップで大きな絵。影絵：game-icons.net (CC BY 3.0)')));
 };
 
@@ -2973,7 +3174,7 @@ SCREENS.challenge = el => {
     h('div', { class: 'card', style: `display:block;border-color:${EL_COLOR[elm]}` }, h('b', { style: `color:${EL_COLOR[elm]};font-size:22px` }, `${elm}の3連戦`),
       h('div', { class: 'sub' }, `追い風：${elm}の刀は威力が1割アップ。相手も${elm}で、${weak}の刀なら属性で有利。`),
       h('div', { class: 'sub' }, `3人抜きでコイン${BANK.RULE.CHALLENGE_COIN}枚(1日1回)。負けたら1人目から。何度でも挑めます。`),
-      h('div', { class: 'sub', style: 'color:#ffd45a' }, (done ? '今日は達成！ ' : '') + `連続達成 ${bank.challengeStreak()}日(7日ごとにダイヤ1個)`)),
+      h('div', { class: 'sub', style: 'color:#ffd45a' }, (done ? '今日は達成！ ' : '') + `連続達成 ${bank.challengeStreak()}日・クリアでダイヤ${BANK.RULE.CHALLENGE_DIA}個`)),
     pickMine ? cardFor(pickMine, choose, h('span', { class: 'sub' }, '変更')) : h('div', { class: 'sub' }, 'まずは刀を1本打とう。'),
     pickMine ? h('button', { class: 'main', onclick: () => show('battle', pickMine, cpuSword(0, elm), { round: 1, el: elm }) }, '挑戦する') : h('button', { class: 'main', onclick: startForge }, '刀を打つ'),
     null));
@@ -3085,6 +3286,8 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       if (e.type === 'revive') { SFX.special(); flash = .4; flashCol = '#ff9a3a'; say(e.side, '復活', '#ffb050', 34); }
       if (e.type === 'regrow') say(e.side, '刃が再生した', '#8f8', 22);
       if (e.type === 'spirit') { SFX.reveal(5); calls[e.side] = { name: e.name, desc: e.desc, style: e.style, t: 0 }; burst(f.x, -82, 18, col, 160); if (/猫/.test(e.name)) SFX.meow(); }
+      if (e.type === 'poor') { poorIn = { from: e.from, to: e.side, t: 0 }; hitstop = Math.max(hitstop, 1.6); SFX.special(); calls[e.from] = null; }
+      if (e.type === 'dice') dice[e.side] = { n: e.n, t: 0 };
       if (e.type === 'fam') {
         marksFx.push({ style: e.style, side: e.side, t: 0, r: Math.random() });
         const heavyHit = ['slash', 'club', 'stomp', 'whale', 'master', 'kick', 'void', 'ram', 'palm', 'blast'].includes(VIS[e.style] || e.style);
@@ -3097,7 +3300,8 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
   }
 
   const GAG_COL = { launch: '#ff9a3a', wall: '#ff6a5a', love: '#ff8ac0', dance: '#9ae0ff', disarm: '#ffd45a', wind: '#bfe', prick: '#ff8a8a' };
-  const calls = [null, null], marksFx = [];
+  const calls = [null, null], marksFx = [], dice = [null, null];
+  let poorIn = null;
   /* 精霊の攻撃の見た目 */
   function drawStrikes(g, dt) {
     for (let i = marksFx.length - 1; i >= 0; i--) {
@@ -3118,6 +3322,12 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       else for (let j = 0; j < 4; j++) { g.font = font(16); g.fillText(s === 'blast' ? '🔥' : '✨', x + Math.sin(j * 2 + m.r * 9) * 28 * k, -46 - j * 14 + 20); }
       g.restore();
     }
+  }
+  function daikon(g) { // 柄の上に大根
+    if (DAIKON.complete && DAIKON.naturalWidth) { const hh = 82, ww = hh * DAIKON.width / DAIKON.height; g.save(); g.translate(0, -34); g.rotate(Math.PI); g.drawImage(DAIKON, -ww / 2, -hh / 2, ww, hh); g.restore(); return; }
+    g.fillStyle = '#f6f3e6'; g.strokeStyle = '#8a8570'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-10, -8); g.quadraticCurveTo(-14, -45, 0, -68); g.quadraticCurveTo(14, -45, 10, -8); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#4fae45'; for (const d of [-1, 0, 1]) { g.beginPath(); g.ellipse(d * 7, 4, 4, 13, -d * .5, 0, 7); g.fill(); }
+    g.strokeStyle = '#c9c4ae'; for (const y of [-24, -38, -50]) { g.beginPath(); g.moveTo(-7, y); g.lineTo(-1, y + 1); g.stroke(); }
   }
   function marks(g, f, now) {
     g.textAlign = 'center'; const ring = (ch, c, y) => { g.fillStyle = c; g.font = font(13); for (let i = 0; i < 3; i++) g.fillText(ch, Math.cos(now * 5 + i * 2.1) * 20, y + Math.sin(now * 5 + i * 2.1) * 6); };
@@ -3182,7 +3392,7 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       const sc = .62; if (f.buff.hide > 0) g.globalAlpha *= .12;
       if (f.broken) { g.beginPath(); g.moveTo(-60, 60); g.lineTo(-60, -p.reach * sc * .48); g.lineTo(-6, -p.reach * sc * .6); g.lineTo(8, -p.reach * sc * .42); g.lineTo(60, -p.reach * sc * .55); g.lineTo(60, 60); g.clip(); }
       if (sws[f.side].gl) { g.save(); g.translate(-48 * sc, -158 * sc); g.scale(sc, sc); paintFx(g, sws[f.side], performance.now() / 1000, true); g.restore(); }
-      g.drawImage(spr[f.side], -48 * sc, -158 * sc, 96 * sc, SPRH * sc);
+      if (f.buff.daikon > 0) daikon(g); else g.drawImage(spr[f.side], -48 * sc, -158 * sc, 96 * sc, SPRH * sc);
       if (sws[f.side].gl) { g.save(); g.translate(-48 * sc, -158 * sc); g.scale(sc, sc); paintFx(g, sws[f.side], performance.now() / 1000); g.restore(); }
       g.restore();
       g.strokeStyle = '#17121f'; g.lineWidth = 7; g.beginPath(); g.moveTo(lean, -50); g.quadraticCurveTo((lean + hx) / 2 - 4, hy + 6, hx, hy); g.stroke();
@@ -3205,6 +3415,9 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
     if (f.parry > 0) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(14, -46, 26, -1.2, 1.2); g.stroke(); }
     if (f.state === 'stun' && f.t > 30) { g.fillStyle = '#ffe27a'; g.font = font(13); g.fillText('★', Math.cos(now * 6) * 14, -80 + Math.sin(now * 6) * 4); g.fillText('★', -Math.cos(now * 6) * 14, -80 - Math.sin(now * 6) * 4); }
     g.restore();
+    if (st.poor?.on === f.side && !down && !(poorIn && poorIn.t < 1)) { g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = font(22); g.fillStyle = '#fff'; g.fillText('🧓', fx0, -108 + Math.sin(now * 4) * 3); g.font = font(10); g.fillStyle = '#c9a0ff'; g.fillText('貧乏神', fx0, -132); g.restore(); }
+    const d = dice[f.side];
+    if (d) { if (!paused) d.t += 1 / 60; if (d.t > 1.6) dice[f.side] = null; else { const n = d.t < .5 ? 1 + (now * 20 | 0) % 6 : d.n; g.save(); g.translate(fx0, -188); g.rotate(d.t < .5 ? d.t * 20 : 0); g.fillStyle = '#fff'; g.fillRect(-15, -15, 30, 30); g.fillStyle = n === 1 ? '#d22' : '#111'; for (const [x, y] of [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]][n - 1]) { g.beginPath(); g.arc(x * 8, y * 8, n === 1 ? 5 : 3, 0, 7); g.fill(); } g.restore(); } }
     if (p.spirit && !down) { // 精霊は出番になると大きくなって相手に襲いかかる
       const c = calls[f.side], o = st.f[1 - f.side];
       let k = 0, z = 1;
@@ -3216,7 +3429,7 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       }
       const home = fx0 - dir * 30, near = c && c.style ? o.x - dir * 34 : fx0;
       const sx = home + (near - home) * k, sy = -84 + Math.sin(now * 2 + f.side) * 5 - Math.sin(k * Math.PI) * 30 - k * 24;
-      spiritArt(g, sx, sy, (10 + p.spirit.rarity) * z, p.el, p.spirit.name, now, { medal: !c, rarity: p.spirit.rarity, flip: f.side === 0 && !!c });
+      spiritArt(g, sx, sy, (10 + p.spirit.rarity) * z, p.el, p.spirit.fx === 'lim_dragon' ? [st.tick < B.HATCH / 2 ? '滅龍の卵' : '滅龍の卵(ひび)', '滅龍の幼体', p.spirit.name][B.dragonStage(st.tick)] : p.spirit.name, now, { medal: !c, rarity: p.spirit.rarity, flip: f.side === 0 && !!c });
       if (c) { g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = font(11); g.lineWidth = 3; g.strokeStyle = '#000'; g.fillStyle = p.spirit.legend ? '#ffd45a' : col; const ty = sy - (9 + p.spirit.rarity) * z * 1.35; g.strokeText(c.name, sx, ty); g.fillText(c.name, sx, ty); }
     }
   }
@@ -3303,6 +3516,21 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
         if (p.spirit) spiritArt(g, cut.side ? w - 58 : 58, y, 36, p.el, p.spirit.name, now, { medal: true, rarity: p.spirit.rarity });
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = font(Math.min(30, (w - 130) / cut.name.length)); g.fillText(cut.name, w / 2, y - 8);
         g.fillStyle = col; g.font = font(12); g.fillText(cut.desc, w / 2, y + 22, w - 130); g.restore(); g.textBaseline = 'alphabetic';
+      }
+    }
+    if (poorIn) { // 貧乏神がこちらから向こうへ飛んで、憑く
+      if (!paused) poorIn.t += dt;
+      const sx = i => w / 2 + (st.f[i].x - cam.x) * s, k = K.clamp((poorIn.t - .2) / .8, 0, 1), e = k * k * (3 - 2 * k), y1 = gy - 108 * s;
+      if (poorIn.t > 2) poorIn = null; else {
+        g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = `rgba(30,6,48,${.5 * K.clamp((2 - poorIn.t) * 3, 0, 1)})`; g.fillRect(0, 0, w, H);
+        const x = sx(poorIn.from) + (sx(poorIn.to) - sx(poorIn.from)) * e, y = y1 - Math.sin(k * Math.PI) * 110;
+        if (poorIn.t < 1) { for (let i = 1; i < 6; i++) { const q = Math.max(0, e - i * .06); g.globalAlpha = .5 - i * .08; g.fillStyle = '#a56bff'; g.beginPath(); g.arc(sx(poorIn.from) + (sx(poorIn.to) - sx(poorIn.from)) * q, y1 - Math.sin(Math.max(0, k - i * .05) * Math.PI) * 110, 20 - i * 2, 0, 7); g.fill(); } g.globalAlpha = 1;
+          g.fillStyle = '#fff'; g.font = font(48); g.save(); g.translate(x, y); g.rotate(Math.sin(k * 12) * .4); g.fillText('🧓', 0, 0); g.restore(); }
+        else { const z = 1 + Math.max(0, 1.25 - poorIn.t) * 3; g.fillStyle = '#fff'; g.font = font(44 * z); g.fillText('🧓', x, y);
+          g.font = font(32 * Math.min(1.5, z)); g.lineWidth = 6; g.strokeStyle = '#14061f'; g.strokeText('貧乏神が憑いた！', w / 2, H * .3); g.fillStyle = '#d8b0ff'; g.fillText('貧乏神が憑いた！', w / 2, H * .3);
+          g.font = font(14); g.fillStyle = '#fff'; g.fillText(poorIn.to === 0 ? '斬って相手に返せ！' : '相手の精霊の動きが止まった！', w / 2, H * .3 + 34); }
+        g.restore();
       }
     }
     hud(g, w);
@@ -3394,6 +3622,12 @@ function fxShop(i) {
     own ? '' : h('button', { class: 'on', disabled: coin < bank.fxPrice(i), onclick: () => { if (bank.buyFx(i)) { closeModal(); SFX.fanfare(false); shopTop = document.querySelector('.scroll')?.scrollTop || 0; show('shop'); toast(FX_NAMES[i] + 'を手に入れた'); } } }, '買う'),
     h('button', { onclick: closeModal }, '閉じる'));
 }
+function hiltShop(i, after) { // 押しただけでは買えない。見本を見て、もう一度「買う」
+  const s = bank.state, own = s.hilts.includes(i), p = bank.hiltPrice(i), cost = p.dia ? `ダイヤ${p.dia}個` : `コイン${p.coin}枚`, short = s.coin < (p.coin || 0) || s.dia < (p.dia || 0);
+  modal(h('b', {}, `柄巻き「${HILT_COLORS[i][0]}」`), h('div', { style: 'display:flex;justify-content:center' }, hiltIcon(i, 130)),
+    h('div', { class: 'sub' }, own ? '持っています。刀蔵の「飾り」で付けられます。' : short ? `${cost}が必要です。宝船ガチャや毎日の無料ガチャでも当たります。` : `${cost}で買いますか？`),
+    h('div', { class: 'row' }, h('button', { onclick: closeModal }, own ? '閉じる' : 'やめる'), own ? '' : h('button', { class: 'on', disabled: short, onclick: () => { if (bank.buyHilt(i)) { closeModal(); SFX.fanfare(false); after(); toast(`柄巻き「${HILT_COLORS[i][0]}」を手に入れた`); } } }, '買う')));
+}
 function buyScroll(i) {
   const coin = bank.state.coin, price = BANK.RULE.SCROLL_COIN;
   modal(h('b', {}, SCROLLS[i].name), h('div', { class: 'sub' }, `刀の形${SCROLLS[i].keys.length}種の見本・効果・判定のコツが読めます。コイン${price}枚(持っているのは${coin}枚)`),
@@ -3411,19 +3645,291 @@ SCREENS.shop = el => {
     body = [h('div', { class: 'sub', style: 'text-align:center' }, ['動かない飾り。', 'きらきら光る飾り。', '部品が動く飾り。'][shopTier] + 'タップで大きく見られます。強さは変わりません。'),
       h('div', { class: 'fxgrid' }, ids.map((i, n) => { const own = bank.hasFx(i); return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': FX_NAMES[i], onclick: () => fxShop(i) },
         thumb({ mask: SH.G.katana(), mat: n % 5, cracks: 0, gl: i }, 92, 138), h('b', {}, FX_NAMES[i]), h('span', { class: 'price' }, own ? '✓ 持っている' : price(bank.fxPrice(i)))); }))];
+  } else if (shopTab === 'hilt') {
+    body = [h('div', { class: 'sub', style: 'text-align:center' }, '柄巻きは見た目だけの飾り。一度手に入れれば、どの刀にも使えます。'),
+      h('div', { class: 'fxgrid' }, HILT_COLORS.map(([n], i) => { if (!i) return ''; const own = s.hilts.includes(i), p = bank.hiltPrice(i), col = ['#9fb4c8', '#c57bff', '#ffcc4a'][BANK.RULE.HILT_TIER[i] - 1];
+        return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': n, onclick: () => hiltShop(i, again) },
+          hiltIcon(i, 110), h('b', {}, n), h('span', { class: 'price' }, own ? '✓ 持っている' : p.dia ? `ダイヤ${p.dia}` : price(p.coin))); })),
+      h('button', { onclick: () => show('gacha', 'takara') }, '宝船ガチャで当てる')];
   } else if (shopTab === 'scroll') {
     body = [h('div', { class: 'sub', style: 'text-align:center' }, '刀の形の見本が載っています。買うと何度でも読めます。'),
       ...SCROLLS.map((sc, i) => { const own = s.scrolls.includes(i); return card(sc.name, `秘伝の形 ${sc.keys.length}種(まだ解放していない形 ${sc.keys.filter(k => !store.get('zukan', { t: {} }).t[k]).length}種)`, h('button', { class: own ? 'on' : '', onclick: () => own ? openScroll(i) : buyScroll(i) }, own ? '読む' : price(BANK.RULE.SCROLL_COIN))); })];
   } else {
     body = [card('刀掛けを5本増やす', `今は${s.slots}本まで置けます`, h('button', { onclick: () => expandVault(again) }, price(bank.slotPrice()))),
-      card(`ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, `持っているダイヤ ${s.dia}個`, h('button', { disabled: s.dia < 1, onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); again(); } }) }, '両替'))];
+      card(`ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, `持っているダイヤ ${s.dia}個・今日あと${bank.exchangeLeft()}回`, h('button', { disabled: s.dia < 1 || !bank.exchangeLeft(), onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); again(); } }) }, '両替'))];
   }
   el.append(head('ショップ', 'title'), purse(),
-    tabs([['fx', 'かざり'], ['scroll', '巻物'], ['etc', '刀掛け・両替']], shopTab, k => shopTab = k, 'shoptabs'),
+    tabs([['fx', 'かざり'], ['hilt', '柄巻き'], ['scroll', '巻物'], ['etc', '刀掛け・両替']], shopTab, k => shopTab = k, 'shoptabs'),
     shopTab === 'fx' ? tabs([[2, '伝説', '#ffcc4a'], [1, '珍しい', '#c57bff'], [0, '並', '#9fb4c8']], shopTier, k => shopTier = k, 'shoptabs small') : '',
     h('div', { class: 'scroll col' }, body));
   el.querySelector('.scroll').scrollTop = shopTop;
 };
+
+/* 勾玉ガチャ: 引く画面、引いた演出、勾玉を刀に宿す */
+'use strict';
+const magaInfo = id => { const limited = id >= 50, el = limited ? id - 50 : id / 10 | 0, s = K.spiritOf(el, limited ? id : id % 10); return { id, el, limited, name: s[0], desc: s[1], rarity: K.rarityOf(limited ? id : id % 10) }; };
+const magaLabel = m => m.limited ? '限定' : K.rankLabel(m.rarity);
+const magaColor = m => m.limited ? '#ff7ad9' : RAR_COL[m.rarity];
+
+/* 紹介文。[二つ名, 物語, 技の名前, 技の中身] */
+const G_LIM = [
+  ['終焉を呼ぶ卵', '掌にのる小さな卵。だが侮った者から灰になる。戦いの熱を吸って殻が割れ、幼き龍は火を噴き、やがて天を覆う滅びの王へ。', '滅龍覚醒', '戦いが長引くほど育つ。卵 → 幼体 → 成龍。成龍は灼熱のブレスと怒涛の連撃を繰り出す。'],
+  ['川底の大博徒', '「丁か、半か！」水底の賭場で負け知らずと噂の河童。刃の行方も勝負の行方も、すべては賽の目が決める。', '一天地六', '頭上で賽が転がり、出た目の数だけ斬撃が飛ぶ。六が出れば大当たり、嵐のような大連斬。'],
+  ['千年化かしの古狸', '名刀も妖刀も、葉っぱ一枚でこの通り。笑っているうちに勝負が決まる、森いちばんの食わせ者。', '大根化けの術', '相手の自慢の刀が、まるごと大根に。刃はなまくら、必殺技まで封じられる。'],
+  ['黄金陣の召し手', '古の文字が空に灯るとき、彼女の呼び声に応えて精霊たちが集う。ひとりで挑んだはずの相手は、気づけば囲まれている。', '双霊召喚', '黄金の陣から精霊を二体同時に呼び出す。何が現れるかは、呼んでからのお楽しみ。'],
+  ['招かれざる福の逆', '開幕と同時に、にやりと笑って相手の背へ。追い払いたくば斬るしかない。だが斬り返せば、今度はこちらへ戻ってくる。', '取り憑き', '憑かれた者は力が萎え、宿る精霊まで沈黙する。斬り合いのたびに押し付け合う、恐怖の鬼ごっこ。'],
+];
+/* Sランク。[属性][3体] = [名前番号, 紹介] */
+const G_S = [
+  [[7, '斬り伏せたはずの敵が、火柱の中から舞い戻る。勝ったと思った瞬間こそ、本当の戦いの始まり。'], [8, '百獣の王が吐く、太陽のような大火球。受けようなどと考えないことだ。'], [9, '闇夜に揺れる鬼火の舞。攻めながら、主の刃をさらに研ぎ澄ます。']],
+  [[7, '戦場に突如あらわれる大海原。大波がすべてを押し流し、ひと呑みにする。'], [8, '漂う姫に触れた者は、溜め込んだ必殺の気を吸い尽くされる。'], [9, '水の刃で攻め、不動の甲羅で守る。攻防そろった北の守護神。']],
+  [[7, '折れた刃すら芽吹かせる、森の始まりの主。その加護を受けた剣士は見上げるほどの巨躯となる。'], [8, '雄々しき大角が唸る。地上の剣士を、空の彼方へ突き上げる。'], [9, '群れの長は傷を恐れない。噛みつくほどに、己の傷が癒えていく。']],
+  [[7, '抜く手は誰にも見えない。一閃ののち、主の力すべてが冴えわたる。'], [8, '天地を震わす光の咆哮。前に立つものを、まとめてなぎ払う。'], [9, '止まった時の中で、動けるのは主だけ。次に瞬きしたとき、もう斬られている。']],
+  [[9, '九つの尾が、逃げ場を奪う。打つほどに相手の命が主へ流れ込む。'], [7, '闇そのものが口を開く。呑まれた者に、朝は来ない。'], [8, '大鎌ひと振りで、相手の精霊は声を失う。頼みの力が消えた顔を、じっくり眺めるがいい。']],
+];
+const G_EL_TITLE = ['紅蓮の三傑', '蒼海の三傑', '深緑の三傑', '天光の三傑', '常闇の三傑'];
+
+/* トップは引くガチャを選ぶ画面。先に進むと、上が当たりの紹介(横に送る)、下が引くボタン */
+const gSlide = o => h('article', { class: 'gslide', style: `--c:${o.col}` },
+  h('div', { class: 'gart' }, h('i', {}), o.thumb ? h('div', { class: 'gfx' }, thumb({ mask: SH.G.katana(), mat: 0, cracks: 0, gl: o.thumb }, 120, 180)) : o.coin ? h('div', { class: 'gcoin' }, '銭') : h('img', { class: 'main', src: o.img, alt: o.name, loading: 'lazy' }), o.left ? h('span', { class: 'gel' }, o.left) : null, h('span', { class: 'gtag' }, o.tag), o.extra ? h('div', { class: 'gextra' }, o.extra) : null),
+  h('div', { class: 'gtext' }, h('em', {}, o.alias), h('h4', {}, o.name), h('p', {}, o.story), o.skill ? h('div', { class: 'gskill' }, h('b', {}, o.skill), o.effect) : null));
+function gLimSlide(i) {
+  const [name] = K.LIMITED[i], [alias, story, skill, effect] = G_LIM[i], pic = n => h('img', { src: spiritSrc(n), alt: n });
+  const extra = i === 0 ? h('div', { class: 'ggrow' }, [['滅龍の卵', '卵'], ['滅龍の幼体', '幼体'], [name, '成龍']].flatMap(([n, l], k) => [k ? h('span', {}, '▶') : null, h('figure', {}, pic(n), h('figcaption', {}, l))]))
+    : i === 1 ? h('div', { class: 'gdice' }, ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'].map((d, k) => h('span', { style: `animation-delay:${k * .25}s` }, d)))
+    : i === 2 ? h('img', { class: 'gdaikon', src: 'img/daikon.webp', alt: '大根' }) : null;
+  return gSlide({ col: EL_COLOR[BANK.ELS[i]], img: spiritSrc(name), left: BANK.ELS[i], tag: '限定', alias, name, story, extra, skill: `【${skill}】`, effect });
+}
+const gTamaSlide = () => gSlide({ col: '#e8e6ff', img: 'img/ui/orb_tama.webp', tag: '幻の鉄', alias: '打てば、何かが起こる', name: '玉鋼',
+  story: 'どの属性にも染まらぬ白銀の鋼。だからこそ、どんな精霊もこの刃に宿る。刃そのものは静かで控えめ。真価は、宿る者で決まる。',
+  skill: '【限定降臨】', effect: '玉鋼で刀を打つと、二本に一本は限定精霊。残りもSかAの強者ぞろい。' });
+const gSSlides = () => G_S.flatMap((list, i) => list.map(([k, story]) => { const sp = K.spiritOf(i, k); return gSlide({ col: EL_COLOR[BANK.ELS[i]], img: spiritSrc(sp[0]), left: BANK.ELS[i], tag: 'S・伝説', alias: G_EL_TITLE[i], name: sp[0], story, skill: '技', effect: sp[1] }); }));
+
+/* 横に送る紹介。指で送るか、左右の矢印 */
+function gCarousel(slides) {
+  const track = h('div', { class: 'gtrack' }, slides), count = h('span', {}, `1 / ${slides.length}`);
+  const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+  const go = d => () => track.scrollTo({ left: (at() + d + slides.length) % slides.length * track.clientWidth, behavior: 'smooth' });
+  track.addEventListener('scroll', () => { count.textContent = `${at() + 1} / ${slides.length}`; }, { passive: true });
+  return h('div', { class: 'gcar' }, track, h('div', { class: 'gnav' }, h('button', { onclick: go(-1), 'aria-label': '前へ' }, '‹'), count, h('button', { onclick: go(1), 'aria-label': '次へ' }, '›')));
+}
+
+SCREENS.gacha = (el, page) => {
+  const s = bank.state, R = BANK.RULE, t0 = performance.now();
+  if (page === 'start' && s.started) page = null;
+  const pull = fn => { const out = fn(); if (!out) { toast('足りません'); return; } const i = el.querySelector('.gtrack'), x = i ? i.scrollLeft : 0; show('gacha', page === 'start' ? undefined : page); const n = document.querySelector('.gtrack'); if (n) n.scrollLeft = x; gachaShow(out); };
+  const done = bank.dailyDone();
+  const takaraSlides = () => [gTamaSlide(),
+    gSlide({ col: '#c57bff', thumb: 16, tag: '飾り', alias: '刀をもっと派手に', name: '刀の飾り', story: '炎、稲妻、花吹雪。そして虹や星空の柄巻き。持っていない飾りの中から、ひとつが届く。', extra: h('div', { class: 'row', style: 'justify-content:center' }, [9, 12, 13, 14].map(i => hiltIcon(i, 64))) }),
+    gSlide({ col: '#ffd45a', coin: true, tag: 'コイン', alias: '外れなし', name: 'コイン', story: '3枚から、運がよければ30枚。' })];
+  const takaraBtn = n => h('button', { class: 'gpull' + (n === 10 ? ' hot' : ''), disabled: s.coin < (n === 10 ? R.TAKARA_COIN10 : R.TAKARA_COIN), onclick: () => pull(() => bank.gachaTakara(FX_NAMES.length, n)) }, `${n === 10 ? '10連' : '1回'}　コイン${n === 10 ? R.TAKARA_COIN10 : R.TAKARA_COIN}`);
+  const info = {
+    takara: { img: 'card_takara', orb: 's', name: '宝船ガチャ', lead: '飾りも玉鋼も、宝を積んで。', note: '玉鋼 1%・飾り 79%・コイン 20%(3〜30枚)', slides: takaraSlides, buttons: () => [takaraBtn(1), takaraBtn(10)] },
+    daily: { img: 'card_daily', orb: 's', name: '毎日の無料ガチャ', lead: '1日1回、ただで運試し。', note: '玉鋼 1%・飾り 79%・コイン 20%(3〜30枚)',
+      slides: takaraSlides,
+      buttons: () => [h('button', { class: 'gpull hot', disabled: done, onclick: () => pull(() => bank.gachaDaily(FX_NAMES.length)) }, done ? '本日分は引きました(また明日)' : '無料で引く')] },
+    start: { img: 'gacha_start', orb: 'l', name: 'はじまりのガチャ', lead: '一度きりの無料召喚。限定精霊がかならず、あなたのもとへ。', note: '限定精霊5体のうち、どれか1体が必ず当たる',
+      slides: () => [0, 1, 2, 3, 4].map(gLimSlide), buttons: () => [h('button', { class: 'gpull hot', onclick: () => pull(() => bank.gachaStart()) }, '無料で引く')] },
+    dia: { img: 'gacha_dia', orb: 'l', name: '究極召喚', lead: 'ここでしか出会えない、常識の外の五体。', note: `限定精霊 15%(1体あたり3%)・はずれてもSかAの勾玉`,
+      slides: () => [0, 1, 2, 3, 4].map(gLimSlide), buttons: () => [h('button', { class: 'gpull hot', disabled: s.dia < R.GACHA_DIA, onclick: () => pull(() => bank.gachaDia()) }, `1回　ダイヤ${R.GACHA_DIA}`)] },
+    coin: { img: 'gacha_coin', orb: 's', name: '伝説召喚', lead: '伝説の精霊と、幻の鉄「玉鋼」が眠る。', note: `玉鋼3%(あと${R.TAMA_PITY - s.pityT}回以内に確定)・S 5%(あと${R.S_PITY - s.pityS}回以内に確定)・A 15%・B 30%・残りC`,
+      slides: () => [gTamaSlide(), ...gSSlides()], buttons: () => [
+        h('button', { class: 'gpull', disabled: s.coin < R.GACHA_COIN, onclick: () => pull(() => bank.gachaCoin(1)) }, `1回　コイン${R.GACHA_COIN}`),
+        h('button', { class: 'gpull hot', disabled: s.coin < R.GACHA_COIN10, onclick: () => pull(() => bank.gachaCoin(10)) }, `10連　コイン${R.GACHA_COIN10}`)] },
+  };
+  const orb = k => h('img', { class: 'gmini float', src: `img/ui/orb_${k}.webp`, alt: '' });
+
+  if (info[page]) {
+    const g = info[page];
+    el.append(head(g.name, 'gacha'), purse(), gCarousel(g.slides()),
+      h('div', { class: 'gfoot', style: `background-image:linear-gradient(#070a1ce0,#070a1cf5),url(img/ui/${g.img}.webp)` },
+        h('b', {}, g.name), h('div', { class: 'gnote' }, g.note), h('div', { class: 'row' }, g.buttons())));
+    return;
+  }
+
+  const hero = h('canvas', { class: 'ghero' });
+  const loop = () => { if (!hero.isConnected) return; gachaHero(hero, (performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  const banner = k => { const g = info[k]; return h('button', { class: 'gban', style: `background-image:linear-gradient(90deg,#070a1cf2 0,#070a1cb0 55%,#070a1c22),url(img/ui/${g.img}.webp)`, onclick: () => show('gacha', k) },
+    orb(g.orb), h('b', {}, g.name), h('span', { class: 'sub' }, g.lead), h('span', { class: 'ggo' }, k === 'daily' ? (done ? '本日分は済み　▶' : '無料　▶') : k === 'start' ? '無料　▶' : k === 'takara' ? `コイン${R.TAKARA_COIN}　▶` : k === 'dia' ? `ダイヤ${R.GACHA_DIA}　▶` : `コイン${R.GACHA_COIN}　▶`)); };
+  const owned = Object.keys(s.maga).map(Number).sort((a, b) => b - a);
+  el.append(head('勾玉ガチャ', 'title'), purse(), h('div', { class: 'scroll col gpage' },
+    hero, banner('daily'), s.started ? null : banner('start'), banner('dia'), banner('coin'), banner('takara'),
+    h('div', { class: 'ghead' }, h('h3', {}, '持っている勾玉'), h('div', { class: 'sub' }, `玉鋼　${s.tama}個`)),
+    owned.length ? owned.map(id => { const m = magaInfo(id); return h('div', { class: 'heir', style: `--c:${magaColor(m)}` }, h('img', { class: 'gmini', src: `img/ui/orb_${gKey(m)}.webp`, alt: '' }), spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, `${magaLabel(m)}・${BANK.ELS[m.el]}　×${s.maga[id]}`), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))); })
+      : h('div', { class: 'sub' }, '勾玉はまだない。'),
+    h('div', { class: 'sub' }, '勾玉は、刀蔵の刀の「勾玉を宿す」で使う。同じ属性の刀か、玉鋼の刀に宿せる。玉鋼は「刀を打つ」の素材に出る。')));
+};
+
+/* 勾玉の舞台。背景の神社の上に勾玉の絵を浮かべて動かす。描画は経過秒 t だけで決まる */
+const GIMG = {}; for (const n of ['c', 'b', 'a', 's', 'l', 'tama']) GIMG[n] = Object.assign(new Image(), { src: `img/ui/orb_${n}.webp` });
+const GBG = Object.assign(new Image(), { src: 'img/ui/bg_gacha.webp' });
+const gKey = m => m.tama ? 'tama' : m.limited ? 'l' : ['c', 'b', 'a', 's'][m.rarity];
+const gRand = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const gEase = x => 1 - Math.pow(1 - clamp01(x), 3), clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const gBack = x => { x = clamp01(x) - 1; return 1 + x * x * (2.7 * x + 1.7); };
+
+function gGlow(g, x, y, r, col, a) {
+  if (a <= 0 || r <= 0) return;
+  const grd = g.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, col); grd.addColorStop(1, 'transparent');
+  g.globalAlpha = Math.min(1, a); g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
+}
+/* 勾玉ひとつ: 光、まわる輪、絵。size は絵の一辺 */
+function gOrb(g, key, x, y, size, col, t, a = 1) {
+  if (a <= 0 || size <= 1) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  gGlow(g, x, y, size * .9, col, a * (.34 + .08 * Math.sin(t * 2.6)));
+  g.strokeStyle = col; g.lineWidth = 1.2;
+  for (let i = 0; i < 3; i++) {
+    const rot = t * (.7 + i * .35) * (i % 2 ? -1 : 1) + i * 2.1;
+    g.globalAlpha = a * .45; g.beginPath(); g.ellipse(x, y, size * (.52 + i * .07), size * (.17 + i * .06), rot * .4 + i, rot, rot + 4); g.stroke();
+  }
+  g.restore();
+  const img = GIMG[key]; if (!ok(img)) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(Math.sin(t * 1.3) * .07); g.drawImage(img, -size / 2, -size / 2, size, size);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * Math.max(0, Math.sin(t * 2.6)) * .28; g.drawImage(img, -size / 2, -size / 2, size, size); g.restore();
+}
+/* 背景を画面いっぱいに敷いて、祭壇の上の点を返す */
+function gBg(g, W, H, t, at, zoom = 1) {
+  g.fillStyle = '#080a1c'; g.fillRect(0, 0, W, H);
+  if (!ok(GBG)) return { x: W / 2, y: H * at };
+  const k = Math.max(W / 720, H / 1280) * zoom, x = W / 2 - 357 * k, y = Math.min(0, Math.max(H - 1280 * k, H * at - 790 * k));
+  g.drawImage(GBG, x, y, 720 * k, 1280 * k);
+  const p = { x: x + 357 * k, y: y + 790 * k };
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const [lx, ly] of [[60, 1045], [105, 885], [648, 1018], [572, 890]]) gGlow(g, x + lx * k, y + ly * k, 46 * k, '#ffb347', .2 + .1 * Math.sin(t * 7 + lx) * Math.sin(t * 3 + ly));
+  for (let i = 0; i < 34; i++) { // 蛍
+    const u = (t * (.025 + gRand(i) * .04) + gRand(i + 50)) % 1, px = gRand(i + 9) * W + Math.sin(t * .8 + i) * 14, py = H * (1.02 - u);
+    gGlow(g, px, py, 3 + gRand(i + 3) * 5, i % 3 ? '#ffe39a' : '#9fe8ff', Math.sin(u * Math.PI) * .8);
+  }
+  g.restore();
+  g.save(); g.fillStyle = '#e9e6ff';
+  for (let i = 0; i < 16; i++) { // 花びら
+    const u = (t * (.03 + gRand(i + 70) * .04) + gRand(i + 80)) % 1, px = (gRand(i + 90) * W * 1.2 - u * W * .25 + Math.sin(t + i) * 10);
+    g.globalAlpha = .55; g.beginPath(); g.ellipse(px, u * H, 3.5, 1.8, t * 1.5 + i, 0, 7); g.fill();
+  }
+  g.restore();
+  return p;
+}
+function gSparks(g, p, t, col, n, R, speed, a = 1) { // 中心へ集まる光
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = col;
+  for (let i = 0; i < n; i++) {
+    const u = (t * speed * (.6 + gRand(i)) + gRand(i + 20)) % 1, r = R * (1 - u), ang = gRand(i + 40) * 6.283 + u * 2.4;
+    g.globalAlpha = a * u; g.lineWidth = 1 + 2.5 * u; g.beginPath();
+    g.moveTo(p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r); g.lineTo(p.x + Math.cos(ang - .12) * (r + 16), p.y + Math.sin(ang - .12) * (r + 16)); g.stroke();
+  }
+  g.restore();
+}
+function gBurst(g, p, dt, col, R) { // 弾ける光の輪と粒
+  if (dt < 0 || dt > 1.1) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  gGlow(g, p.x, p.y, R * (.4 + dt), '#ffffff', 1 - dt * 2.2);
+  g.strokeStyle = col; g.globalAlpha = clamp01(1 - dt); g.lineWidth = 6 * (1 - dt) + 1; g.beginPath(); g.arc(p.x, p.y, R * 1.3 * gEase(dt), 0, 7); g.stroke();
+  for (let i = 0; i < 44; i++) { const ang = gRand(i + 3) * 6.283, v = R * (.5 + gRand(i + 7)), r = v * gEase(dt); gGlow(g, p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r + 90 * dt * dt, 4 + 5 * gRand(i), col, 1 - dt / 1.1); }
+  g.restore();
+}
+function gPillar(g, p, W, col, a) { // 天から降りる光の柱
+  if (a <= 0) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (const [w, al, c] of [[W * .42, .5, col], [W * .16, .7, col], [W * .04, .9, '#ffffff']]) {
+    const grd = g.createLinearGradient(p.x - w / 2, 0, p.x + w / 2, 0); grd.addColorStop(0, 'transparent'); grd.addColorStop(.5, c); grd.addColorStop(1, 'transparent');
+    g.globalAlpha = a * al; g.fillStyle = grd; g.fillRect(p.x - w / 2, 0, w, p.y + 40);
+  }
+  g.restore();
+}
+
+/* 画面の上に置く小さな舞台 */
+function gachaHero(canvas, t) {
+  const W = canvas.clientWidth, H = canvas.clientHeight; if (!W) return;
+  const { g } = fitCanvas(canvas), p = gBg(g, W, H, t, .5, 1.05);
+  gOrb(g, 'l', p.x, p.y - 8 + Math.sin(t * 1.6) * 6, H * .62, '#8fe9ff', t);
+}
+/* 引く演出。list は引いた勾玉、best は一番いいもの。opened はタップした時刻 */
+const G_DROP = 2.0;
+function gachaScene(canvas, list, best, t, opened) {
+  const W = canvas.clientWidth, H = canvas.clientHeight; if (!W) return;
+  const { g } = fitCanvas(canvas), up = best.score >= 3, shake = t > 1.5 && t < G_DROP ? (up ? 6 : 3) : 0;
+  g.save(); g.translate(Math.sin(t * 71) * shake, Math.cos(t * 93) * shake);
+  const p = gBg(g, W, H, t, .56, 1 + .1 * gEase(t / G_DROP));
+  g.fillStyle = `rgba(4,3,12,${.55 * gEase(t / 1.2)})`; g.fillRect(-10, -10, W + 20, H + 20);
+  const first = up ? '#54c3ff' : best.color; // いいものは最初は青く見せて、あとで色が変わる
+  if (t < G_DROP) {
+    gSparks(g, p, t, '#cfeaff', 70, W * .8, .9, gEase(t / .5));
+    g.globalCompositeOperation = 'lighter'; gGlow(g, p.x, p.y, 20 + 90 * t / G_DROP + Math.sin(t * 30) * 5, '#eaf6ff', t / G_DROP); g.globalCompositeOperation = 'source-over';
+  }
+  const many = list.length > 1, change = up ? G_DROP + 1.0 : G_DROP, col = t < change ? first : best.color;
+  gPillar(g, p, W, col, clamp01((t - 1.5) * 4) * (1 - clamp01((t - G_DROP - .2) / 1.4) * .75));
+  if (t >= G_DROP) {
+    const d = t - G_DROP;
+    if (many) list.forEach((m, i) => {
+      const u = gBack((d - i * .09) / .6), ang = -1.5708 + i / list.length * 6.283 + d * .25, k = gKey(m);
+      gOrb(g, k, p.x + Math.cos(ang) * W * .36 * u, p.y - H * .05 + Math.sin(ang) * W * .36 * u + Math.sin(t * 2 + i) * 4, W * .2 * u, m.color, t + i);
+    });
+    else gOrb(g, t < change ? (up ? 'b' : gKey(best)) : gKey(best), p.x, p.y - H * .06 + Math.sin(t * 2) * 7, W * .62 * gBack(d / .55) * (t >= change && up ? 1 + .18 * (1 - gEase((t - change) / .4)) : 1) * (opened ? 1 + (t - opened) * 2 : 1), col, t);
+    gBurst(g, { x: p.x, y: p.y - H * .06 }, d, col, W * .6);
+    if (up) gBurst(g, { x: p.x, y: p.y - H * .06 }, t - change, best.color, W * .9);
+  }
+  g.restore();
+  const flash = Math.max(t >= G_DROP ? 1 - (t - G_DROP) / .3 : 0, up && t >= change ? 1 - (t - change) / .35 : 0, opened ? (t - opened) / .35 : 0);
+  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${Math.min(1, flash) * .92})`; g.fillRect(0, 0, W, H); }
+}
+
+/* 引いた結果の演出。タップで次へ */
+function gachaShow(out) {
+  const list = out.map(x => x.coin ? { name: `コイン ${x.coin}枚`, label: 'コイン', desc: '財布に入りました', coin: x.coin, rarity: 0, color: RAR_COL[0], score: 0 }
+    : x.hc ? { name: `柄巻き「${HILT_COLORS[x.hc][0]}」`, label: '飾り', desc: '刀蔵の「飾り」で付けられます', hc: x.hc, rarity: x.tier, color: RAR_COL[x.tier], score: x.tier }
+    : x.fx ? { name: FX_NAMES[x.fx], label: '飾り', desc: '刀蔵の「飾り」で付けられます', fx: x.fx, rarity: x.tier, color: RAR_COL[x.tier], score: x.tier }
+    : x.tama ? { tama: true, name: '玉鋼', label: '限定素材', color: '#e8e6ff', score: 3 } : (m => ({ ...m, label: magaLabel(m), color: magaColor(m), score: m.limited ? 4 : m.rarity }))(magaInfo(x.id)));
+  const best = list.reduce((a, b) => b.score > a.score ? b : a);
+  const art = m => m.tama ? h('img', { class: 'tamaimg', src: 'img/ui/orb_tama.webp' }) : m.coin ? h('div', { class: 'gcoin' }, `${m.coin}`)
+    : m.hc ? h('div', { class: 'gfx' }, hiltIcon(m.hc, 190))
+    : m.fx ? h('div', { class: 'gfx' }, thumb({ mask: SH.G.katana(), mat: 0, cracks: 0, gl: m.fx }, 140, 210)) : spiritImg(m.name);
+  const cv = h('canvas', { class: 'gcv' }), tip = h('div', { class: 'sub gtip' }, ''), body = h('div', { class: 'gbody' });
+  const ov = h('div', { class: 'gov', style: `--c:${best.color}` }, cv, body, tip);
+  document.body.append(ov); SFX.reveal(1);
+  const ready = G_DROP + (best.score >= 3 ? 1.6 : .8), t0 = performance.now();
+  let t = 0, step = 0, opened = 0, changed = false, dropped = false;
+  const big = m => { ov.style.setProperty('--c', m.color); body.replaceChildren(h('div', { class: 'gbig' }, art(m), h('em', {}, m.label), h('b', {}, m.name), h('div', { class: 'sub' }, m.tama ? '「刀を打つ」の素材で使えます' : m.desc))); tip.textContent = 'タップ'; SFX.reveal(Math.min(5, m.score + 2)); vib(m.score >= 3 ? [80, 40, 160] : 30); };
+  const grid = () => { body.replaceChildren(h('div', { class: 'ggrid' }, list.map((m, i) => h('div', { class: 'gcell', style: `--c:${m.color};animation-delay:${i * .06}s` }, art(m), h('em', {}, m.label), h('span', {}, m.name)))), h('button', { class: 'on', onclick: () => ov.remove() }, '受け取る')); tip.textContent = ''; };
+  const open = () => { step = 1; if (list.length === 1) big(list[0]); else if (best.score >= 3) big(best); else { step = 2; grid(); } };
+  const draw = () => {
+    if (!ov.isConnected) return;
+    t = window.GACHA_T != null ? window.GACHA_T : (performance.now() - t0) / 1000;
+    if (!dropped && t >= G_DROP) { dropped = true; SFX.reveal(2); vib(60); }
+    if (!changed && best.score >= 3 && t >= G_DROP + 1) { changed = true; SFX.reveal(5); vib([60, 40, 120]); }
+    if (!step) tip.textContent = t > ready && !opened ? 'タップで開く' : '';
+    if (opened && !step && t >= opened + .35) open();
+    gachaScene(cv, list, best, t, step ? 0 : opened);
+    ov.classList.toggle('shown', step > 0);
+    requestAnimationFrame(draw);
+  };
+  draw();
+  ov.addEventListener('click', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    if (!step) { if (opened) return; if (t > ready) opened = t; return; }
+    if (list.length === 1 || step === 2) { if (step !== 2) ov.remove(); return; }
+    step = 2; grid();
+  });
+}
+
+/* 勾玉を刀に宿す。今の精霊はなくなる */
+function useMaga(sw) {
+  const cost = BANK.RULE.REDO_DIA, mine = K.power(sw).spirit;
+  if (bank.state.dia < cost) { toast(`ダイヤが足りません(◇${cost})`); return; }
+  const list = Object.keys(bank.state.maga).map(Number).map(magaInfo).filter(m => (sw.mat === K.NONE || m.el === sw.mat) && m.name !== mine.name).sort((a, b) => b.id - a.id);
+  if (!list.length) { toast(sw.mat === K.NONE ? '宿せる勾玉がありません' : `${BANK.ELS[sw.mat]}の属性の勾玉がありません`); return; }
+  modal(h('b', {}, 'どの勾玉を宿す？'), h('div', { class: 'sub' }, `今の精霊「${mine.name}」はなくなります。`),
+    h('div', { style: 'max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px' }, list.map(m => h('button', { class: 'heir', style: `--c:${magaColor(m)}`, onclick: () => confirmBox(`ダイヤ${cost}個で「${m.name}」を宿しますか？「${mine.name}」は元に戻せません。`, '宿す', () => doMaga(sw, m)) },
+      spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, magaLabel(m)), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))))),
+    h('button', { onclick: closeModal }, 'やめる'));
+}
+function doMaga(sw, m) {
+  const code = K.encode(sw), l = vault(), i = l.findIndex(x => K.encode(x) === code);
+  if (i < 0 || !bank.state.maga[m.id] || !bank.spendDia(BANK.RULE.REDO_DIA)) return;
+  bank.addMaga(m.id, -1);
+  const next = { ...l[i], sp: m.limited ? m.id : sw.mat === K.NONE ? m.id : m.id % 10 };
+  replaceInVault(code, next); register(next); closeModal(); show('vault'); toast(`「${m.name}」が宿った！`); SFX.reveal(5);
+}
 
 </script>
 </body>
