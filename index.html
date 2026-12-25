@@ -1998,6 +1998,21 @@ function expandVault(after) {
     h('button', { class: 'on', disabled: s.coin < price, onclick: () => { if (bank.buySlots()) { closeModal(); toast('刀掛けが増えた'); after(); } } }, '増やす'), h('button', { onclick: closeModal }, '閉じる'));
 }
 /* 刀を打ち始められるか。だめなら理由を出す */
+/* 今日のお題: 日替わりの形を打つと1日1回コイン。身内で同じお題を見せ合える */
+const ODAI = ['pizza','kama','heart','heiban','nokogiri','fish','uchiwa','bolt','kinoko','nodachi','oukan','tsuchi','banana','mitsumata','ie','konbo','namiha','yukidaruma','ono','kasa','ninjin','tsubasa','hari','yajirushi','kumo','tanto','ki','taiken','futoha','uchigatana'];
+const ODAI_COIN = 10;
+const odaiKey = () => { const [y, m, d] = bank.today().split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 86400000); return ODAI[((n % ODAI.length) + ODAI.length) % ODAI.length]; };
+const odaiDone = () => store.get('odai', '') === bank.today();
+function claimOdai(sw) {
+  if (odaiDone() || !K.power(sw).keys.includes(odaiKey())) return '';
+  store.set('odai', bank.today()); bank.gain(ODAI_COIN);
+  return `今日のお題達成！ コイン+${ODAI_COIN}`;
+}
+function openOdai() {
+  const k = odaiKey(), name = K.TYPES[k][0];
+  modal(h('b', {}, `今日のお題「${name}」`), h('div', { class: 'sub', style: 'white-space:pre-line' }, odaiDone() ? '今日は達成！ できた刀を「挑戦状」で仲間に送ろう。' : `この形の刀を打つとコイン+${ODAI_COIN}(1日1回)。お題はみんな同じ。\n\nコツ：` + (TIPS[k] || []).join('\n')),
+    odaiDone() ? null : h('button', { class: 'on', onclick: () => { closeModal(); startForge(); } }, '打ちに行く'), h('button', { onclick: closeModal }, '閉じる'));
+}
 function startForge() {
   const q = loadPending(); if (q) { work = q; show('forge'); return; }
   if (vaultFull()) { modal(h('b', {}, '刀掛けがいっぱい'), h('div', { class: 'sub' }, '刀蔵で刀を手放すか、刀掛けを増やしてください。'), h('button', { class: 'on', onclick: () => expandVault(() => show('material')) }, '刀掛けを増やす'), h('button', { onclick: () => show('swords') }, '刀蔵へ'), h('button', { onclick: closeModal }, '閉じる')); return; }
@@ -2253,6 +2268,7 @@ SCREENS.title = el => {
     CLOUD.enabled ? h('button', { onclick: () => show('account') }, CLOUD.account() ? CLOUD.account().name : 'ログイン') : null, purse());
   el.append(top, cv, h('div', { class: 'col', style: 'padding:14px 16px 10px;gap:8px' },
     h('button', { class: 'main hero', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
+    h('button', { onclick: openOdai }, `今日のお題「${K.TYPES[odaiKey()][0]}」　${odaiDone() ? '達成済み' : `コイン+${ODAI_COIN}`}`),
     card('gold', 'card_dungeon', '36', '剣豪番付', `★${n}/45　称号「${DG.title(n)}」`, 'dungeon'),
     card('red', 'card_battle', '05', '対戦', '友達と修練・博打／CPU', 'setup', '博打あり'),
     card('blue', 'card_daily', '14', '本日の修行', `${elm}の3連戦　${done ? '達成済み' : `コイン${BANK.RULE.CHALLENGE_COIN}枚・ダイヤ${BANK.RULE.CHALLENGE_DIA}個`}`, 'challenge')));
@@ -2392,7 +2408,7 @@ function commitForge() {
     if (sw.mat === K.NONE) bank.addTama(-1);
     sw.sp = sw.mat === K.NONE ? K.rollNone() : bank.roll(sw.forge).idx; addToVault(sw);
   }
-  mark(1); const news = register(sw); work = null; store.set('pending', null); return { sw, news };
+  mark(1); const news = register(sw); if (!work.redoOf) { const o = claimOdai(sw); if (o) news.push(o); } work = null; store.set('pending', null); return { sw, news };
 }
 SCREENS.forge = el => {
   if (!work) { show('title'); return; }
