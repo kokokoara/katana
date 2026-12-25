@@ -3063,6 +3063,90 @@ function shapeTile(k, z) {
   return h('button', { class: 'tile' + (got ? ' got' : ''), onclick: () => openShape(k) }, pic, h('span', {}, got || known ? K.TYPES[k][0] : '？？？'), known ? h('i', {}, '巻') : null);
 }
 
+/* 滅龍バハムートの攻撃の見た目。対戦の状態は読むだけで、勝敗の計算には触れない */
+const DRAGON = (() => {
+  const puff = (r, g, b) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(.45, `rgba(${r},${g},${b},.45)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; };
+  let P = null;
+  const sprites = () => P || (P = { red: puff(220, 40, 8), orange: puff(255, 130, 20), yellow: puff(255, 220, 110), white: puff(255, 250, 235) });
+  const blob = (g, img, x, y, r, a) => { if (r <= 0 || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(img, x - r, y - r, r * 2, r * 2); };
+  const clamp = v => Math.max(0, Math.min(1, v));
+
+  return () => {
+    const cast = [null, null];
+    const mine = h => h.style === 'inferno' || h.style === 'claws';
+    /* 画面上の口の位置。龍は撃つ側の後ろ上に出る */
+    const mouth = (c, v, side) => ({ x: v.w * (side ? .7 : .3), y: v.gy - v.H * .24 - c.rise * 8 });
+    return {
+      active: side => !!cast[side],
+      hit(side, style) { const c = cast[side]; if (!c) return; if (c.fire == null) c.fire = c.t; c.hits.push({ t: c.t, style, r: Math.random() }); c.last = c.t; },
+      step(dt, st, isDragon) {
+        for (const side of [0, 1]) {
+          if (!isDragon(side)) continue;
+          const wait = st.fam.filter(h => h.from === side && mine(h)); let c = cast[side];
+          if (wait.length && (!c || c.fire != null && c.t - c.last > .3)) c = cast[side] = { t: 0, kind: wait[0].style, fire: null, last: 0, hits: [], rise: 0 };
+          if (st.over && c && c.fire == null) c = cast[side] = null;
+          if (!c) continue;
+          c.t += dt; c.rise = clamp(c.t / .35);
+          if (c.fire != null ? c.t - c.last > .55 : !wait.length && c.t > 1) cast[side] = null;
+        }
+      },
+      /* 刀より奥: 少し暗くして、龍の姿を薄く浮かべる */
+      under(g, v, art) {
+        for (const side of [0, 1]) {
+          const c = cast[side]; if (!c) continue;
+          const out = c.fire != null ? clamp((c.t - c.last - .2) / .35) : 0, a = c.rise * (1 - out);
+          g.fillStyle = `rgba(12,2,2,${.42 * a})`; g.fillRect(0, 0, v.w, v.H);
+          if (!art) continue;
+          const m = mouth(c, v, side), iw = v.w * .74 * (.92 + .08 * c.rise), ih = iw * art.height / art.width;
+          g.save(); g.translate(m.x, m.y); if (!side) g.scale(-1, 1); // 絵は左向き
+          g.globalCompositeOperation = 'screen'; g.globalAlpha = a * (c.kind === 'inferno' ? 1 : .8);
+          g.drawImage(art, -iw * .23, -ih * .33, iw, ih); g.globalAlpha *= .4; g.drawImage(art, -iw * .23, -ih * .33, iw, ih); g.restore();
+        }
+      },
+      /* 刀より手前: ためる光、ブレス、爪あと */
+      over(g, v) {
+        const S = sprites();
+        for (const side of [0, 1]) {
+          const c = cast[side]; if (!c) continue;
+          const m = mouth(c, v, side), tx = v.sx(1 - side), ty = v.gy - 46 * v.s, t = c.t;
+          g.save(); g.globalCompositeOperation = 'lighter';
+          if (c.kind === 'inferno' && c.fire == null) { // 口に火が集まる
+            const k = clamp(t / .6);
+            for (let i = 0; i < 14; i++) { const p = (t * 2.2 + i / 14) % 1, q = i * 2.4, d = 55 * (1 - p); blob(g, S.orange, m.x + Math.cos(q) * d, m.y + Math.sin(q) * d, 3 + 3 * p, p * k); }
+            blob(g, S.red, m.x, m.y, 34 * k, .8); blob(g, S.yellow, m.x, m.y, 18 * k, .9); blob(g, S.white, m.x, m.y, 8 * k, 1);
+          }
+          if (c.kind === 'inferno' && c.fire != null) {
+            const u = t - c.fire, end = t - c.last, reach = clamp(u / .1), fade = 1 - clamp((end - .15) / .3);
+            const dx = tx - m.x, dy = ty - m.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+            for (let i = 0; i < 46; i++) { // 炎の流れ。先へ行くほど太くなる
+              const p = (i / 46 + t * 2.4) % 1; if (p > reach) continue;
+              const wob = Math.sin(i * 7.3 + t * 17) * 13 * p, x = m.x + dx * p + nx * wob, y = m.y + dy * p + ny * wob, r = 7 + 20 * p;
+              blob(g, S.red, x, y, r * 1.5, .55 * fade); blob(g, S.orange, x, y, r, .6 * fade); if (i % 2) blob(g, S.yellow, x, y, r * .55, .7 * fade);
+            }
+            for (let i = 0; i <= 16; i++) { const p = i / 16; if (p <= reach) blob(g, S.white, m.x + dx * p, m.y + dy * p, 6 + 5 * p, .55 * fade); }
+            if (reach >= 1) { // 当たった所の火柱と火の粉
+              blob(g, S.red, tx, ty, 58, .8 * fade); blob(g, S.orange, tx, ty, 38 + Math.sin(t * 40) * 4, .8 * fade); blob(g, S.white, tx, ty, 15, .8 * fade);
+              for (let i = 0; i < 12; i++) { const p = (t * 1.8 + i / 12) % 1; blob(g, S.orange, tx + Math.sin(i * 5.1) * 42 * p, v.gy - 4 - p * (50 + i % 4 * 14), 7 * (1 - p), fade); blob(g, S.red, tx + (i - 6) * 9 * reach, v.gy, 13, .5 * fade); }
+            }
+          }
+          if (c.kind === 'claws') for (const h of c.hits) { // 炎をまとった3本の爪あと
+            const u = t - h.t; if (u > .3) continue;
+            const k = clamp(u / .09), a = 1 - clamp((u - .12) / .18), dir = h.r < .5 ? 1 : -1;
+            g.save(); g.translate(tx + (h.r - .5) * 24, ty); g.scale(dir, 1); g.lineCap = 'round';
+            for (let j = -1; j < 2; j++) for (const [w, col] of [[11, `rgba(220,50,10,${.55 * a})`], [5, `rgba(255,150,30,${.85 * a})`], [1.8, `rgba(255,245,215,${a})`]]) {
+              g.strokeStyle = col; g.lineWidth = w * (j ? .8 : 1); g.beginPath();
+              const x0 = -36 + j * 15, y0 = -46 + Math.abs(j) * 6, x1 = 30 + j * 15, y1 = 42 - Math.abs(j) * 6;
+              g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + 20, (y0 + y1) / 2 - 16, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke();
+            }
+            g.restore();
+          }
+          g.restore(); g.globalAlpha = 1;
+        }
+      },
+    };
+  };
+})();
+
 /* arena.js — 刀蔵・図鑑・対戦 */
 'use strict';
 const VIS = { dice: 'slash', jackpot: 'slash', claws: 'scratch', inferno: 'breath', puff: 'foxfire', fireball: 'foxfire', onibi: 'foxfire', genbu: 'breath', horn: 'ram', forest: 'bite', roar: 'void', tails: 'wrap' };
@@ -3399,7 +3483,9 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       if (e.type === 'poor') { poorIn = { from: e.from, to: e.side, t: 0 }; hitstop = Math.max(hitstop, 1.6); SFX.special(); calls[e.from] = null; }
       if (e.type === 'dice') dice[e.side] = { n: e.n, t: 0 };
       if (e.type === 'fam') {
-        marksFx.push({ style: e.style, side: e.side, t: 0, r: Math.random() });
+        const byDragon = isDragon(e.from) && (e.style === 'inferno' || e.style === 'claws');
+        if (byDragon) { dragon.hit(e.from, e.style); if (e.first) { shake = 9; flash = .08; flashCol = '#ff7a2a'; SFX.thud(); } }
+        marksFx.push({ style: e.style, side: e.side, t: 0, r: Math.random(), skip: byDragon });
         const heavyHit = ['slash', 'club', 'stomp', 'whale', 'master', 'kick', 'void', 'ram', 'palm', 'blast'].includes(VIS[e.style] || e.style);
         if (heavyHit) { SFX.thud(); SFX.hit(); shake = 15; hitstop = .16; } else if (e.style === 'thunder') { SFX.clang(); shake = 10; flash = .15; flashCol = '#fff6a0'; } else if (e.style === 'scratch' || e.style === 'swift') SFX.swing(); else SFX.pop();
         burst(f.x, -46, heavyHit ? 24 : 8, EL_COLOR[P[e.from].el], heavyHit ? 300 : 170);
@@ -3412,11 +3498,15 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
   const GAG_COL = { launch: '#ff9a3a', wall: '#ff6a5a', love: '#ff8ac0', dance: '#9ae0ff', disarm: '#ffd45a', wind: '#bfe', prick: '#ff8a8a' };
   const calls = [null, null], marksFx = [], dice = [null, null];
   let poorIn = null;
+  const dragon = DRAGON(), isDragon = i => P[i].spirit?.fx === 'lim_dragon';
+  /* 龍の今の姿。育つのは一方向で、大きさも段階ごとに少しずつ */
+  const dragonName = () => ['滅龍の卵', '滅龍の卵(ひび)', '滅龍の幼体', '滅龍バハムート'][st.tick < B.HATCH / 2 ? 0 : 1 + B.dragonStage(st.tick)];
   /* 精霊の攻撃の見た目 */
   function drawStrikes(g, dt) {
     for (let i = marksFx.length - 1; i >= 0; i--) {
       const m = marksFx[i]; if (!paused) m.t += dt; if (m.t > .45) { marksFx.splice(i, 1); continue; }
       const x = st.f[m.side].x, k = Math.min(1, m.t / .18), s = VIS[m.style] || m.style, col = EL_COLOR[P[1 - m.side].el];
+      if (m.skip) continue;
       g.save(); g.globalAlpha = Math.min(1, (.45 - m.t) / .2); g.lineCap = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
       const line = (x0, y0, x1, y1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke(); };
       const arc = (r, a0, a1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, -46, r, a0, a0 + (a1 - a0) * k); g.stroke(); };
@@ -3529,7 +3619,8 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
     const d = dice[f.side];
     if (d) { if (!paused) d.t += 1 / 60; if (d.t > 1.6) dice[f.side] = null; else { const n = d.t < .5 ? 1 + (now * 20 | 0) % 6 : d.n; g.save(); g.translate(fx0, -188); g.rotate(d.t < .5 ? d.t * 20 : 0); g.fillStyle = '#fff'; g.fillRect(-15, -15, 30, 30); g.fillStyle = n === 1 ? '#d22' : '#111'; for (const [x, y] of [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]][n - 1]) { g.beginPath(); g.arc(x * 8, y * 8, n === 1 ? 5 : 3, 0, 7); g.fill(); } g.restore(); } }
     if (p.spirit && !down) { // 精霊は出番になると大きくなって相手に襲いかかる
-      const c = calls[f.side], o = st.f[1 - f.side];
+      const grow = isDragon(f.side); // 龍は飛びかからず、その場で育つ
+      const c = grow ? null : calls[f.side], o = st.f[1 - f.side];
       let k = 0, z = 1;
       if (c) {
         if (!paused) c.t += 1 / 60;
@@ -3539,7 +3630,8 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
       }
       const home = fx0 - dir * 30, near = c && c.style ? o.x - dir * 34 : fx0;
       const sx = home + (near - home) * k, sy = -84 + Math.sin(now * 2 + f.side) * 5 - Math.sin(k * Math.PI) * 30 - k * 24;
-      spiritArt(g, sx, sy, (10 + p.spirit.rarity) * z, p.el, p.spirit.fx === 'lim_dragon' ? [st.tick < B.HATCH / 2 ? '滅龍の卵' : '滅龍の卵(ひび)', '滅龍の幼体', p.spirit.name][B.dragonStage(st.tick)] : p.spirit.name, now, { medal: !c, rarity: p.spirit.rarity, flip: f.side === 0 && !!c });
+      const rr = (10 + p.spirit.rarity) * (grow ? [1, 1, 1.12, 1.28][st.tick < B.HATCH / 2 ? 0 : 1 + B.dragonStage(st.tick)] : z);
+      spiritArt(g, sx, sy, rr, p.el, grow ? dragonName() : p.spirit.name, now, { medal: !c, rarity: p.spirit.rarity, flip: f.side === 0 && !!c });
       if (c) { g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = font(11); g.lineWidth = 3; g.strokeStyle = '#000'; g.fillStyle = p.spirit.legend ? '#ffd45a' : col; const ty = sy - (9 + p.spirit.rarity) * z * 1.35; g.strokeText(c.name, sx, ty); g.fillText(c.name, sx, ty); }
     }
   }
@@ -3596,6 +3688,11 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
     const stageEl = foeStage ? DG.chapterOf(ch.d).el : ch ? ch.el : P[1].el;
     if (!drawBackdrop(g, w, H, gy, (cam.x - B.ARENA / 2) * .22, .08, stageEl)) { g.fillStyle = '#120e22'; g.fillRect(0, 0, w, H); }
     for (const p of petals) { p.y += dt * .05 * p.s; p.x -= dt * .03 * p.s; if (p.y > 1) p.y = 0; if (p.x < 0) p.x = 1; g.fillStyle = '#ff9ab055'; g.beginPath(); g.ellipse(p.x * w, p.y * gy, 3 * p.s, 1.6 * p.s, p.x * 20, 0, 7); g.fill(); }
+    const view = { w, H, gy, s, sx: i => w / 2 + (st.f[i].x - cam.x) * s };
+    if (!paused) {
+      dragon.step(dt, st, isDragon);
+    }
+    dragon.under(g, view, fullArt('滅龍バハムート'));
     g.save();
     if (shake > .3) { g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.002, dt); }
     g.translate(w / 2, gy); g.scale(s, s); g.translate(-cam.x, 0);
@@ -3617,13 +3714,14 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
     for (const t of texts) { if (!paused) t.t += dt; const f = st.f[t.side] || a; g.globalAlpha = K.clamp(1.6 - t.t * 2, 0, 1); g.font = font(t.size * .62); g.lineWidth = 3; g.strokeStyle = '#000'; const y = -92 - t.t * 34 - (t.text.length > 3 ? 18 : 0); g.strokeText(t.text, f.x, y); g.fillStyle = t.color; g.fillText(t.text, f.x, y); }
     g.globalAlpha = 1; for (let i = texts.length - 1; i >= 0; i--) if (texts[i].t > .85) texts.splice(i, 1);
     g.restore();
+    dragon.over(g, view);
     if ((a.buff.blind || 0) > 0) { g.fillStyle = `rgba(255,255,240,${Math.min(.9, a.buff.blind / 90)})`; g.fillRect(0, 90, w, H - 90); }
     if (flash > 0) { g.globalAlpha = Math.min(.75, flash * 2.5); g.fillStyle = flashCol; g.fillRect(0, 0, w, H); g.globalAlpha = 1; flash -= dt; }
     if (cut) {
       cut.t += dt; const p = P[cut.side], col = EL_COLOR[p.el], k = Math.min(1, cut.t * 7), y = H * .28;
       if (cut.t > 1.1) cut = null; else {
         g.save(); g.translate((1 - k) * (cut.side ? w : -w), 0); g.fillStyle = '#000d'; g.beginPath(); g.moveTo(0, y - 46); g.lineTo(w, y - 62); g.lineTo(w, y + 46); g.lineTo(0, y + 62); g.fill(); g.fillStyle = col; g.fillRect(0, y + 50, w, 3);
-        if (p.spirit) spiritArt(g, cut.side ? w - 58 : 58, y, 36, p.el, p.spirit.name, now, { medal: true, rarity: p.spirit.rarity });
+        if (p.spirit) spiritArt(g, cut.side ? w - 58 : 58, y, 36, p.el, isDragon(cut.side) ? dragonName() : p.spirit.name, now, { medal: true, rarity: p.spirit.rarity });
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = font(Math.min(30, (w - 130) / cut.name.length)); g.fillText(cut.name, w / 2, y - 8);
         g.fillStyle = col; g.font = font(12); g.fillText(cut.desc, w / 2, y + 22, w - 130); g.restore(); g.textBaseline = 'alphabetic';
       }
