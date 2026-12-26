@@ -175,6 +175,50 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 .stdaily{margin-top:4px;color:#f3dfa8}.stnote{text-align:center;font-size:12px;color:#c9bfd6;line-height:1.6}.stbtn{padding:14px;font-size:20px;letter-spacing:.2em}
 @media (max-height:660px){.stbox{gap:6px}.sthead b{font-size:27px}.stgrid{gap:6px}.sttile{padding:4px}.start{height:44px}.start img{width:48px;height:48px}.ktama .start img{width:60px;height:60px;margin:-8px}.last .start{height:52px}.last .start img{width:64px;height:64px}.stnum b{font-size:19px}.last .stnum b{font-size:28px}.stnote{font-size:11px;line-height:1.4}.stbtn{padding:10px;font-size:17px}}
 @keyframes stspin{to{transform:rotate(1turn)}}@keyframes stbob{50%{transform:translateY(-4px) scale(1.06)}}@keyframes stglow{50%{box-shadow:0 0 0 2px #ffd45a,0 0 34px #ffb03a}}@keyframes stslam{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
+
+/* ショップ「本日」 */
+.noren{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:6px solid #6b4a24;margin:-4px 0 0;filter:drop-shadow(0 4px 6px #0008)}
+.noren span{height:36px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#f4ecdc;background:linear-gradient(#1f3566,#142447);border-radius:0 0 4px 4px;clip-path:polygon(0 0,100% 0,100% 100%,50% 90%,0 100%)}
+.slip{flex:none;position:relative;border-radius:6px;padding:10px 14px 14px;color:#2a1c10;background:radial-gradient(120% 90% at 30% 10%,#fbf3df,#e6d3a8);box-shadow:0 0 0 1px #8a6a35,inset 0 0 24px #a8843f55,0 8px 16px #0009}
+.sliphead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #2a1c10;padding-bottom:4px;font-weight:800;font-size:16px;letter-spacing:.2em}
+.sliphead em{font-style:normal;font-size:11px;letter-spacing:0;color:#7a5a30}
+.slipbody{display:flex;gap:12px;align-items:center;padding:8px 0}
+.slipbody>div:last-child{flex:1;min-width:0}.slipbody b{font-size:19px;line-height:1.35;display:block}.slipbody p{margin:4px 0 6px;font-size:12.5px;color:#5a4526}
+.pay{display:flex;align-items:center;gap:6px;font-size:13px}.pay strong{font-size:24px}.pay i,.tag .cost i,.tag s i{width:11px;height:11px;display:inline-block}
+.emblem{flex:none;width:76px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c,#2a1c10);outline:1px solid var(--c,#2a1c10);outline-offset:3px;border-radius:4px;color:var(--c);margin-left:3px}
+.emblem b{font-size:46px!important;line-height:1.1}.emblem small{font-size:11px;letter-spacing:.3em;margin-left:.3em}
+.emblem.shape{background:#1a1420;border-color:#2a1c10}
+.slip .slipbtn{width:100%;background:linear-gradient(#b8321f,#7e1d10);border:1px solid #5a140a;color:#fff3da;font-weight:800;font-size:15px}
+.slip .seal{margin:0 auto;width:max-content;color:#b8321f;border:3px solid #b8321f;border-radius:8px;padding:4px 18px;font-size:22px;font-weight:800;letter-spacing:.2em;transform:rotate(-6deg)}
+.slip .next{margin:8px 0 0;text-align:center;font-size:12px;color:#5a4526}
+.shelf{flex:none}.shelf h3{margin:4px 0 0;text-align:center;font-size:16px;letter-spacing:.2em;color:#ffe3a0}
+.shelf p{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--sub)}
+.tags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:5px solid #6b4a24;margin-top:8px;padding-top:12px}
+.tag{--t:#b9c6d6;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:16px 2px 8px;border:1px solid var(--t);border-radius:6px;color:#f4ecdc;background:linear-gradient(#3a2a18,#1d140c);clip-path:polygon(14% 0,86% 0,100% 9%,100% 100%,0 100%,0 9%)}
+.tag::before{content:'';position:absolute;top:5px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#0d0b12;box-shadow:0 0 0 1px #c9a24a}
+.tag.t1{--t:#c57bff}.tag.t2{--t:#ffcc4a;background:linear-gradient(#4a3410,#20150a)}
+.tag em{font-style:normal;font-size:11px;font-weight:800;background:#c0261c;border-radius:3px;padding:1px 8px}
+.tag.gift em{background:#2f8a46}
+.tag .pic{height:68px;display:flex;align-items:center;justify-content:center}.tag .pic img{width:58px;height:58px;object-fit:contain}.tag.gift .pic img{mix-blend-mode:screen}
+.tag b{font-size:12px;white-space:nowrap}.tag s{font-size:10.5px;opacity:.6;display:flex;gap:3px;align-items:center;height:14px}
+.tag.gift b{margin-bottom:17px}
+.tag .cost{display:flex;gap:4px;align-items:center;justify-content:center;font-size:15px;font-weight:800;background:#000a;border-radius:20px;width:86%;padding:3px 0}
+.tag.sold{opacity:1;filter:grayscale(.8) brightness(.65)}
+/* 欲しい物・注文の帯 */
+.goal{flex:none;display:flex;align-items:center;gap:10px;text-align:left;padding:5px 12px 5px 8px;border:1px solid #8a6a35;border-radius:10px;background:linear-gradient(100deg,#35261a,#17110d)}
+.gpic{flex:none;width:34px;height:40px;display:flex;align-items:center;justify-content:center;overflow:hidden}.gpic canvas{max-height:40px}
+.ban{width:30px;height:30px;border-radius:5px;background:#b8321f;color:#fff3da;display:flex;align-items:center;justify-content:center;font-size:17px}
+.gtext{flex:1;min-width:0;display:flex;flex-direction:column}.gtext small,.grest small{font-size:10px;color:var(--sub);font-weight:400}
+.gtext b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtext>i{display:block;height:5px;margin-top:3px;border-radius:3px;background:#ffffff22;overflow:hidden}.gtext u{display:block;height:100%;background:linear-gradient(90deg,#c9861f,#ffd45a)}
+.grest{flex:none;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px;color:#ffd45a}
+.goal.ready{border-color:#ffd45a;box-shadow:0 0 12px #ffcc4a88}
+.fxcard.wished{position:relative}.fxcard.wished::after{content:'欲';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:4px;background:#b8321f;color:#fff3da;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wishbtn.set{opacity:.75}
+nav button{position:relative}nav button.dot::after{content:'';position:absolute;top:4px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:#ff3b2f;box-shadow:0 0 0 2px #15101d}
+@media (max-height:720px){.menucard{height:64px}.menucard b{font-size:18px}button.hero{font-size:23px;padding:8px}.goal{padding-top:2px;padding-bottom:2px}.gpic,.gpic canvas{height:32px;max-height:32px}.gtext>i{margin-top:1px}}
+.shoptabs:not(.small) button{white-space:nowrap;font-size:13px;letter-spacing:0}
+.emblem.shape{overflow:hidden}.emblem.shape canvas{width:54px!important;height:86px!important}
 </style>
 </head>
 <body>
@@ -746,9 +790,15 @@ return { W, H, X0, X1, Y0, Y1, ROOTX, PLATE, MATERIALS, SPIRITS, TYPES, SPECIAL_
 'use strict';
 const BANK = (() => {
 const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, KATA_DIA: 1, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_TIER: [0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3], HILT_PRICE: [null, { coin: 150 }, { coin: 200 }, { dia: 5 }], GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2, CHALLENGE_DIA: 5, EXCHANGE_MAX: 3, TAKARA_COIN: 30, TAKARA_COIN10: 280, GACHA_COIN: 20, GACHA_COIN10: 150, GACHA_DIA: 5, TAMA_RATE: .03, TAMA_PITY: 40, S_PITY: 30, LIMITED_RATE: .15 };
-/* はじめの5回のログインボーナス。ログインした日ごとに1日分ずつ進む(日が空いてもよい。前からの人も1日目から) */
+/* はじめの5回のログインボーナス(日が空いてもよい。前からの人も今から数える) */
 const STARTER = [{ dia: 50 }, { coin: 100 }, { tama: 10 }, { coin: 100 }, { dia: 50 }];
 const ELS = ['炎', '水', '自然', '光', '闇'];
+/* 番頭の注文(1日1件)。reward はコイン */
+const RANKS = ['数打ち', '良品', '業物', '大業物', '伝説'];
+const ORDER_SHAPES = ['uchigatana', 'nodachi', 'tanto', 'taiken', 'hari', 'konbo', 'uchiwa', 'nokogiri', 'mikazuki', 'togetoge'];
+const ORDER_PAY = { el: 10, rank: 12, shape: 15 };
+/* 掘り出し物の無料のおまけ */
+const GIFTS = [{ coin: 3 }, { coin: 3 }, { coin: 3 }, { coin: 5 }, { coin: 5 }, { coin: 10 }, { dia: 1 }];
 const POOL = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]];
 const odds = forge => forge >= 88 ? [10, 30, 35, 25] : forge >= 55 ? [39.9, 35, 25, .1] : forge >= 25 ? [79.8, 20, .1, .1] : [99.7, .1, .1, .1];
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -776,8 +826,50 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     const y = rand() * 90, coin = y < 55 ? 3 : y < 80 ? 5 : y < 89 ? 10 : 30;
     s.coin += coin; return { coin };
   };
+  const pick = list => list[Math.floor(rand() * list.length) % list.length];
+  const fxBase = i => i >= 13 && i <= 23 ? RULE.LEGEND_FX_COIN : i >= 8 ? RULE.RARE_FX_COIN : RULE.GLITTER_COIN;
+  const owns = (s, t, i) => t === 'fx' ? s.fx.includes(i) || (i === 1 && s.glitter) : s.hilts.includes(i);
+  const priceOf = (t, i) => t === 'fx' ? { coin: fxBase(i) } : RULE.HILT_PRICE[RULE.HILT_TIER[i]];
+  const sale = p => p.dia ? { dia: Math.max(1, p.dia - 1) } : { coin: Math.round(p.coin * .7 / 5) * 5 };
+  const grant = (s, t, i) => { if (t === 'fx') { s.fx.push(i); if (i === 1) s.glitter = true; } else s.hilts.push(i); };
   return {
     get state() { return load(); },
+    /* 今日の注文。無ければ作る */
+    order: () => change(s => {
+      const today = dayKey(clock());
+      if (!s.order || s.order.day !== today) {
+        const x = rand(), kind = x < .4 ? 'el' : x < .65 ? 'rank' : 'shape';
+        s.order = { day: today, kind, done: false, pay: ORDER_PAY[kind] };
+        if (kind === 'el') s.order.el = pick(ELS);
+        if (kind === 'shape') s.order.key = pick(ORDER_SHAPES);
+      }
+      return s.order;
+    }),
+    /* p は K.power(刀) */
+    fits: (o, p) => o.kind === 'el' ? p.el === o.el && RANKS.indexOf(p.rank) >= 1 : o.kind === 'rank' ? RANKS.indexOf(p.rank) >= 2 : p.keys.includes(o.key),
+    deliver(p) { return change(s => { const o = s.order; if (!o || o.done || o.day !== dayKey(clock()) || !this.fits(o, p)) return 0; o.done = true; s.coin += o.pay; return o.pay; }); },
+    /* 今日の掘り出し物: 無料のおまけ1つと、まだ持っていない飾りの割引2つ。fxCount・hiltCount は種類の数 */
+    deals: (fxCount, hiltCount) => change(s => {
+      const today = dayKey(clock());
+      if (!s.deal || s.deal.day !== today) {
+        const pool = [];
+        for (let i = 1; i < Math.min(fxCount, 35); i++) if (!owns(s, 'fx', i)) pool.push({ t: 'fx', i });
+        for (let i = 1; i < hiltCount; i++) if (!owns(s, 'hc', i)) pool.push({ t: 'hc', i });
+        const items = [];
+        while (items.length < 2 && pool.length) { const d = pool.splice(Math.floor(rand() * pool.length) % pool.length, 1)[0], base = priceOf(d.t, d.i); items.push({ ...d, base, price: sale(base) }); }
+        s.deal = { day: today, gift: { ...pick(GIFTS) }, taken: false, items };
+      }
+      return s.deal;
+    }),
+    takeGift: () => change(s => { const d = s.deal; if (!d || d.taken || d.day !== dayKey(clock())) return null; d.taken = true; s.coin += d.gift.coin || 0; s.dia += d.gift.dia || 0; return d.gift; }),
+    buyDeal: n => change(s => {
+      const d = s.deal, it = d && d.day === dayKey(clock()) && d.items[n];
+      if (!it || owns(s, it.t, it.i) || s.coin < (it.price.coin || 0) || s.dia < (it.price.dia || 0)) return false;
+      s.coin -= it.price.coin || 0; s.dia -= it.price.dia || 0; grant(s, it.t, it.i); return true;
+    }),
+    /* 欲しい物の印。1つだけ。手に入れたら自然に消える */
+    setWish: (t, i) => change(s => { s.wish = t ? { t, i } : null; return true; }),
+    wish: () => { const s = load(), w = s.wish; if (!w || owns(s, w.t, w.i)) return null; const p = priceOf(w.t, w.i), unit = p.dia ? 'dia' : 'coin'; return { ...w, unit, need: p[unit], have: s[unit] }; },
     takeGained: () => gained.splice(0),
     today: () => dayKey(clock()),
     element: () => ELS[((dayNo(dayKey(clock())) % 5) + 5) % 5],
@@ -791,8 +883,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       return { coin: RULE.LOGIN_COIN, dia, streak: s.streak };
     }),
     starter: () => change(s => {
-      const today = dayKey(clock()), n = s.firstN || 0; const last = s.firstDay || (n ? '2026-12-26' : ''); // まとめ渡しの版で受け取った人は日付が残っていない
-      if (n >= STARTER.length || last === today) return null;
+      const today = dayKey(clock()), n = s.firstN || 0; if (n >= STARTER.length || s.firstDay === today) return null;
       const g = STARTER[n]; s.firstN = n + 1; s.firstDay = today;
       s.coin += g.coin || 0; s.dia += g.dia || 0; s.tama = (s.tama || 0) + (g.tama || 0);
       return { day: s.firstN, ...g };
@@ -891,7 +982,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     },
   };
 }
-return { RULE, STARTER, ELS, odds, make };
+return { RULE, STARTER, ELS, RANKS, ORDER_SHAPES, odds, make };
 })();
 
 
@@ -2184,7 +2275,7 @@ function show(name, ...args) {
   if (TABS.some(t => t[0] === tab)) el.append(h('nav', {}, TABS.map(([k, n, mark, art]) => {
     const im = h('img', { alt: '', src: `img/ui/${art}.webp` });
     im.addEventListener('error', () => im.replaceWith(h('i', {}, mark)), { once: true });
-    return h('button', { class: k === tab ? 'on' : '', onclick: () => show(k) }, im, n);
+    return h('button', { class: (k === tab ? 'on' : '') + (k === 'shop' && !CLOUD.checking && giftLeft() ? ' dot' : ''), 'aria-label': n, onclick: () => show(k) }, im, n);
   })));
 }
 const SCREEN_BG = { gacha: 'bg_gacha', material: 'bg_forge', dungeon: 'bg_road', vault: 'bg_vault', shop: 'bg_shop' };
@@ -2311,6 +2402,7 @@ SCREENS.title = el => {
   const top = h('div', { class: 'topbar' }, h('button', { 'aria-label': '音の入り切り', onclick: e => { e.currentTarget.textContent = SFX.toggle() ? '音 切' : '音 入'; } }, SFX.muted ? '音 切' : '音 入'),
     CLOUD.enabled ? h('button', { onclick: () => show('account') }, CLOUD.account() ? CLOUD.account().name : 'ログイン') : null, purse());
   el.append(top, cv, h('div', { class: 'col', style: 'padding:14px 16px 10px;gap:8px' },
+    CLOUD.checking ? null : homeStrip(),
     h('button', { class: 'main hero', onclick: startForge }, '刀を打つ', h('small', {}, free ? `今日の無料 あと${free}本` : `コイン${BANK.RULE.FORGE_COIN}枚`)),
     card('gold', 'card_dungeon', '36', '剣豪番付', `★${n}/45　称号「${DG.title(n)}」`, 'dungeon'),
     card('red', 'card_battle', '05', '対戦', '友達と修練・博打／CPU', 'setup', '博打あり'),
@@ -3942,35 +4034,39 @@ function fxShop(i) {
   modal(h('b', {}, FX_NAMES[i]), h('div', { style: 'display:flex;justify-content:center' }, liveSword(demo, 130, 240)),
     h('div', { class: 'sub' }, own ? '持っています。刀蔵の「飾り」で付けられます。' : `コイン${bank.fxPrice(i)}枚(持っているのは${coin}枚)。一度買えば、どの刀にも付けられます。`),
     own ? '' : h('button', { class: 'on', disabled: coin < bank.fxPrice(i), onclick: () => { if (bank.buyFx(i)) { closeModal(); SFX.fanfare(false); shopTop = document.querySelector('.scroll')?.scrollTop || 0; show('shop'); toast(FX_NAMES[i] + 'を手に入れた'); } } }, '買う'),
+    own ? '' : wishButton('fx', i),
     h('button', { onclick: closeModal }, '閉じる'));
 }
 function hiltShop(i, after) { // 押しただけでは買えない。見本を見て、もう一度「買う」
   const s = bank.state, own = s.hilts.includes(i), p = bank.hiltPrice(i), cost = p.dia ? `ダイヤ${p.dia}個` : `コイン${p.coin}枚`, short = s.coin < (p.coin || 0) || s.dia < (p.dia || 0);
   modal(h('b', {}, `柄巻き「${HILT_COLORS[i][0]}」`), h('div', { style: 'display:flex;justify-content:center' }, hiltIcon(i, 130)),
     h('div', { class: 'sub' }, own ? '持っています。刀蔵の「飾り」で付けられます。' : short ? `${cost}が必要です。宝船ガチャや毎日の無料ガチャでも当たります。` : `${cost}で買いますか？`),
-    h('div', { class: 'row' }, h('button', { onclick: closeModal }, own ? '閉じる' : 'やめる'), own ? '' : h('button', { class: 'on', disabled: short, onclick: () => { if (bank.buyHilt(i)) { closeModal(); SFX.fanfare(false); after(); toast(`柄巻き「${HILT_COLORS[i][0]}」を手に入れた`); } } }, '買う')));
+    h('div', { class: 'row' }, h('button', { onclick: closeModal }, own ? '閉じる' : 'やめる'), own ? '' : h('button', { class: 'on', disabled: short, onclick: () => { if (bank.buyHilt(i)) { closeModal(); SFX.fanfare(false); after(); toast(`柄巻き「${HILT_COLORS[i][0]}」を手に入れた`); } } }, '買う')),
+    own ? '' : wishButton('hc', i));
 }
 function buyScroll(i) {
   const coin = bank.state.coin, price = BANK.RULE.SCROLL_COIN;
   modal(h('b', {}, SCROLLS[i].name), h('div', { class: 'sub' }, `刀の形${SCROLLS[i].keys.length}種の見本・効果・判定のコツが読めます。コイン${price}枚(持っているのは${coin}枚)`),
     h('button', { class: 'on', disabled: coin < price, onclick: () => { if (bank.buyScroll(i)) { closeModal(); show('shop'); openScroll(i); } } }, '買う'), h('button', { onclick: closeModal }, '閉じる'));
 }
-let shopTab = 'fx', shopTier = 2, shopTop = 0;
+let shopTab = 'today', shopTier = 2, shopTop = 0;
 SCREENS.shop = el => {
   const s = bank.state, again = () => { shopTop = el.querySelector('.scroll')?.scrollTop || 0; show('shop'); };
   const tabs = (list, now, set, cls) => h('div', { class: cls }, list.map(([k, n, col]) => h('button', { class: k === now ? 'on' : '', style: col && k !== now ? `color:${col}` : '', onclick: () => { set(k); shopTop = 0; show('shop'); } }, n)));
   const card = (title, sub, button) => h('div', { class: 'shopcard' }, h('div', {}, h('b', {}, title), h('div', { class: 'sub' }, sub)), button);
   const price = n => [h('i', { class: 'coin' }), String(n)];
   let body;
-  if (shopTab === 'fx') {
+  if (shopTab === 'today') {
+    body = [h('div', { class: 'noren', 'aria-hidden': 'true' }, ['刀', '屋', '番', '頭'].map(c => h('span', {}, c))), dealShelf(), orderSlip(), wishBar()];
+  } else if (shopTab === 'fx') {
     const col = ['#9fb4c8', '#c57bff', '#ffcc4a'][shopTier], ids = FX.map((x, i) => i).filter(i => i && i < 35 && fxTier(i) === shopTier);
     body = [h('div', { class: 'sub', style: 'text-align:center' }, ['動かない飾り。', 'きらきら光る飾り。', '部品が動く飾り。'][shopTier] + 'タップで大きく見られます。強さは変わりません。'),
-      h('div', { class: 'fxgrid' }, ids.map((i, n) => { const own = bank.hasFx(i); return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': FX_NAMES[i], onclick: () => fxShop(i) },
+      h('div', { class: 'fxgrid' }, ids.map((i, n) => { const own = bank.hasFx(i); return h('button', { class: 'fxcard' + (own ? ' own' : isWished('fx', i) ? ' wished' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': FX_NAMES[i], onclick: () => fxShop(i) },
         thumb({ mask: SH.G.katana(), mat: n % 5, cracks: 0, gl: i }, 92, 138), h('b', {}, FX_NAMES[i]), h('span', { class: 'price' }, own ? '✓ 持っている' : price(bank.fxPrice(i)))); }))];
   } else if (shopTab === 'hilt') {
     body = [h('div', { class: 'sub', style: 'text-align:center' }, '柄巻きは見た目だけの飾り。一度手に入れれば、どの刀にも使えます。'),
       h('div', { class: 'fxgrid' }, HILT_COLORS.map(([n], i) => { if (!i) return ''; const own = s.hilts.includes(i), p = bank.hiltPrice(i), col = ['#9fb4c8', '#c57bff', '#ffcc4a'][BANK.RULE.HILT_TIER[i] - 1];
-        return h('button', { class: 'fxcard' + (own ? ' own' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': n, onclick: () => hiltShop(i, again) },
+        return h('button', { class: 'fxcard' + (own ? ' own' : isWished('hc', i) ? ' wished' : ''), style: `border-color:${col}${own ? '' : '66'}`, 'aria-label': n, onclick: () => hiltShop(i, again) },
           hiltIcon(i, 110), h('b', {}, n), h('span', { class: 'price' }, own ? '✓ 持っている' : p.dia ? `ダイヤ${p.dia}` : price(p.coin))); })),
       h('button', { onclick: () => show('gacha', 'takara') }, '宝船ガチャで当てる')];
   } else if (shopTab === 'scroll') {
@@ -3981,11 +4077,87 @@ SCREENS.shop = el => {
       card(`ダイヤ1個 → コイン${BANK.RULE.DIA_COIN}枚`, `持っているダイヤ ${s.dia}個・今日あと${bank.exchangeLeft()}回`, h('button', { disabled: s.dia < 1 || !bank.exchangeLeft(), onclick: () => confirmBox(`ダイヤ1個をコイン${BANK.RULE.DIA_COIN}枚に替えますか？ コインからダイヤには戻せません。`, '替える', () => { if (bank.exchangeDia()) { SFX.fanfare(false); again(); } }) }, '両替'))];
   }
   el.append(head('ショップ', 'title'), purse(),
-    tabs([['fx', 'かざり'], ['hilt', '柄巻き'], ['scroll', '巻物'], ['etc', '刀掛け・両替']], shopTab, k => shopTab = k, 'shoptabs'),
+    tabs([['today', '本日'], ['fx', 'かざり'], ['hilt', '柄巻き'], ['scroll', '巻物'], ['etc', '蔵・両替']], shopTab, k => shopTab = k, 'shoptabs'),
     shopTab === 'fx' ? tabs([[2, '伝説', '#ffcc4a'], [1, '珍しい', '#c57bff'], [0, '並', '#9fb4c8']], shopTier, k => shopTier = k, 'shoptabs small') : '',
     h('div', { class: 'scroll col' }, body));
   el.querySelector('.scroll').scrollTop = shopTop;
 };
+
+/* market.js — ショップの「本日」: 番頭の注文・掘り出し物・欲しい物の印。お金の出し入れは bank.js */
+const EL_INK = { 炎: '#c4331f', 水: '#1f6fb5', 自然: '#2f8a46', 光: '#b07d0c', 闇: '#6b3fa0' };
+const itemName = (t, i) => t === 'fx' ? FX_NAMES[i] : `柄巻き「${HILT_COLORS[i][0]}」`;
+const itemArt = (t, i, hh) => t === 'fx' ? thumb({ mask: SH.G.katana(), mat: (i + 3) % 5, cracks: 0, gl: i }, Math.round(hh * .66), hh) : hiltIcon(i, hh);
+const itemTier = (t, i) => t === 'fx' ? Math.min(2, fxTier(i)) : BANK.RULE.HILT_TIER[i] - 1;
+const unitName = u => u === 'dia' ? 'ダイヤ' : 'コイン';
+const money = p => [h('i', { class: p.dia ? 'gem' : 'coin' }), String(p.dia || p.coin)];
+const orderText = o => o.kind === 'el' ? `${o.el}の刀を一振り` : o.kind === 'rank' ? '業物を超える刀を一振り' : `${K.TYPES[o.key][0]}の刀を一振り`;
+const orderNote = o => o.kind === 'el' ? '良品より上のものを頼むよ。' : o.kind === 'rank' ? '形と属性は任せた。いい出来のをね。' : '出来は問わない。その形が欲しいんだ。';
+const giftLeft = () => { const d = bank.state.deal; return !(d && d.day === bank.today() && d.taken); };
+const shopAgain = () => { shopTop = document.querySelector('.scroll')?.scrollTop || 0; show('shop'); };
+
+/* 注文の中身を絵で示す */
+function orderEmblem(o) {
+  if (o.kind === 'shape') return h('div', { class: 'emblem shape' }, thumb({ mask: sampleMask(o.key), mat: 3, cracks: 0 }, 66, 108));
+  if (o.kind === 'el') return h('div', { class: 'emblem', style: `--c:${EL_INK[o.el]}` }, h('b', {}, o.el === '自然' ? '然' : o.el), h('small', {}, '属性'));
+  return h('div', { class: 'emblem', style: '--c:#8a5a10' }, h('b', {}, '業'), h('small', {}, '以上'));
+}
+function deliverOrder(o) {
+  const list = sortedVault().filter(sw => bank.fits(o, K.power(sw)));
+  if (!list.length) { modal(h('b', {}, '納められる刀がまだない'), h('div', { class: 'sub' }, `${orderText(o)}。${orderNote(o)}`), h('button', { class: 'on', onclick: () => { closeModal(); startForge(); } }, '刀を打つ'), h('button', { onclick: closeModal }, '閉じる')); return; }
+  modal(h('b', {}, 'どれを納める？'), h('div', { class: 'sub' }, '納めた刀は番頭に渡り、戻りません。'), ...list.map(sw => cardFor(sw, () => {
+    confirmBox(`この刀(${K.power(sw).rank})を納めて、コイン${o.pay}枚を受け取りますか？ 刀は戻りません。`, '納める', () => {
+      const code = K.encode(sw), l = vault(), j = l.findIndex(x => K.encode(x) === code); if (j < 0) return;
+      const got = bank.deliver(K.power(sw)); if (!got) { toast('注文が変わりました'); return shopAgain(); }
+      l.splice(j, 1); saveVault(l); SFX.fanfare(true); vib(60); toast(`毎度あり！ コイン +${got}`); shopAgain();
+    });
+  })), h('button', { onclick: closeModal }, '閉じる'));
+}
+function orderSlip() {
+  const o = bank.order(), n = sortedVault().filter(sw => bank.fits(o, K.power(sw))).length;
+  return h('section', { class: 'slip' + (o.done ? ' done' : '') },
+    h('div', { class: 'sliphead' }, h('span', {}, '番頭の注文'), h('em', {}, '本日分')),
+    h('div', { class: 'slipbody' }, orderEmblem(o), h('div', {}, h('b', {}, orderText(o)), h('p', {}, orderNote(o)), h('div', { class: 'pay' }, 'お代', h('i', { class: 'coin' }), h('strong', {}, String(o.pay))))),
+    o.done ? h('div', { class: 'seal' }, '納品済') : h('button', { class: 'slipbtn', onclick: () => deliverOrder(o) }, n ? `刀を納める(${n}振りあり)` : '納める刀を打つ'),
+    o.done ? h('p', { class: 'next' }, 'また明日、次の注文が届きます。') : null);
+}
+function dealShelf() {
+  const d = bank.deals(FX_NAMES.length, HILT_COLORS.length), s = bank.state;
+  const gift = h('button', { class: 'tag gift' + (d.taken ? ' sold' : ''), disabled: d.taken, onclick: () => { const g = bank.takeGift(); if (g) { SFX.fanfare(!!g.dia); vib(40); toast(g.dia ? `ダイヤ +${g.dia}` : `コイン +${g.coin}`); shopAgain(); } } },
+    h('em', {}, 'おまけ'), h('div', { class: 'pic' }, h('img', { src: d.gift.dia ? diaIcon() : 'img/ui/icon_shop.webp', alt: '' })), h('b', {}, d.gift.dia ? `ダイヤ${d.gift.dia}個` : `コイン${d.gift.coin}枚`), h('span', { class: 'cost' }, d.taken ? '受取済' : '無料'));
+  const goods = d.items.map((it, n) => {
+    const own = it.t === 'fx' ? bank.hasFx(it.i) : s.hilts.includes(it.i), off = Math.round((1 - (it.price.dia || it.price.coin) / (it.base.dia || it.base.coin)) * 10);
+    return h('button', { class: `tag t${itemTier(it.t, it.i)}` + (own ? ' sold' : ''), disabled: own, onclick: () => dealBox(it, n) },
+      h('em', {}, `${off}割引`), h('div', { class: 'pic' }, itemArt(it.t, it.i, 66)), h('b', {}, it.t === 'fx' ? FX_NAMES[it.i] : HILT_COLORS[it.i][0]), h('s', {}, money(it.base)), h('span', { class: 'cost' }, own ? '売約済' : money(it.price)));
+  });
+  return h('section', { class: 'shelf' }, h('h3', {}, '本日の掘り出し物'), h('div', { class: 'tags' }, gift, goods), h('p', {}, '品は毎日、夜中の0時に入れ替わります。'));
+}
+function dealBox(it, n) {
+  const s = bank.state, u = it.price.dia ? 'dia' : 'coin', short = s[u] < it.price[u];
+  modal(h('b', {}, itemName(it.t, it.i)), h('div', { style: 'display:flex;justify-content:center' }, it.t === 'fx' ? liveSword({ mask: SH.G.katana(), mat: (it.i + 3) % 5, cracks: 0, gl: it.i }, 130, 240) : hiltIcon(it.i, 130)),
+    h('div', { class: 'sub' }, `本日だけ ${unitName(u)}${it.base[u]} → ${it.price[u]}(持っているのは${s[u]})。見た目だけの飾りです。`),
+    h('div', { class: 'row' }, h('button', { onclick: closeModal }, 'やめる'), h('button', { class: 'on', disabled: short, onclick: () => { if (bank.buyDeal(n)) { closeModal(); SFX.fanfare(false); toast(itemName(it.t, it.i) + 'を手に入れた'); shopAgain(); } } }, short ? `${unitName(u)}が足りない` : '買う')),
+    short ? wishButton(it.t, it.i) : null);
+}
+function wishButton(t, i) {
+  const w = bank.state.wish, on = w && w.t === t && w.i === i;
+  return h('button', { class: 'wishbtn' + (on ? ' set' : ''), onclick: () => { bank.setWish(on ? null : t, i); closeModal(); toast(on ? '印を外しました' : '欲しい物の印を付けました'); shopAgain(); } }, on ? '欲しい物の印を外す' : '欲しい物の印を付ける');
+}
+const isWished = (t, i) => { const w = bank.state.wish; return !!w && w.t === t && w.i === i; };
+/* 目標までの木札。ホームとショップで使う */
+function wishBar() {
+  const w = bank.wish(); if (!w) return null;
+  const rest = Math.max(0, w.need - w.have);
+  return h('button', { class: 'goal' + (rest ? '' : ' ready'), onclick: () => { if (w.t === 'fx') { shopTab = 'fx'; shopTier = Math.min(2, fxTier(w.i)); } else shopTab = 'hilt'; shopTop = 0; show('shop'); (w.t === 'fx' ? fxShop(w.i) : hiltShop(w.i, shopAgain)); } },
+    h('span', { class: 'gpic' }, itemArt(w.t, w.i, 40)),
+    h('span', { class: 'gtext' }, h('small', {}, '欲しい物'), h('b', {}, itemName(w.t, w.i)), h('i', {}, h('u', { style: `width:${Math.min(100, w.have / w.need * 100)}%` }))),
+    h('span', { class: 'grest' }, rest ? [`あと${rest}`, h('small', {}, unitName(w.unit))] : '買える！'));
+}
+function homeStrip() {
+  const bar = wishBar(); if (bar) return bar;
+  const o = bank.order(); if (o.done) return null;
+  return h('button', { class: 'goal order', onclick: () => { shopTab = 'today'; shopTop = 0; show('shop'); } },
+    h('span', { class: 'gpic' }, h('b', { class: 'ban' }, '番')), h('span', { class: 'gtext' }, h('small', {}, '番頭の注文'), h('b', {}, orderText(o))), h('span', { class: 'grest' }, String(o.pay), h('small', {}, 'コイン')));
+}
 
 /* 勾玉ガチャ: 引く画面、引いた演出、勾玉を刀に宿す */
 'use strict';
