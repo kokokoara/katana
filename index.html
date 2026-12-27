@@ -227,7 +227,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='ad498911';
+const BUILD='d01b0dbd';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -1644,14 +1644,16 @@ function step(st, inputs) {
 }
 
 /* 自由対戦の「のんびり」「ふつう」だけに使う弱めの設定(番付・本日の修行は変えない)。power は相手の威力と耐久の倍率 */
-const SOFT = [{ react: 0, parry: 0, delay: 190, sp: 0, power: .5, forge: 5 }, { react: .32, parry: .1, delay: 62, sp: .008, power: .85, forge: 45 }];
+const SOFT = [{ react: 0, parry: 0, delay: 240, sp: 0, power: .4, forge: 1 }, { react: .18, parry: .04, delay: 90, sp: .005, power: .72, forge: 30 }, { react: .55, parry: .3, delay: 40, sp: .025, power: .9, forge: 75 }];
+/* 番付と本日の修行の相手の数値にかける倍率 */
+const STORY_EASE = .85;
 /* CPU。level 0:のんびり 1:ふつう 2:達人。乱数はCPU専用(対戦の乱数とは別) */
 function cpu(level, seed = 9, soft = null) {
   const r = { seed }; let cool = 40, plan = null, guardT = 0, seen = -1;
   /* 番付は 0〜2.6 の途中の強さも使う。整数の時は今までと同じ */
   const mix = a => { const i = Math.min(1, Math.floor(level)); return a[i] + (a[i + 1] - a[i]) * (level - i); };
-  const react = soft ? soft.react : Math.min(.92, mix([.25, .55, .8])), parryRate = soft ? soft.parry : Math.min(.75, mix([.08, .3, .6])), delay = soft ? soft.delay : Math.max(18, mix([62, 40, 24]));
-  const spRate = soft ? soft.sp : mix([.008, .02, .06]);
+  const react = soft ? soft.react : Math.min(.92, mix([.15, .35, .6])), parryRate = soft ? soft.parry : Math.min(.75, mix([.04, .15, .35])), delay = soft ? soft.delay : Math.max(18, mix([90, 60, 40]));
+  const spRate = soft ? soft.sp : mix([.006, .012, .035]);
   return (st, side) => {
     const f = st.f[side], o = st.f[1 - side], out = { a: null, g: false };
     if (guardT > 0) { guardT--; out.g = true; }
@@ -1669,7 +1671,7 @@ function cpu(level, seed = 9, soft = null) {
     return out;
   };
 }
-return { SOFT, dragonStage, HATCH, BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
+return { SOFT, STORY_EASE, dragonStage, HATCH, BALANCE, ARENA, TPS, MOVES, light, heavy, create, step, cpu, reach, gap, skillOf, timing };
 })();
 
 
@@ -3613,6 +3615,7 @@ SCREENS.battle = (el, mine, theirs, ch, game, watch) => {
   const wind = !!ch && P[0].el === ch.el; if (wind) P[0] = { ...P[0], atk: Math.min(99, Math.round(P[0].atk * 1.1)) };
   const foeStage = ch && ch.dg ? DG.stage(ch.d, ch.f) : null;
   if (foeStage) P[1] = { ...P[1], atk: Math.min(99, Math.round(P[1].atk * foeStage.power)), dur: Math.min(99, Math.round(P[1].dur * foeStage.power)) };
+  if (ch) P[1] = { ...P[1], atk: Math.round(P[1].atk * B.STORY_EASE), dur: Math.round(P[1].dur * B.STORY_EASE) };
   const level = foeStage ? foeStage.level : ch ? ch.round - 1 : store.get('level', 1);
   const soft = !ch && !game ? B.SOFT[level] || null : null;
   if (soft && foe.type === 'cpu') P[1] = { ...P[1], atk: Math.round(P[1].atk * soft.power), dur: Math.round(P[1].dur * soft.power) };
