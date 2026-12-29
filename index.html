@@ -174,6 +174,12 @@ button.gpull.hot{border-color:#ffd45a;background:linear-gradient(#8a5a12,#3d2708
 .sttile.got .ststamp{animation:stslam .35s cubic-bezier(.2,1.4,.4,1)}
 .stdaily{margin-top:4px;color:#f3dfa8}.stnote{text-align:center;font-size:12px;color:#c9bfd6;line-height:1.6}.stbtn{padding:14px;font-size:20px;letter-spacing:.2em}
 @media (max-height:660px){.stbox{gap:6px}.sthead b{font-size:27px}.stgrid{gap:6px}.sttile{padding:4px}.start{height:44px}.start img{width:48px;height:48px}.ktama .start img{width:60px;height:60px;margin:-8px}.last .start{height:52px}.last .start img{width:64px;height:64px}.stnum b{font-size:19px}.last .stnum b{font-size:28px}.stnote{font-size:11px;line-height:1.4}.stbtn{padding:10px;font-size:17px}}
+/* 年末年始: 1枚の札にダイヤとコインを並べる */
+.sttile.ny .start{width:100%;height:46px;display:flex;justify-content:center;align-items:center;gap:6px}.sttile.ny .start img{width:46px;height:46px;margin:0}.sttile.ny .start img.coin{mix-blend-mode:screen}
+.sttile.ny .stnum{display:flex;gap:10px}.sttile.ny .stnum b{font-size:19px}.sttile.ny .stnum small{font-size:10px}.sttile.ny .stnum .kdia b{color:#a8eaff}.sttile.ny .stnum .kcoin b{color:#ffdc6e}
+.sttile.ny.last .start{width:104px;height:56px}.sttile.ny.last .start img{width:50px;height:50px;margin:0}.sttile.ny.last .stnum b{font-size:22px}.sttile.ny.last{padding:22px 4px 8px;gap:8px}
+.sttile.miss{border-style:dashed}.stmiss{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-style:normal;font-size:13px;font-weight:800;color:#c9bfd6;background:#000c;border:1px solid #777;border-radius:6px;padding:3px 10px;white-space:nowrap}
+@media (max-height:660px){.sttile.ny .start,.sttile.ny.last .start{height:32px}.sttile.ny .start img,.sttile.ny.last .start img{width:32px;height:32px;margin:0}.sttile.ny .stnum b,.sttile.ny.last .stnum b{font-size:16px}}
 @keyframes stspin{to{transform:rotate(1turn)}}@keyframes stbob{50%{transform:translateY(-4px) scale(1.06)}}@keyframes stglow{50%{box-shadow:0 0 0 2px #ffd45a,0 0 34px #ffb03a}}@keyframes stslam{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
 
 /* ショップ「本日」 */
@@ -792,6 +798,8 @@ const BANK = (() => {
 const RULE = { FREE: 5, FORGE_COIN: 10, LOGIN_COIN: 5, CHALLENGE_COIN: 10, KATA_DIA: 1, REDO_DIA: 3, COPY_DIA: 2, SLOT0: 10, SLOT_STEP: 5, SLOT_PRICE: 20, SLOT_UP: 0, DIA_COIN: 20, SELL: { 伝説: 8, 大業物: 5, 業物: 3, 良品: 2, 数打ち: 1 }, HILT_TIER: [0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3], HILT_PRICE: [null, { coin: 150 }, { coin: 200 }, { dia: 5 }], GLITTER_COIN: 100, SCROLL_COIN: 20, RARE_FX_COIN: 250, LEGEND_FX_COIN: 500, PITY_RARE: 10, PITY_LEGEND: 30, COMP_DIA: 2, CHALLENGE_DIA: 5, EXCHANGE_MAX: 3, TAKARA_COIN: 30, TAKARA_COIN10: 280, GACHA_COIN: 20, GACHA_COIN10: 150, GACHA_DIA: 5, TAMA_RATE: .03, TAMA_PITY: 40, S_PITY: 30, LIMITED_RATE: .15 };
 /* はじめの5回のログインボーナス(日が空いてもよい。前からの人も今から数える) */
 const STARTER = [{ dia: 50 }, { coin: 100 }, { tama: 10 }, { coin: 100 }, { dia: 50 }];
+/* 年末年始ログインボーナス。その日に遊んだ分だけ受け取れる(逃した日は戻らない) */
+const NEWYEAR = { days: ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'], dia: 30, coin: 50 };
 const ELS = ['炎', '水', '自然', '光', '闇'];
 /* 番頭の注文(1日1件)。reward はコイン */
 const RANKS = ['数打ち', '良品', '業物', '大業物', '伝説'];
@@ -805,7 +813,7 @@ const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,
 const dayNo = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 
 function make(store, clock = () => new Date(), rand = Math.random) {
-  const fresh = () => ({ freeDay: '', maga: {}, pityT: 0, pityS: 0, started: false, exDay: '', exN: 0, tama: 0, coin: 0, dia: 0, day: '', freeUsed: 0, winsToday: 0, wins: 0, login: '', streak: 0, chDay: '', chStreak: 0, slots: RULE.SLOT0, dry2: 0, dry3: 0, hilts: [0], glitter: false, fx: [], scrolls: [], kata: [], ach: {}, comp: {} });
+  const fresh = () => ({ freeDay: '', maga: {}, pityT: 0, pityS: 0, started: false, exDay: '', exN: 0, tama: 0, coin: 0, dia: 0, day: '', freeUsed: 0, winsToday: 0, wins: 0, login: '', streak: 0, chDay: '', chStreak: 0, slots: RULE.SLOT0, dry2: 0, dry3: 0, hilts: [0], glitter: false, fx: [], scrolls: [], kata: [], ach: {}, comp: {}, ny: [] });
   const load = () => { const s = Object.assign(fresh(), store.get('bank', {})); const today = dayKey(clock()); if (s.day !== today) { s.day = today; s.freeUsed = 0; s.winsToday = 0; } return s; };
   const save = s => (store.set('bank', s), s);
   const gained = []; // ダイヤが増えた理由。画面側が取り出してお知らせを出す
@@ -881,6 +889,11 @@ function make(store, clock = () => new Date(), rand = Math.random) {
       s.streak = s.login && dayNo(today) - dayNo(s.login) === 1 ? s.streak + 1 : 1; s.login = today;
       s.coin += RULE.LOGIN_COIN; const dia = s.streak % 7 === 0 ? 1 : 0; s.dia += dia;
       return { coin: RULE.LOGIN_COIN, dia, streak: s.streak };
+    }),
+    newyear: () => change(s => {
+      const today = dayKey(clock()), got = s.ny || []; if (!NEWYEAR.days.includes(today) || got.includes(today)) return null;
+      s.ny = [...got, today]; s.coin += NEWYEAR.coin; s.dia += NEWYEAR.dia;
+      return { today, got: s.ny };
     }),
     starter: () => change(s => {
       const today = dayKey(clock()), n = s.firstN || 0; if (n >= STARTER.length || s.firstDay === today) return null;
@@ -982,7 +995,7 @@ function make(store, clock = () => new Date(), rand = Math.random) {
     },
   };
 }
-return { RULE, STARTER, ELS, RANKS, ORDER_SHAPES, odds, make };
+return { RULE, STARTER, NEWYEAR, ELS, RANKS, ORDER_SHAPES, odds, make };
 })();
 
 
@@ -2177,7 +2190,7 @@ function diaIcon() {
     drawDiamond(g, 52, 122, 42, 0, 1.1); drawDiamond(g, 150, 126, 40, 0, 2.3); drawDiamond(g, 101, 96, 66, 0, .4); diaStar(g, 130, 52, 22, .95); diaStar(g, 40, 92, 11, .8); diaIconUrl = c.toDataURL(); }
   return diaIconUrl;
 }
-function starterBonus(first, daily) {
+function starterBonus(first, daily, next) {
   if ($('.stpop')) return;
   const art = g => g.dia ? diaIcon() : g.tama ? 'img/ui/orb_tama.webp' : 'img/ui/icon_shop.webp';
   const stamp = () => h('i', { class: 'ststamp' }, '済');
@@ -2189,7 +2202,7 @@ function starterBonus(first, daily) {
   });
   const btn = h('button', { class: 'main stbtn', onclick: () => {
     btn.disabled = true; const now = tiles[first.day - 1]; now.append(stamp()); now.classList.add('got'); SFX.hammer(true); vib(60);
-    setTimeout(() => box.remove(), 900);
+    setTimeout(() => { box.remove(); next?.(); }, 900);
   } }, '受け取る');
   const box = h('div', { class: 'stpop', role: 'dialog', 'aria-label': '初回ログイン特典' }, h('div', { class: 'stbox' },
     h('div', { class: 'sthead' }, h('span', {}, '初回ログイン特典'), h('b', {}, '五日間の贈り物'), h('em', {}, first.day < 5 ? `本日は${first.day}日目` : '本日は最終日')),
@@ -2197,6 +2210,32 @@ function starterBonus(first, daily) {
     h('div', { class: 'stnote' }, first.day < 5 ? ['日をあけても大丈夫です。', h('br'), '次に遊んだ日に、続きを受け取れます。'] : 'これで五日分の特典がすべてそろいます。', daily ? h('div', { class: 'stdaily' }, daily) : null),
     btn));
   document.body.append(box);
+}
+
+/* 年末年始ログインボーナス。初回特典と同じ札で7日分を並べる */
+function newyearBonus(ny, daily) {
+  if ($('.stpop')) return;
+  const N = BANK.NEWYEAR, now = N.days.indexOf(ny.today);
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const stamp = () => h('i', { class: 'ststamp' }, '済');
+  const tiles = N.days.map((d, i) => {
+    const got = i < now && ny.got.includes(d), miss = i < now && !got;
+    return h('div', { class: 'sttile ny' + (got ? ' done' : miss ? ' done miss' : i === now ? ' now' : '') + (i === N.days.length - 1 ? ' last' : '') },
+      h('span', { class: 'stday' }, md(d)), h('div', { class: 'start' }, h('img', { src: diaIcon(), alt: '' }), h('img', { class: 'coin', src: 'img/ui/icon_shop.webp', alt: '' })),
+      h('div', { class: 'stnum' }, h('div', { class: 'kdia' }, h('small', {}, 'ダイヤ'), h('b', {}, `${N.dia}個`)), h('div', { class: 'kcoin' }, h('small', {}, 'コイン'), h('b', {}, `${N.coin}枚`))),
+      got ? stamp() : miss ? h('i', { class: 'stmiss' }, '受取終了') : null);
+  });
+  const btn = h('button', { class: 'main stbtn', onclick: () => {
+    btn.disabled = true; tiles[now].append(stamp()); tiles[now].classList.add('got'); SFX.hammer(true); vib(60);
+    setTimeout(() => box.remove(), 900);
+  } }, '受け取る');
+  const box = h('div', { class: 'stpop', role: 'dialog', 'aria-label': '年末年始ログインボーナス' }, h('div', { class: 'stbox' },
+    h('div', { class: 'sthead' }, h('span', {}, '年末年始ログインボーナス'), h('b', {}, '年越しの贈り物'), h('em', {}, `本日は${md(ny.today)}`)),
+    h('div', { class: 'stgrid' }, tiles),
+    h('div', { class: 'stnote' }, `1月5日まで、毎日ダイヤ${N.dia}個とコイン${N.coin}枚。`, h('br'), '遊ばなかった日の分は受け取れません。', daily ? h('div', { class: 'stdaily' }, daily) : null),
+    btn));
+  document.body.append(box);
+  SFX.fanfare(true);
 }
 
 /* ダイヤが手に入ったお知らせ。画面が切り替わっても消えないよう、別の幕にする */
@@ -2412,13 +2451,15 @@ SCREENS.title = el => {
   if (!CLOUD.checking) mark();
   const got = CLOUD.checking ? null : bank.login();
   const first = CLOUD.checking ? null : bank.starter();
-  if (got || first) {
+  const ny = CLOUD.checking ? null : bank.newyear();
+  if (got || first || ny) {
     el.querySelector('.purse').replaceWith(purse());
     const what = g => g.dia ? `ダイヤ ${g.dia}個` : g.tama ? `玉鋼 ${g.tama}個` : `コイン ${g.coin}枚`;
     const daily = got ? `毎日のログイン報酬もお届け：コイン${got.coin}枚` + (got.dia ? `・ダイヤ${got.dia}個` : '') : '';
-    if (first) starterBonus(first, daily);
+    if (first) starterBonus(first, daily, ny && (() => newyearBonus(ny, '')));
+    else if (ny) newyearBonus(ny, daily);
     else modal(h('b', {}, `ログイン ${got.streak}日目`), h('div', { style: 'font-size:22px;text-align:center' }, `コイン +${got.coin}` + (got.dia ? `　ダイヤ +${got.dia}` : '')), h('div', { class: 'sub', style: 'text-align:center' }, got.dia ? '7日連続のごほうび！' : `あと${7 - got.streak % 7}日続けるとダイヤ`), h('button', { class: 'on', onclick: closeModal }, '受け取る'));
-    SFX.fanfare(!!first || !!got?.dia);
+    if (first || !ny) SFX.fanfare(!!first || !!got?.dia);
   }
   const sparks = [];
   /* 裏コマンド: 題字の斬り線をなぞる。5回目からは1回ごとにダイヤ1個。
