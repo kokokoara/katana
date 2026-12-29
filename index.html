@@ -227,7 +227,7 @@ nav button{position:relative}nav button.dot::after{content:'';position:absolute;
 <div id="modal"><div></div></div>
 <div id="toast"></div>
 <script>
-const BUILD='d01b0dbd';
+const BUILD='20f2e222';
 /* core.js — 刀の形・判定・チカラ・刀コード(画面に依存しない) */
 'use strict';
 const K = (() => {
@@ -2763,6 +2763,9 @@ const ONLINE = (() => {
 const DB_URL = 'https://katana-e0de8-default-rtdb.asia-southeast1.firebasedatabase.app';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const STALE = 10 * 60 * 1000;
+/* 賭けコインは版の文字列の後ろに付けて送る。サーバーのルールが知らない項目は、部屋ごと断られる */
+const stamp = (v, bet) => bet ? v + '.' + bet : v;
+const unstamp = s => { const [v, bet] = String(s || '').split('.'); return { v, bet: bet | 0 }; };
 const script = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ng(new Error('load')); }; document.head.append(s); });
 let dbp = null;
 const database = () => dbp || (dbp = (async () => {
@@ -2836,7 +2839,7 @@ function connect(side, code, sw, say, start, bet = 0) {
   const game = { queue: [], feed: null, heard: Date.now(), lost: false, lag: 6, bet: 0, left: false, room: null, seed: 0 };
   const stop = () => { dead = true; room?.close(); };
   const fail = e => { if (dead) return; stop(); say({ none: 'その合言葉の部屋がない', full: 'その部屋は満員', busy: '部屋が作れなかった。もう一度', version: 'ゲームの版が違う。両方とも開き直してください', sword: '相手の刀が読めない', gone: '相手が抜けた' }[e.message] || '通信できなかった。電波を確かめてもう一度', true); };
-  const me = { bet, v: BUILD, sw: K.encode(sw), seed: (Math.random() * 4294967296) >>> 0 };
+  const me = { v: stamp(BUILD, bet), sw: K.encode(sw), seed: (Math.random() * 4294967296) >>> 0 };
   (async () => {
     say(side ? '部屋を探している…' : '部屋を作っている…');
     room = await makeRoom(side, code, me);
@@ -2847,7 +2850,7 @@ function connect(side, code, sw, say, start, bet = 0) {
     // 相手が受け取れる状態になってから往復の時間を測る(早すぎると、遅れを大きく見積もる)
     const ping = () => { if (side || pinged || !peerSword || !peerReady) return; pinged = true; say('相手が来た！'); t0 = Date.now(); room.send({ k: 'ping' }); };
     const go = lag => { if (dead || started) return; started = true; game.lag = K.clamp(lag, 2, 24); game.heard = Date.now(); start(game, peerSword); };
-    const ready = (p, seed) => { if (p.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; game.bet = Math.max(0, Math.min(bet, p.bet | 0)); };
+    const ready = (p, seed) => { const his = unstamp(p.v); if (his.v !== BUILD) throw new Error('version'); peerSword = K.decode(p.sw); if (!peerSword) throw new Error('sword'); game.seed = seed >>> 0; game.bet = Math.max(0, Math.min(bet, his.bet)); };
     room.listen(m => {
       game.heard = Date.now();
       if (m.k === 'bye') { game.lost = game.left = true; if (!started) fail(new Error('gone')); return; }
@@ -2869,7 +2872,7 @@ function connect(side, code, sw, say, start, bet = 0) {
   return { stop: () => { if (dead) return; try { room?.send({ k: 'bye' }); } catch (e) {} stop(); } };
 }
 
-return { connect, database, soon, driver, mirror, use: (f, p) => { makeRoom = f; if (p) peek = p; }, peek: code => peek(code) };
+return { stamp, unstamp, connect, database, soon, driver, mirror, use: (f, p) => { makeRoom = f; if (p) peek = p; }, peek: code => peek(code) };
 })();
 
 let onlineLink = null, betMode = false, betAmount = 5;
@@ -2910,7 +2913,7 @@ SCREENS.online = (el, chosen) => {
     let host;
     try { host = await ONLINE.peek(code); } catch (e) { toast('通信できなかった。電波を確かめてもう一度'); return; }
     if (!host) { toast('その合言葉の部屋がない'); return; }
-    const want = host.bet | 0, c = bank.state.coin;
+    const want = ONLINE.unstamp(host.v).bet, c = bank.state.coin;
     if (!want) { begin(1, code); return; }
     if (!c) { modal(h('b', {}, '博打の部屋'), h('div', { class: 'sub' }, 'コインがないので入れません。'), h('button', { onclick: closeModal }, '閉じる')); return; }
     const amount = Math.min(want, c);
