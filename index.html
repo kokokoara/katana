@@ -2658,6 +2658,54 @@ const COMMENT = {
   emoto: '……刃は？ 刃はどこへ行った？', kakera: '鼻息で飛ぶぞ。', muku: '削れ。まず削れ。', cheese: 'ネズミに鍛冶を頼んだのか。', uni: '持ち手まで痛そうだ。', ishi: '丸い。心も丸くなる。', art: '……深いな。わしには分からん。',
   d0: '無の境地か。いや、輪っかだ。', d1: '一番を目指す心意気、良し。', d2: '二番手の美学というやつか。', d3: '参った。本当に「3」だ。', d4: '縁起をかつがぬ男よ。', d5: '五の字を刀にした者は初めて見た。', d6: '陸と書いて「ろく」。渋い。', d7: 'ツキを呼びそうな太刀だ。', d8: '末広がり。斬るほど栄える。', d9: '苦を断ち斬る太刀、と言っておこう。', star: '願い事をしながら振るがよい。', heart: '斬られた方が惚れてしまうぞ。', bolt: 'しびれる形だ。', fish: '鮮度がいい。早めに食え。', kasa: '雨の日も安心だな。', kagi: '蔵の鍵ではないのか。', juji: '祈りながら斬るのか。物騒な。', tate: '斬る気より守る気が勝っておる。', pizza: '冷めないうちに斬れ。', boomer: '投げるな。戻ってこなかったら困る。', tsubasa: '飛べそうで飛べぬ。', ie: '刀に住むつもりか。', oukan: '王様の耳に入れておこう。', ki: '植林でもする気か。', yajirushi: 'どこへ行けと言うのだ。', yumi: '弓は刀ではないぞ。だが許す。', mugen: '研ぐのも無限にかかりそうだ。',
 };
+/* 精霊の効果のくわしい説明。秒数や回数は battle.js の動きに合わせる */
+const SP_ATK = {
+  foxfire: '噛みついて、相手を燃やす。', peck: '3回つつく。', scales: '5回鱗粉を浴びせて、燃やす。', blast: '3回引っ掻き、最後に爆発して吹っ飛ばす。', club: '重い一撃で、高く吹っ飛ばす。',
+  bite: '重いひと噛み。', slaps: '6回の往復ビンタ。', swift: '高速の3連斬り。', frost: '噛みついて、相手を少しの間凍らせる。', breath: 'ブレスを4発当てて、押し下げる。', whale: '大波で遠くまで押し流し、動きを止める。',
+  ram: '体当たりで押し下げる。', dive: '空から重い蹴り。', sting: '尾で刺して、7秒間の毒を回す。', palm: '張り手で押し下げる。', stomp: '地面を揺らして、相手をよろけさせる。',
+  scratch: '顔を5回引っ掻く。', kick: '後ろ蹴りで、空へ飛ばす。', thunder: '雷を落として、痺れさせる。', pecks: '7回の乱れつつき。', master: '居合で斬り、こちらの能力をしばらく上げる。',
+  suck: '3回噛みつき、与えた分だけ体力を吸う。', wrap: '4回締め上げ、相手をぐるぐる巻きにする。', slash: '渾身の一撃で、相手をよろけさせる。', void: '2回食らいつき、押し下げる。',
+  fireball: '特大の火球で、相手を燃やす。', onibi: '鬼火を3発当てて、こちらの能力をしばらく上げる。', genbu: '水の刃を2発当てて、3秒間守りを固める。', horn: '大角で、空へ突き上げる。',
+  forest: '3回噛みつき、こちらの傷が癒える。', roar: '光の咆哮を2回当て、よろけさせる。', tails: '九本の尾で9回打ち、体力を吸う。',
+};
+/* [何をするか, 出る間隔] */
+const SP_FX = {
+  melt: ['相手の刃をすぐに削る。さらに10秒間、こちらの攻撃が当たるたびに相手の刃が削れる。', '約17秒ごと'],
+  mirage: ['分身して、7秒間は相手の攻撃が半分の確率で空振りになる。同時にひと噛み。', '約16秒ごと'],
+  revive: ['倒れても一度だけ体力35で起き上がり、火柱で焼き返す。', '1回の対戦で1度だけ。精霊が現れる前に倒されると効かない'],
+  flow: ['12秒間、弾きが成功しやすくなる。体力も少し回復する。', '約10秒ごと'],
+  reflect: ['相手の刀を舌で1.5秒奪う。14秒以内に来た相手の精霊か必殺技を、1回跳ね返す。', '約18秒ごと'],
+  siphon: ['相手の必殺ゲージを吸い取って自分に足し、ダメージも与える。', '約11秒ごと'],
+  root: ['糸で巻いて、相手を6秒間下がれなくする。一瞬動きも止める。', '約17秒ごと'],
+  mend: ['刃の耐久を全回復し、体力も回復する。', '傷ついた時だけ、約20秒ごと'],
+  regrow: ['折れたり削れたりした刃を元に戻し、体力を回復して8秒間巨大化する。', '刃が弱った時だけ、約9秒ごと'],
+  blind: ['目をくらませて相手を止め、急降下のひと突き。', '約17秒ごと'],
+  foresee: ['次の一撃を1回防ぐ。10秒間、弾きも成功しやすくなる。', '約20秒ごと'],
+  shield: ['攻撃を2回まで完全に防ぎ、雄たけびで相手を痺れさせる。', '守りが切れた後、約16秒ごと'],
+  timestop: ['相手の時間を1.5秒止めて、弾けない3連撃を叩き込む。', '約17秒ごと'],
+  seal: ['相手の必殺技を14秒間封じて、踊らせる。', '約20秒ごと'],
+  counter: ['10秒間、斬られた瞬間に反撃する(3回まで)。', '約29秒ごと'],
+  yasha: ['体力を8削って、9秒間こちらの与えるダメージが2倍になる。', '体力が30より多い時、約14秒ごと'],
+  reap: ['鎌で大きく斬り、相手の精霊を6秒間封じる。', '約13秒ごと'],
+  lim_dragon: ['戦いの中で卵から育つ。幼体は火を噴き、成龍はブレスと連撃を交互に放つ。', '約4秒ごと(開始4秒で幼体、9秒で成龍)'],
+  lim_dice: ['サイコロを振り、出た目の数だけ斬る。6が出ると大当たりで威力が跳ね上がる。', '約5秒ごと'],
+  lim_daikon: ['相手の刀を4秒間大根にして、必殺技も使えなくする。', '約9秒ごと'],
+  lim_summon: ['C級の精霊を2体まとめて呼び出す。何が来るかは運しだい。', '約7秒ごと'],
+  lim_poor: ['貧乏神を相手に取り憑かせる。憑かれた側は精霊が止まり、体力も減っていく。斬り合うと押し付け返される。', '自分に戻ってきた後などに、約5秒ごと'],
+};
+function spiritInfo(p) {
+  const sp = p.spirit, atk = sp.fx.startsWith('atk:');
+  const [what, when] = atk ? [`自分から襲いかかる。${SP_ATK[sp.fx.slice(4)] || ''}`, '約9.5秒ごと'] : SP_FX[sp.fx] || [sp.desc, ''];
+  const col = ['#ffffff', '#4aa8ff', '#b56bff', '#ffcc33'][sp.rarity];
+  const part = (title, text) => h('div', {}, h('b', { style: 'color:#e8b84a;font-size:13px' }, title), h('div', { style: 'font-size:15px;line-height:1.7' }, text));
+  modal(h('div', { style: 'text-align:center' }, h('img', { src: spiritSrc(sp.name), alt: sp.name, style: `width:min(56vw,190px);aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000;border:2px solid ${col}` }),
+    h('div', { style: `color:${col};font-weight:800;font-size:13px;margin-top:6px` }, sp.limited ? '限定' : K.rankLabel(sp.rarity)), h('div', { style: 'font-size:23px;font-weight:800' }, sp.name)),
+    part('どんな効果？', what),
+    part('いつ出る？', `戦いの中で勝手に発動する。${when}。`),
+    atk ? h('div', { class: 'sub' }, '攻撃は、相手が構えていると弱まる。威力の高い刀・ランクの高い精霊ほど強い。') : null,
+    sp.sleepy ? h('div', { class: 'sub', style: 'color:#ff8a7a' }, '鍛えが25未満なので、4割の確率で居眠りする。') : null,
+    h('button', { onclick: closeModal }, '閉じる'));
+}
 SCREENS.reveal = (el, sw, opts = {}) => {
   const p = K.power(sw), spr = sprite(sw, 12), back = opts.back, news = opts.news || [];
   let intro = opts.anim ? 0 : -1, cue = 0; // 精霊が宿る演出
@@ -2667,7 +2715,7 @@ SCREENS.reveal = (el, sw, opts = {}) => {
   const rename = () => { const old = K.encode(sw); sw.name = input.value.trim().slice(0, 12); if (vault().some(s => K.encode(s) === old)) replaceInVault(old, sw); };
   input.addEventListener('change', () => { rename(); toast('銘を刻んだ'); });
   const panel = h('div', { class: 'col', style: 'padding:6px 14px 14px;visibility:hidden' }, input,
-    h('div', { class: 'row' }, h('button', { class: 'main', style: 'padding:12px', onclick: () => { rename(); show('setup', sw); } }, '斬り合う')),
+    h('div', { class: 'row' }, h('button', { class: 'main', style: 'padding:12px;flex:1', onclick: () => { rename(); show('setup', sw); } }, '斬り合う'), p.spirit ? h('button', { style: 'flex:1;border-color:#e8b84a', onclick: () => spiritInfo(p) }, '精霊の効果') : null),
     h('div', { class: 'row' }, h('button', { onclick: () => back ? show('swords') : startForge() }, back ? '刀蔵へ' : 'もう一本'), h('button', { onclick: () => { rename(); sendChallenge(sw); } }, '友達に挑む'), back ? null : h('button', { onclick: () => confirmBox('この刀を手放しますか？ 元に戻せません。', '手放す', () => { const code = K.encode(sw), l = vault(), i = l.findIndex(x => K.encode(x) === code); if (i >= 0) { l.splice(i, 1); saveVault(l); } toast('手放した'); startForge(); }) }, '手放す'), h('button', { onclick: () => show('title') }, 'ホーム')));
   el.append(cv, panel);
   let t = back && !opts.anim ? 4.6 : 0, step = -1;
