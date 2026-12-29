@@ -3487,11 +3487,18 @@ SCREENS.vault = el => {
 };
 const ownedFx = () => FX.map((x, i) => i).filter(i => i && bank.hasFx(i));
 const toShop = tab => () => { shopTab = tab; shopTop = 0; show('shop'); };
+/* 勾玉の並び順。限定はSより上に置く */
+const ORB_SORTS = [['rank', 'レア順'], ['el', '属性順'], ['count', '多い順']];
+const sortedOrbs = sort => {
+  const rank = m => m.limited ? 4 : m.rarity;
+  return Object.keys(bank.state.maga).map(Number).map(magaInfo).sort((a, b) => (sort === 'count' ? bank.state.maga[b.id] - bank.state.maga[a.id] : 0) || (sort === 'el' ? a.el - b.el : 0) || rank(b) - rank(a) || a.id - b.id);
+};
 SCREENS.tama = el => {
-  const s = bank.state, owned = Object.keys(s.maga).map(Number).sort((a, b) => b - a);
+  const s = bank.state, sort = store.get('orbSort', 'rank'), owned = sortedOrbs(sort);
   el.append(head('宝玉', 'vault'), purse(), h('div', { class: 'scroll col' },
     h('div', { class: 'heir', style: '--c:#e8e6ff' }, h('img', { class: 'gmini', src: 'img/ui/orb_tama.webp', alt: '' }), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, '限定素材'), h('b', {}, `玉鋼　×${s.tama}`), h('div', { class: 'sub' }, '「刀を打つ」の素材に出る。'))),
-    owned.length ? owned.map(id => { const m = magaInfo(id); return h('div', { class: 'heir', style: `--c:${magaColor(m)}` }, h('img', { class: 'gmini', src: `img/ui/orb_${gKey(m)}.webp`, alt: '' }), spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, `${magaLabel(m)}・${BANK.ELS[m.el]}　×${s.maga[id]}`), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))); })
+    owned.length > 1 ? h('div', { class: 'row' }, ORB_SORTS.map(([k, n]) => h('button', { class: k === sort ? 'on' : '', style: 'flex:1;padding:8px 2px;font-size:13px', onclick: () => { store.set('orbSort', k); show('tama'); } }, n))) : null,
+    owned.length ? owned.map(m => h('div', { class: 'heir', style: `--c:${magaColor(m)}` }, h('img', { class: 'gmini', src: `img/ui/orb_${gKey(m)}.webp`, alt: '' }), spiritImg(m.name), h('div', { style: 'min-width:0;flex:1' }, h('em', {}, `${magaLabel(m)}・${BANK.ELS[m.el]}　×${s.maga[m.id]}`), h('b', {}, m.name), h('div', { class: 'sub' }, m.desc))))
       : h('div', { class: 'sub' }, '勾玉はまだない。'),
     h('div', { class: 'sub' }, '勾玉は、刀の「勾玉を宿す」で使う。同じ属性の刀か、玉鋼の刀に宿せる。'),
     h('button', { onclick: () => show('gacha') }, 'ガチャへ')));
